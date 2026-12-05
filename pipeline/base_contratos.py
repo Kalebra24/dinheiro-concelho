@@ -66,10 +66,25 @@ def mapear_colunas(cols) -> dict[str, str]:
     return mapa
 
 
+RE_ENTIDADE_PAR = re.compile(r"([^|\n;()]+?)\s*\((\d{9})\)")
+RE_NIF = re.compile(r"(?<!\d)(\d{9})(?!\d)")
+
+
 def entidades(txt) -> list[tuple[str, str]]:
-    if not isinstance(txt, str):
+    """Extrai (NIF, nome) de textos como "501073663 - Município de Penafiel",
+    "Município de Penafiel (501073663)" ou só "501073663"."""
+    if txt is None or (isinstance(txt, float) and pd.isna(txt)):
         return []
-    return [(nif, nome.strip()) for nif, nome in RE_ENTIDADE.findall(txt)]
+    if isinstance(txt, (int, float)):
+        txt = str(int(txt))
+    txt = str(txt)
+    achados = [(nif, nome.strip()) for nif, nome in RE_ENTIDADE.findall(txt)]
+    if not achados:
+        achados = [(nif, nome.strip(" -")) for nome, nif in RE_ENTIDADE_PAR.findall(txt)]
+    if not achados:
+        resto = RE_NIF.sub("", txt).strip(" -|;")
+        achados = [(nif, resto) for nif in RE_NIF.findall(txt)]
+    return achados
 
 
 def preco(v) -> float | None:
@@ -159,20 +174,42 @@ def ler(caminho: Path) -> pd.DataFrame:
     return pd.read_excel(caminho, dtype=object)
 
 
-def processar(caminhos: list[Path], nifs_alvo: set[str] | None) -> dict[str, dict]:
+def diagnostico(df: pd.DataFrame, c: dict[str, str], nomes_cfg: dict[str, str]) -> None:
+    print("  colunas:", list(df.columns))
+    print("  mapa:", c)
+    for chave in ("adjudicante", "adjudicatario", "preco", "data", "procedimento"):
+        print(f"  exemplos {chave}:", [repr(v) for v in df[c[chave]].head(3).tolist()])
+    adj = df[c["adjudicante"]].astype(str)
+    for nome in nomes_cfg.values():
+        m = adj[adj.map(norm).str.contains(norm(nome), regex=False)]
+        print(f"  linhas com '{nome}' no adjudicante: {len(m)}; exemplos: {m.drop_duplicates().head(5).tolist()}")
+
+
+def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[str, str]) -> dict[str, dict]:
     """Devolve {nif_camara: {"nome":..., "contratos":[...]}}."""
     camaras: dict[str, dict] = {}
-    for caminho in caminhos:
+    # Plano B: reconhecer a câmara pelo nome quando o NIF não aparece no texto.
+    padroes_nome = {
+        nif: re.compile(rf"\b(municipio|camara municipal) (de|do|da|dos|das) {re.escape(norm(nome))}\b")
+        for nif, nome in nomes_cfg.items()
+    } if nifs_alvo else {}
+    for i, caminho in enumerate(caminhos):
         print(f"- {caminho.name}", flush=True)
         df = ler(caminho)
         c = mapear_colunas(df.columns)
+        if i == len(caminhos) - 1:
+            diagnostico(df, c, nomes_cfg)
         for linha in df.itertuples(index=False):
             reg = dict(zip(df.columns, linha))
-            adj = entidades(reg.get(c["adjudicante"]))
+            bruto = reg.get(c["adjudicante"])
+            adj = entidades(bruto)
             alvo = [
                 (nif, nome) for nif, nome in adj
                 if (nif in nifs_alvo if nifs_alvo else RE_CAMARA.match(nome))
             ]
+            if not alvo and padroes_nome and isinstance(bruto, str):
+                t = norm(bruto)
+                alvo = [(nif, nomes_cfg[nif]) for nif, rx in padroes_nome.items() if rx.search(t)]
             if not alvo:
                 continue
             fornecedores = entidades(reg.get(c["adjudicatario"]))
@@ -242,7 +279,7 @@ def main() -> int:
         print(f"{len(recursos)} ficheiros no dados.gov.pt")
         caminhos = [descarregar(r) for r in recursos]
 
-    camaras = processar(caminhos, alvo)
+    camaras = processar(caminhos, alvo, nomes_cfg)
     if not camaras:
         print("Nenhum contrato encontrado para os concelhos pedidos.", file=sys.stderr)
         return 1
