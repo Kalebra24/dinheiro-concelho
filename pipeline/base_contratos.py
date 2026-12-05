@@ -41,7 +41,37 @@ COLUNAS = {
     "preco": ["precocontratual", "preco contratual"],
     "data": ["datacelebracaocontrato", "data de celebracao do contrato", "datapublicacao", "data de publicacao"],
     "tipo": ["tipocontrato", "tipo de contrato", "tipo contrato"],
+    "cpv": ["cpv"],
+    "preco_base": ["precobaseprocedimento"],
+    "preco_efetivo": ["precototalefetivo"],
+    "concorrentes": ["concorrentes"],
+    "fundamento": ["fundamentajustedireto", "fundamentacao"],
+    "causas_preco": ["causasalterapreco"],
+    "causas_prazo": ["causasalteraprazo"],
+    "prazo": ["prazoexecucao"],
+    "local": ["localexecucao"],
+    "fim": ["tipofimcontrato"],
 }
+
+# Áreas de gasto a partir da divisão CPV (2 primeiros dígitos; alguns grupos com 3).
+AREAS_CPV = [
+    ("45", "Obras"), ("44", "Materiais de construção"), ("71", "Projetos e engenharia"),
+    ("09", "Energia e combustíveis"), ("65", "Energia e água"),
+    ("15", "Alimentação e refeições"), ("55", "Alimentação e refeições"),
+    ("923", "Cultura, eventos e espetáculos"), ("925", "Cultura, eventos e espetáculos"),
+    ("92", "Cultura, desporto e lazer"), ("799", "Cultura, eventos e espetáculos"),
+    ("72", "Informática"), ("48", "Informática"), ("30", "Informática"), ("32", "Telecomunicações"),
+    ("64", "Telecomunicações e correio"), ("90", "Resíduos, limpeza e ambiente"),
+    ("77", "Espaços verdes"), ("50", "Manutenção e reparação"),
+    ("34", "Veículos e transportes"), ("60", "Veículos e transportes"), ("63", "Veículos e transportes"),
+    ("66", "Seguros e serviços financeiros"), ("79", "Consultoria, publicidade e serviços"),
+    ("80", "Educação e formação"), ("85", "Saúde e ação social"), ("33", "Saúde e ação social"),
+    ("22", "Impressos e publicações"), ("39", "Mobiliário e equipamento"),
+    ("31", "Equipamento elétrico e iluminação"), ("42", "Máquinas e equipamento"),
+    ("43", "Máquinas e equipamento"), ("18", "Vestuário e fardamento"),
+    ("70", "Imobiliário"), ("98", "Outros serviços"),
+]
+RE_CPV = re.compile(r"(\d{8})(?:-\d)?\s*[-,]?\s*([^|;\n]*)")
 
 RE_ENTIDADE = re.compile(r"(\d{9})\s*-\s*([^|\n;]+)")
 RE_CAMARA = re.compile(r"^(munic[ií]pio|c[aâ]mara municipal)\b", re.I)
@@ -134,6 +164,36 @@ def procedimento(txt) -> str:
     return "Outros"
 
 
+def cpv(txt) -> tuple[str, str, str]:
+    """Devolve (código, descrição, área) do primeiro CPV do contrato."""
+    if not isinstance(txt, str):
+        txt = "" if txt is None or (isinstance(txt, float) and pd.isna(txt)) else str(txt)
+    m = RE_CPV.search(txt)
+    if not m:
+        return "", "", "Sem classificação"
+    codigo, desc = m.group(1), m.group(2).strip(" -")
+    area = next((a for pre, a in sorted(AREAS_CPV, key=lambda x: -len(x[0])) if codigo.startswith(pre)), "Outros")
+    return codigo, desc[:120], area
+
+
+def contar_concorrentes(txt) -> int | None:
+    if txt is None or (isinstance(txt, float) and pd.isna(txt)):
+        return None
+    t = str(txt).strip()
+    if not t:
+        return None
+    n = t.count("nifEntContrato=")
+    if n:
+        return n
+    return len(entidades(t)) or None
+
+
+def texto(v, n=300) -> str:
+    if v is None or (isinstance(v, float) and pd.isna(v)):
+        return ""
+    return re.sub(r"\s+", " ", str(v)).strip()[:n]
+
+
 def pessoa_singular(nif: str) -> bool:
     # NIF começado por 1, 2 ou 3 = pessoa singular. Não mostramos nomes de pessoas (RGPD).
     return len(nif) == 9 and nif[:1] in {"1", "2", "3"}
@@ -190,8 +250,9 @@ def ler(caminho: Path) -> pd.DataFrame:
 def diagnostico(df: pd.DataFrame, c: dict[str, str], nomes_cfg: dict[str, str]) -> None:
     print("  colunas:", list(df.columns))
     print("  mapa:", c)
-    for chave in ("adjudicante", "adjudicatario", "preco", "data", "procedimento"):
-        print(f"  exemplos {chave}:", [repr(v) for v in df[c[chave]].head(3).tolist()])
+    for chave in c:
+        col = df[c[chave]].dropna()
+        print(f"  exemplos {chave}:", [repr(v)[:200] for v in col.head(3).tolist()])
     adj = df[c["adjudicante"]].astype(str)
     for nome in nomes_cfg.values():
         m = adj[adj.map(norm).str.contains(norm(nome), regex=False)]
@@ -236,14 +297,31 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
                 if pessoa_singular(nif) else [nif or ("X:" + norm(nome)[:60]), nome or "Desconhecido"]
                 for nif, nome in fornecedores
             ] or [["", "Desconhecido"]]
+            g = lambda k: reg.get(c[k]) if k in c else None
+            cod_cpv, desc_cpv, area = cpv(g("cpv"))
+            efetivo = preco(g("preco_efetivo"))
+            base = preco(g("preco_base"))
             contrato = [
                 data,
                 round(valor, 2),
-                procedimento(reg.get(c["procedimento"])),
+                procedimento(g("procedimento")),
                 forn[0][0],
                 forn[0][1],
-                str(reg.get(c["objeto"], "") or "")[:200] if "objeto" in c else "",
-                str(reg.get(c["id"], "") or "") if "id" in c else "",
+                texto(g("objeto"), 200),
+                texto(g("id"), 20),
+                area,
+                cod_cpv,
+                desc_cpv,
+                round(base, 2) if base else None,
+                round(efetivo, 2) if efetivo else None,
+                contar_concorrentes(g("concorrentes")),
+                texto(g("tipo"), 60),
+                texto(g("fundamento"), 300),
+                texto(g("causas_preco"), 300),
+                texto(g("prazo"), 40),
+                texto(g("local"), 120),
+                texto(g("fim"), 80),
+                texto(g("procedimento"), 80),
             ]
             for nif, nome in alvo:
                 cam = camaras.setdefault(nif, {"nome": nome, "contratos": {}})
@@ -264,7 +342,9 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
             "nome": nome,
             "atualizado": hoje,
             "fonte": "Portal BASE (IMPIC), via dados.gov.pt",
-            "colunas": ["data", "valor", "procedimento", "nif_fornecedor", "fornecedor", "objeto", "id_base"],
+            "colunas": ["data", "valor", "procedimento", "nif_fornecedor", "fornecedor", "objeto", "id_base",
+                        "area", "cpv", "cpv_desc", "preco_base", "preco_efetivo", "n_concorrentes",
+                        "tipo_contrato", "fundamento", "causas_preco", "prazo", "local", "fim", "procedimento_original"],
             "contratos": contratos,
         }
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
