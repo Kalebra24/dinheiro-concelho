@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Dinheiro Público no Meu Concelho</title>
+<meta name="description" content="A quem paga a sua câmara municipal e como contrata. Dados abertos do Portal BASE.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="topo">
+  <div class="largura">
+    <h1>O Dinheiro Público no Meu Concelho</h1>
+    <p class="sub">A quem paga a câmara municipal e como contrata, a partir dos contratos públicos registados no Portal BASE.</p>
+    <div class="filtros">
+      <label>Concelho
+        <select id="sel-concelho" aria-label="Concelho"></select>
+      </label>
+      <label>Período
+        <select id="sel-ano" aria-label="Período"></select>
+      </label>
+    </div>
+  </div>
+</header>
+
+<main class="largura" id="conteudo">
+  <p id="estado" class="estado">A carregar dados…</p>
+
+  <section class="kpis" id="kpis" hidden></section>
+
+  <section class="cartao" id="bloco-anos" hidden>
+    <h2>Valor contratado por ano</h2>
+    <p class="nota">Soma do preço contratual dos contratos celebrados em cada ano, sem IVA.</p>
+    <div id="graf-anos" class="graf"></div>
+  </section>
+
+  <section class="cartao" id="bloco-proc" hidden>
+    <h2>Como contrata</h2>
+    <p class="nota">Parte do valor contratado por tipo de procedimento. No ajuste direto, a câmara escolhe a empresa sem concorrência aberta.</p>
+    <div id="graf-proc" class="graf"></div>
+    <table class="tabela compacta" id="tab-proc"></table>
+  </section>
+
+  <section class="cartao" id="bloco-forn" hidden>
+    <h2>A quem paga: os 10 maiores fornecedores</h2>
+    <p class="nota">Valor total contratado no período. Nomes de pessoas singulares não são mostrados.</p>
+    <div id="graf-forn" class="graf"></div>
+  </section>
+
+  <section class="cartao" id="bloco-ad" hidden>
+    <h2>Maiores ajustes diretos</h2>
+    <div class="rolar">
+      <table class="tabela" id="tab-ad"></table>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="largura">
+    <p>Fonte: <a href="https://dados.gov.pt/pt/datasets/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/">Portal BASE (IMPIC), via dados.gov.pt</a>. Valores do preço contratual tal como registados pelas entidades; podem não refletir o valor final pago. <span id="atualizado"></span></p>
+    <p>Projeto independente e gratuito. Se lhe foi útil, pode <a href="#" id="link-doar">apoiar com um donativo</a>.</p>
+  </div>
+</footer>
+
+<div id="dica" class="dica" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

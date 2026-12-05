@@ -1,0 +1,57 @@
+name: Atualizar dados e publicar
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # segundas-feiras, 05:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reutilizar ficheiros já descarregados
+        uses: actions/cache@v4
+        with:
+          path: .cache/base
+          key: base-${{ github.run_id }}
+          restore-keys: base-
+      - name: Gerar dados por concelho
+        run: python pipeline/base_contratos.py
+      - name: Guardar os dados gerados (para consulta mesmo sem Pages)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dados-por-concelho
+          path: site/data
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
