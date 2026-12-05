@@ -1,7 +1,10 @@
 "use strict";
 
 // Índices das colunas em cada contrato (ver pipeline/base_contratos.py)
-const DATA = 0, VALOR = 1, PROC = 2, NIF_F = 3, FORN = 4, OBJ = 5, ID = 6;
+const DATA = 0, VALOR = 1, PROC = 2, NIF_F = 3, FORN = 4, OBJ = 5, ID = 6,
+  AREA = 7, CPV = 8, CPV_D = 9, P_BASE = 10, P_EFET = 11, N_CONC = 12, TIPO = 13,
+  FUND = 14, CAUSA_P = 15, PRAZO = 16, LOCAL = 17, FIM = 18, PROC_ORIG = 19;
+const POR_PAGINA = 50;
 const PROCS = ["Ajuste direto", "Consulta prévia", "Concurso", "Outros"];
 const COR_PROC = { "Ajuste direto": "var(--s1)", "Consulta prévia": "var(--s2)", "Concurso": "var(--s3)", "Outros": "var(--outros)" };
 const LINK_DOAR = ""; // ex.: "https://ko-fi.com/<conta>"
@@ -19,6 +22,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const NS = "http://www.w3.org/2000/svg";
 
 let atual = null; // documento do concelho escolhido
+const exp = { q: "", proc: "", area: "", alerta: "", pag: 0, ordem: "data" };
+let alertasAtuais = { derrapagem: new Set(), unico: new Set(), repetidos: new Set() };
 
 // ---------- dica (tooltip) ----------
 const dica = $("dica");
@@ -86,6 +91,11 @@ async function iniciar() {
   if (pedido && indice.municipios.some(m => m.nif === pedido)) sel.value = pedido;
   sel.addEventListener("change", () => carregarConcelho(sel.value));
   $("sel-ano").addEventListener("change", desenhar);
+  let t;
+  $("exp-q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { exp.q = e.target.value; exp.alerta = ""; exp.pag = 0; desenharExplorador(); }, 200); });
+  $("exp-proc").addEventListener("change", e => { exp.proc = e.target.value; exp.pag = 0; desenharExplorador(); });
+  $("exp-area").addEventListener("change", e => { exp.area = e.target.value; exp.pag = 0; desenharExplorador(); });
+  $("exp-limpar").addEventListener("click", () => filtrarExplorador({}));
   await carregarConcelho(sel.value);
 }
 
@@ -123,7 +133,7 @@ function desenhar() {
   const cs = filtrados();
   $("estado").hidden = cs.length > 0;
   if (!cs.length) $("estado").textContent = "Sem contratos neste período.";
-  for (const id of ["kpis", "bloco-anos", "bloco-proc", "bloco-forn", "bloco-ad"]) $(id).hidden = !cs.length;
+  for (const id of ["kpis", "bloco-anos", "bloco-proc", "bloco-forn", "bloco-area", "bloco-alertas", "bloco-ad", "bloco-exp"]) $(id).hidden = !cs.length;
   if (!cs.length) return;
 
   const total = cs.reduce((s, c) => s + c[VALOR], 0);
@@ -135,7 +145,174 @@ function desenhar() {
   desenharAnos();
   desenharProc(total, porProc);
   desenharFornecedores(forn.slice(0, 10));
+  const temArea = cs.some(c => c[AREA]);
+  $("bloco-area").hidden = !temArea;
+  if (temArea) desenharAreas(cs, total);
+  desenharAlertas(cs);
   desenharAjustes(cs);
+  prepararExplorador(cs);
+}
+
+// ---------- áreas ----------
+function desenharAreas(cs, total) {
+  const m = new Map();
+  for (const c of cs) {
+    const a = c[AREA] || "Sem classificação";
+    const e = m.get(a) || { nome: a, v: 0, n: 0 };
+    e.v += c[VALOR]; e.n++; m.set(a, e);
+  }
+  const lista = [...m.values()].sort((a, b) => b.v - a.v);
+  const top = lista.slice(0, 12);
+  const resto = lista.slice(12);
+  if (resto.length) top.push({ nome: `Outras ${resto.length} áreas`, v: resto.reduce((s, e) => s + e.v, 0), n: resto.reduce((s, e) => s + e.n, 0), agregado: true });
+  const W = 900, linha = 30, mE = 260, mD = 140;
+  const H = top.length * linha + 4, max = top[0].v || 1;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Valor contratado por área" });
+  top.forEach((a, i) => {
+    const y = i * linha + 4, bh = 16, w = Math.max(2, ((W - mE - mD) * a.v) / max);
+    const g = svg("g", { style: a.agregado ? "" : "cursor:pointer" });
+    g.append(svg("rect", { x: 0, y: y - 4, width: W, height: linha, class: "alvo" }));
+    g.append(svg("text", { x: mE - 10, y: y + 12, "text-anchor": "end", class: "forte" }, a.nome));
+    g.append(svg("path", { d: barraH(mE, y, w, bh), fill: a.agregado ? "var(--outros)" : "var(--s1)" }));
+    g.append(svg("text", { x: mE + w + 8, y: y + 12 }, `${eurCompacto(a.v)} · ${pct(a.v / total)}`));
+    ligarDica(g, `<b>${esc(a.nome)}</b><br>${eur.format(a.v)} (${pct(a.v / total)})<br>${num(a.n)} contratos`);
+    if (!a.agregado) g.addEventListener("click", () => filtrarExplorador({ area: a.nome }));
+    s.append(g);
+  });
+  $("graf-area").replaceChildren(s);
+}
+
+// ---------- sinais a investigar ----------
+function desenharAlertas(cs) {
+  const temEfet = cs.some(c => c[P_EFET] != null);
+  const temConc = cs.some(c => c[N_CONC] != null);
+
+  // 1. Derrapagens: preço efetivo mais de 10% (e 5 000 €) acima do contratado.
+  const derr = cs.filter(c => c[P_EFET] != null && c[P_EFET] > c[VALOR] * 1.1 && c[P_EFET] - c[VALOR] > 5000)
+    .sort((a, b) => (b[P_EFET] - b[VALOR]) - (a[P_EFET] - a[VALOR]));
+  // 2. Concorrência com um só concorrente.
+  const unico = cs.filter(c => (c[PROC] === "Concurso" || c[PROC] === "Consulta prévia") && c[N_CONC] === 1)
+    .sort((a, b) => b[VALOR] - a[VALOR]);
+  // 3. Mesmo fornecedor com 3 ou mais ajustes diretos em 12 meses.
+  const porForn = new Map();
+  for (const c of cs) if (c[PROC] === "Ajuste direto") {
+    const k = c[NIF_F] || c[FORN];
+    (porForn.get(k) || porForn.set(k, []).get(k)).push(c);
+  }
+  const repetidos = [];
+  for (const [k, lista] of porForn) {
+    lista.sort((a, b) => a[DATA].localeCompare(b[DATA]));
+    let melhor = 0, j = 0;
+    for (let i = 0; i < lista.length; i++) {
+      while (Date.parse(lista[i][DATA]) - Date.parse(lista[j][DATA]) > 365 * 864e5) j++;
+      melhor = Math.max(melhor, i - j + 1);
+    }
+    if (melhor >= 3) repetidos.push({ k, nome: lista[0][FORN], n: lista.length, janela: melhor, v: lista.reduce((s, c) => s + c[VALOR], 0), contratos: lista });
+  }
+  repetidos.sort((a, b) => b.janela - a.janela || b.v - a.v);
+
+  alertasAtuais = {
+    derrapagem: new Set(derr),
+    unico: new Set(unico),
+    repetidos: new Set(repetidos.flatMap(r => r.contratos)),
+  };
+  const soma = l => l.reduce((s, c) => s + c[VALOR], 0);
+  const item = c => `<li>${esc(c[FORN])}: ${esc((c[OBJ] || "").slice(0, 70))}${(c[OBJ] || "").length > 70 ? "…" : ""} (${new Date(c[DATA]).getFullYear()})</li>`;
+  const cartao = (id, titulo, n, desc, lista, ok) => `
+    <div class="alerta"><h3>${titulo}</h3>
+      ${ok ? `<div class="n">${num(n)}</div><p>${desc}</p>${lista ? `<ul>${lista}</ul>` : ""}
+      ${n ? `<p><button type="button" class="ligacao" data-alerta="${id}">Ver estes contratos</button></p>` : ""}`
+        : `<p>Sem dados suficientes nos ficheiros do BASE para este período.</p>`}
+    </div>`;
+  $("alertas").innerHTML =
+    cartao("derrapagem", "Custaram mais do que o contratado", derr.length,
+      `contratos com preço final efetivo mais de 10% acima do contratado; ${eurCompacto(derr.reduce((s, c) => s + c[P_EFET] - c[VALOR], 0))} a mais no total.`,
+      derr.slice(0, 4).map(c => `<li>${esc(c[FORN])}: ${eurCompacto(c[VALOR])} → ${eurCompacto(c[P_EFET])} (${new Date(c[DATA]).getFullYear()})</li>`).join(""), temEfet) +
+    cartao("unico", "Concorrência com um só concorrente", unico.length,
+      `concursos ou consultas prévias com uma única proposta, no valor de ${eurCompacto(soma(unico))}.`,
+      unico.slice(0, 4).map(item).join(""), temConc) +
+    cartao("repetidos", "Ajustes diretos repetidos", repetidos.length,
+      `fornecedores com 3 ou mais ajustes diretos no espaço de 12 meses.`,
+      repetidos.slice(0, 4).map(r => `<li>${esc(r.nome)}: ${r.janela} em 12 meses (${r.n} no período, ${eurCompacto(r.v)})</li>`).join(""), true);
+  for (const b of $("alertas").querySelectorAll("[data-alerta]"))
+    b.addEventListener("click", () => filtrarExplorador({ alerta: b.dataset.alerta }));
+}
+
+// ---------- explorador de contratos ----------
+let baseExplorador = [];
+function prepararExplorador(cs) {
+  baseExplorador = cs;
+  const procs = PROCS.filter(p => cs.some(c => c[PROC] === p));
+  const areas = [...new Set(cs.map(c => c[AREA]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+  $("exp-proc").innerHTML = `<option value="">Todos os procedimentos</option>` + procs.map(p => `<option>${p}</option>`).join("");
+  $("exp-area").innerHTML = `<option value="">Todas as áreas</option>` + areas.map(a => `<option>${esc(a)}</option>`).join("");
+  $("exp-area").hidden = !areas.length;
+  $("exp-proc").value = procs.includes(exp.proc) ? exp.proc : (exp.proc = "");
+  $("exp-area").value = areas.includes(exp.area) ? exp.area : (exp.area = "");
+  $("exp-q").value = exp.q;
+  exp.pag = 0;
+  desenharExplorador();
+}
+
+function filtrarExplorador(f) {
+  Object.assign(exp, { q: "", proc: "", area: "", alerta: "", pag: 0 }, f);
+  $("exp-q").value = exp.q; $("exp-proc").value = exp.proc; $("exp-area").value = exp.area;
+  desenharExplorador();
+  $("bloco-exp").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function desenharExplorador() {
+  const q = exp.q.trim().toLowerCase();
+  let l = baseExplorador.filter(c =>
+    (!exp.proc || c[PROC] === exp.proc) &&
+    (!exp.area || c[AREA] === exp.area) &&
+    (!exp.alerta || alertasAtuais[exp.alerta].has(c)) &&
+    (!q || `${c[FORN]} ${c[OBJ]} ${c[NIF_F]} ${c[CPV_D] || ""}`.toLowerCase().includes(q)));
+  l = l.slice().sort(exp.ordem === "valor" ? (a, b) => b[VALOR] - a[VALOR] : (a, b) => b[DATA].localeCompare(a[DATA]));
+  const paginas = Math.max(1, Math.ceil(l.length / POR_PAGINA));
+  exp.pag = Math.min(exp.pag, paginas - 1);
+  const nomesAlerta = { derrapagem: "custaram mais do que o contratado", unico: "com um só concorrente", repetidos: "ajustes diretos repetidos" };
+  $("exp-resumo").innerHTML = `${num(l.length)} contratos, ${eur.format(l.reduce((s, c) => s + c[VALOR], 0))}` +
+    (exp.alerta ? ` · filtro: <b>${nomesAlerta[exp.alerta]}</b>` : "");
+  const pagina = l.slice(exp.pag * POR_PAGINA, (exp.pag + 1) * POR_PAGINA);
+  const seta = k => exp.ordem === k ? " ▾" : "";
+  $("tab-exp").innerHTML =
+    `<thead><tr><th><button class="ligacao" data-ordem="data">Data${seta("data")}</button></th><th>Fornecedor</th><th>Objeto</th><th>Procedimento</th><th class="num"><button class="ligacao" data-ordem="valor">Valor${seta("valor")}</button></th></tr></thead><tbody>` +
+    pagina.map((c, i) => `<tr class="linha" data-i="${i}"><td class="num">${new Date(c[DATA]).toLocaleDateString("pt-PT")}</td><td>${esc(c[FORN])}</td><td>${esc(c[OBJ] || "—")}</td><td><span class="etiqueta">${c[PROC]}</span></td><td class="num">${eur.format(c[VALOR])}</td></tr>`).join("") +
+    `</tbody>`;
+  for (const b of $("tab-exp").querySelectorAll("[data-ordem]"))
+    b.addEventListener("click", () => { exp.ordem = b.dataset.ordem; exp.pag = 0; desenharExplorador(); });
+  for (const tr of $("tab-exp").querySelectorAll("tr.linha"))
+    tr.addEventListener("click", () => alternarDetalhe(tr, pagina[+tr.dataset.i]));
+  $("exp-pag").innerHTML = paginas > 1
+    ? `<button class="botao" id="pag-ant" ${exp.pag === 0 ? "disabled" : ""}>Anterior</button> Página ${exp.pag + 1} de ${paginas} <button class="botao" id="pag-seg" ${exp.pag >= paginas - 1 ? "disabled" : ""}>Seguinte</button>`
+    : "";
+  $("pag-ant")?.addEventListener("click", () => { exp.pag--; desenharExplorador(); });
+  $("pag-seg")?.addEventListener("click", () => { exp.pag++; desenharExplorador(); });
+}
+
+function alternarDetalhe(tr, c) {
+  if (tr.nextElementSibling?.classList.contains("detalhe")) { tr.nextElementSibling.remove(); return; }
+  const campos = [
+    ["Área", c[AREA] && `${c[AREA]}${c[CPV] ? ` (CPV ${c[CPV]}${c[CPV_D] ? `: ${c[CPV_D]}` : ""})` : ""}`],
+    ["Procedimento", c[PROC_ORIG] || c[PROC]],
+    ["Tipo de contrato", c[TIPO]],
+    ["Preço base", c[P_BASE] != null && eur.format(c[P_BASE])],
+    ["Preço contratual", eur.format(c[VALOR])],
+    ["Preço efetivo", c[P_EFET] != null && eur.format(c[P_EFET])],
+    ["Concorrentes", c[N_CONC] != null && num(c[N_CONC])],
+    ["Prazo", c[PRAZO]],
+    ["Local", c[LOCAL]],
+    ["Fundamentação", c[FUND]],
+    ["Causas de alteração do preço", c[CAUSA_P]],
+    ["Fim do contrato", c[FIM]],
+    ["Fornecedor", `${c[FORN]}${/^\d{9}$/.test(c[NIF_F]) ? ` (NIF ${c[NIF_F]})` : ""}`],
+  ].filter(([, v]) => v);
+  const det = document.createElement("tr");
+  det.className = "detalhe";
+  det.innerHTML = `<td colspan="5"><dl>${campos.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
+    (c[ID] ? `<a href="https://www.base.gov.pt/Base4/pt/detalhe/?type=contratos&id=${encodeURIComponent(c[ID])}" target="_blank" rel="noopener">Ver contrato no Portal BASE</a>` : "") + `</td>`;
+  tr.after(det);
 }
 
 function agruparFornecedores(cs) {
@@ -235,7 +412,9 @@ function desenharFornecedores(lista) {
     g.append(svg("text", { x: mE - 10, y: y + 12, "text-anchor": "end", class: "forte" }, nome));
     g.append(svg("path", { d: barraH(mE, y, w, bh), fill: "var(--s1)" }));
     g.append(svg("text", { x: mE + w + 8, y: y + 12 }, eurCompacto(f.v)));
-    ligarDica(g, `<b>${esc(f.nome)}</b>${/^\d{9}$/.test(f.nif) ? `<br>NIF ${f.nif}` : ""}<br>${eur.format(f.v)}<br>${num(f.n)} contratos, ${num(f.ad)} por ajuste direto`);
+    ligarDica(g, `<b>${esc(f.nome)}</b>${/^\d{9}$/.test(f.nif) ? `<br>NIF ${f.nif}` : ""}<br>${eur.format(f.v)}<br>${num(f.n)} contratos, ${num(f.ad)} por ajuste direto<br><i>Clique para ver os contratos</i>`);
+    g.style.cursor = "pointer";
+    g.addEventListener("click", () => filtrarExplorador({ q: /^\d{9}$/.test(f.nif) ? f.nif : f.nome }));
     s.append(g);
   });
   $("graf-forn").replaceChildren(s);

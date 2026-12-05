@@ -44,8 +44,20 @@
 
   <section class="cartao" id="bloco-forn" hidden>
     <h2>A quem paga: os 10 maiores fornecedores</h2>
-    <p class="nota">Valor total contratado no período. Nomes de pessoas singulares não são mostrados.</p>
+    <p class="nota">Valor total contratado no período. Clique num fornecedor para ver os contratos. Nomes de pessoas singulares não são mostrados.</p>
     <div id="graf-forn" class="graf"></div>
+  </section>
+
+  <section class="cartao" id="bloco-area" hidden>
+    <h2>Em que áreas gasta</h2>
+    <p class="nota">Valor contratado por área, segundo o código CPV de cada contrato. Clique numa área para ver os contratos.</p>
+    <div id="graf-area" class="graf"></div>
+  </section>
+
+  <section class="cartao" id="bloco-alertas" hidden>
+    <h2>Sinais a investigar</h2>
+    <p class="nota">Padrões que merecem uma pergunta, não provas de irregularidade. Muitos têm explicação legítima; confirme sempre no contrato original.</p>
+    <div class="alertas" id="alertas"></div>
   </section>
 
   <section class="cartao" id="bloco-ad" hidden>
@@ -53,6 +65,19 @@
     <div class="rolar">
       <table class="tabela" id="tab-ad"></table>
     </div>
+  </section>
+
+  <section class="cartao" id="bloco-exp" hidden>
+    <h2>Todos os contratos</h2>
+    <div class="exp-filtros">
+      <input type="search" id="exp-q" placeholder="Pesquisar fornecedor, objeto ou NIF" aria-label="Pesquisar">
+      <select id="exp-proc" aria-label="Procedimento"></select>
+      <select id="exp-area" aria-label="Área"></select>
+      <button type="button" id="exp-limpar" class="botao">Limpar filtros</button>
+    </div>
+    <p class="nota" id="exp-resumo"></p>
+    <div class="rolar"><table class="tabela" id="tab-exp"></table></div>
+    <div class="paginas" id="exp-pag"></div>
   </section>
 </main>
 
