@@ -78,6 +78,19 @@ def entidades(txt) -> list[tuple[str, str]]:
     if isinstance(txt, (int, float)):
         txt = str(int(txt))
     txt = str(txt)
+    if "nifEntContrato=" in txt:
+        # Formato atual do IMPIC: "nifEntContrato=501073663|descEntContrato=Município de Penafiel|..."
+        # Vários adjudicatários vêm em blocos seguidos, cada um começado por nifEntContrato=.
+        achados = []
+        for bloco in txt.split("nifEntContrato=")[1:]:
+            campos = dict(
+                parte.split("=", 1) for parte in ("nifEntContrato=" + bloco).split("|") if "=" in parte
+            )
+            nif = re.sub(r"\D", "", campos.get("nifEntContrato", ""))
+            nome = re.sub(r"[;\s]+$", "", campos.get("descEntContrato", "")).strip()
+            if nome or nif:
+                achados.append((nif if len(nif) == 9 else "", nome))
+        return achados
     achados = [(nif, nome.strip()) for nif, nome in RE_ENTIDADE.findall(txt)]
     if not achados:
         achados = [(nif, nome.strip(" -")) for nome, nif in RE_ENTIDADE_PAR.findall(txt)]
@@ -123,7 +136,7 @@ def procedimento(txt) -> str:
 
 def pessoa_singular(nif: str) -> bool:
     # NIF começado por 1, 2 ou 3 = pessoa singular. Não mostramos nomes de pessoas (RGPD).
-    return nif[:1] in {"1", "2", "3"}
+    return len(nif) == 9 and nif[:1] in {"1", "2", "3"}
 
 
 def listar_recursos() -> list[dict]:
@@ -220,7 +233,7 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
             # Pessoas singulares: nem nome nem NIF saem do pipeline; fica um código anónimo.
             forn = [
                 ["P" + hashlib.sha256(nif.encode()).hexdigest()[:8], "Pessoa singular"]
-                if pessoa_singular(nif) else [nif, nome]
+                if pessoa_singular(nif) else [nif or ("X:" + norm(nome)[:60]), nome or "Desconhecido"]
                 for nif, nome in fornecedores
             ] or [["", "Desconhecido"]]
             contrato = [

@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -46,14 +46,23 @@ jobs:
         with:
           name: dados-por-concelho
           path: site/data
+      - name: Guardar os dados no ramo "dados"
+        run: |
+          cd site/data
+          git init -q -b dados
+          git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Dados gerados em $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dados
+      # O GitHub Pages só está disponível para repositórios públicos no plano gratuito.
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        if: ${{ !github.event.repository.private }}
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
         with:
           path: site
   publicar:
     needs: construir
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
