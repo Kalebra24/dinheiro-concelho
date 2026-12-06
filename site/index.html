@@ -12,10 +12,12 @@
 <header class="topo">
   <div class="largura">
     <h1>O Dinheiro Público no Meu Concelho</h1>
-    <p class="sub">A quem paga a sua câmara municipal e como contrata, a partir dos contratos públicos registados no Portal BASE. Escolha o concelho (pode escrever o nome com a lista aberta).</p>
+    <p class="sub">A quem paga a sua câmara municipal e como contrata, a partir dos contratos públicos registados no Portal BASE.</p>
     <div class="filtros">
       <label>Concelho
-        <select id="sel-concelho" aria-label="Concelho"></select>
+        <input id="campo-concelho" list="lista-concelhos" autocomplete="off" spellcheck="false" placeholder="Escreva o nome do concelho" aria-describedby="ajuda-concelho">
+        <datalist id="lista-concelhos"></datalist>
+        <span id="ajuda-concelho" class="ajuda" aria-live="polite"></span>
       </label>
       <label>Período
         <select id="sel-ano" aria-label="Período"></select>
@@ -25,7 +27,7 @@
 </header>
 
 <main class="largura" id="conteudo">
-  <p id="estado" class="estado">A carregar dados…</p>
+  <p id="estado" class="estado" role="status">A carregar dados…</p>
 
   <section class="kpis" id="kpis" hidden></section>
 

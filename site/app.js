@@ -38,10 +38,10 @@ function mostrarDica(ev, html) {
   dica.style.top = y + "px";
 }
 const esconderDica = () => { dica.hidden = true; };
-function ligarDica(el, html) {
+function ligarDica(el, html, focavel = false) {
   el.addEventListener("mousemove", ev => mostrarDica(ev, html));
   el.addEventListener("mouseleave", esconderDica);
-  el.setAttribute("tabindex", "0");
+  if (!focavel) return;
   el.addEventListener("focus", () => {
     const b = el.getBoundingClientRect();
     mostrarDica({ clientX: b.left + b.width / 2, clientY: b.top }, html);
@@ -80,30 +80,68 @@ async function iniciar() {
 
   let indice;
   try {
-    indice = await (await fetch("data/index.json", { cache: "no-cache" })).json();
+    const r = await fetch("data/index.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    indice = await r.json();
   } catch {
-    $("estado").textContent = "Ainda não há dados gerados. Corra o script em pipeline/ para criar a pasta site/data.";
+    mostrarErro("Os dados ainda não estão disponíveis. Tente novamente daqui a alguns minutos.", iniciar);
     return;
   }
-  const sel = $("sel-concelho");
-  sel.innerHTML = indice.municipios.map(m => `<option value="${m.nif}">${esc(m.nome)}</option>`).join("");
+  const campo = $("campo-concelho");
+  $("lista-concelhos").innerHTML = indice.municipios.map(m => `<option value="${esc(m.nome)}"></option>`).join("");
+  const porNome = new Map(indice.municipios.map(m => [normalizar(m.nome), m]));
   const pedido = new URLSearchParams(location.search).get("c");
-  const existe = n => indice.municipios.some(m => m.nif === n);
-  sel.value = pedido && existe(pedido) ? pedido : existe("501073663") ? "501073663" : indice.municipios[0].nif;
-  sel.addEventListener("change", () => carregarConcelho(sel.value));
+  const inicial = indice.municipios.find(m => m.nif === pedido) || indice.municipios.find(m => m.nif === "501073663") || indice.municipios[0];
+  campo.value = inicial.nome;
+  let escolhido = inicial.nif;
+  const escolher = () => {
+    const m = porNome.get(normalizar(campo.value));
+    $("ajuda-concelho").textContent = m || !campo.value ? "" : "Escolha um concelho da lista.";
+    if (m && m.nif !== escolhido) { escolhido = m.nif; carregarConcelho(m.nif); }
+  };
+  campo.addEventListener("change", escolher);
+  campo.addEventListener("input", () => { if (porNome.has(normalizar(campo.value))) escolher(); });
+  campo.addEventListener("focus", () => campo.select());
+  campo.addEventListener("blur", () => { if (!porNome.has(normalizar(campo.value))) { campo.value = indice.municipios.find(m => m.nif === escolhido).nome; $("ajuda-concelho").textContent = ""; } });
   $("sel-ano").addEventListener("change", desenhar);
   let t;
   $("exp-q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { exp.q = e.target.value; exp.alerta = ""; exp.pag = 0; desenharExplorador(); }, 200); });
   $("exp-proc").addEventListener("change", e => { exp.proc = e.target.value; exp.pag = 0; desenharExplorador(); });
   $("exp-area").addEventListener("change", e => { exp.area = e.target.value; exp.pag = 0; desenharExplorador(); });
   $("exp-limpar").addEventListener("click", () => filtrarExplorador({}));
-  await carregarConcelho(sel.value);
+  await carregarConcelho(escolhido);
+  let tr;
+  addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => atual && (desenharAnos(), desenharProcAtual()), 150); });
+}
+
+const normalizar = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+function mostrarErro(texto, repetir) {
+  const e = $("estado");
+  e.hidden = false;
+  e.className = "estado erro";
+  e.innerHTML = `${esc(texto)} <button type="button" class="botao" id="repetir">Tentar novamente</button>`;
+  $("repetir").addEventListener("click", repetir);
+  $("conteudo").classList.remove("a-carregar");
 }
 
 async function carregarConcelho(nif) {
-  $("estado").hidden = false;
-  $("estado").textContent = "A carregar dados…";
-  atual = await (await fetch(`data/${nif}.json`, { cache: "no-cache" })).json();
+  const e = $("estado");
+  e.className = "estado"; e.hidden = false;
+  e.textContent = "A carregar dados…";
+  $("conteudo").classList.add("a-carregar");
+  $("conteudo").setAttribute("aria-busy", "true");
+  try {
+    const r = await fetch(`data/${nif}.json`, { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    atual = await r.json();
+  } catch {
+    mostrarErro("Não foi possível carregar os dados deste concelho.", () => carregarConcelho(nif));
+    return;
+  } finally {
+    $("conteudo").removeAttribute("aria-busy");
+  }
+  $("conteudo").classList.remove("a-carregar");
   history.replaceState(null, "", `?c=${nif}`);
   document.title = `${atual.nome}: O Dinheiro Público no Meu Concelho`;
   $("atualizado").textContent = `Dados atualizados a ${new Date(atual.atualizado).toLocaleDateString("pt-PT")}.`;
@@ -154,6 +192,26 @@ function desenhar() {
   prepararExplorador(cs);
 }
 
+// Lista de barras horizontais em HTML: legível a qualquer largura e navegável por teclado.
+function listaBarras(alvo, itens, rotuloAria) {
+  const max = itens[0]?.v || 1;
+  const ol = document.createElement("ol");
+  ol.className = "barras";
+  ol.setAttribute("aria-label", rotuloAria);
+  for (const it of itens) {
+    const li = document.createElement("li");
+    const el = document.createElement(it.acao ? "button" : "div");
+    el.className = "barra-item";
+    if (it.acao) { el.type = "button"; el.addEventListener("click", it.acao); el.setAttribute("aria-label", `${it.nome}: ${it.valor}. ${it.dicaTexto || ""} Ver contratos.`); }
+    el.innerHTML = `<span class="barra-nome">${esc(it.nome)}</span>
+      <span class="barra-trilho"><span class="barra-fill${it.cinza ? " cinza" : ""}" style="width:${Math.max(0.5, (it.v / max) * 78)}%"></span><span class="barra-valor">${esc(it.valor)}</span></span>`;
+    ligarDica(el, it.dica);
+    li.append(el);
+    ol.append(li);
+  }
+  alvo.replaceChildren(ol);
+}
+
 // ---------- áreas ----------
 function desenharAreas(cs, total) {
   const m = new Map();
@@ -166,21 +224,13 @@ function desenharAreas(cs, total) {
   const top = lista.slice(0, 12);
   const resto = lista.slice(12);
   if (resto.length) top.push({ nome: `Outras ${resto.length} áreas`, v: resto.reduce((s, e) => s + e.v, 0), n: resto.reduce((s, e) => s + e.n, 0), agregado: true });
-  const W = 900, linha = 30, mE = 260, mD = 140;
-  const H = top.length * linha + 4, max = top[0].v || 1;
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Valor contratado por área" });
-  top.forEach((a, i) => {
-    const y = i * linha + 4, bh = 16, w = Math.max(2, ((W - mE - mD) * a.v) / max);
-    const g = svg("g", { style: a.agregado ? "" : "cursor:pointer" });
-    g.append(svg("rect", { x: 0, y: y - 4, width: W, height: linha, class: "alvo" }));
-    g.append(svg("text", { x: mE - 10, y: y + 12, "text-anchor": "end", class: "forte" }, a.nome));
-    g.append(svg("path", { d: barraH(mE, y, w, bh), fill: a.agregado ? "var(--outros)" : "var(--s1)" }));
-    g.append(svg("text", { x: mE + w + 8, y: y + 12 }, `${eurCompacto(a.v)} · ${pct(a.v / total)}`));
-    ligarDica(g, `<b>${esc(a.nome)}</b><br>${eur.format(a.v)} (${pct(a.v / total)})<br>${num(a.n)} contratos`);
-    if (!a.agregado) g.addEventListener("click", () => filtrarExplorador({ area: a.nome }));
-    s.append(g);
-  });
-  $("graf-area").replaceChildren(s);
+  listaBarras($("graf-area"), top.map(a => ({
+    nome: a.nome, v: a.v, cinza: a.agregado,
+    valor: `${eurCompacto(a.v)} · ${pct(a.v / total)}`,
+    dica: `<b>${esc(a.nome)}</b><br>${eur.format(a.v)} (${pct(a.v / total)})<br>${num(a.n)} contratos`,
+    dicaTexto: `${num(a.n)} contratos.`,
+    acao: a.agregado ? null : () => filtrarExplorador({ area: a.nome }),
+  })), "Valor contratado por área");
 }
 
 // ---------- sinais a investigar ----------
@@ -218,7 +268,7 @@ function desenharAlertas(cs) {
     repetidos: new Set(repetidos.flatMap(r => r.contratos)),
   };
   const soma = l => l.reduce((s, c) => s + c[VALOR], 0);
-  const item = c => `<li>${esc(c[FORN])}: ${esc((c[OBJ] || "").slice(0, 70))}${(c[OBJ] || "").length > 70 ? "…" : ""} (${new Date(c[DATA]).getFullYear()})</li>`;
+  const item = c => `<li>${esc(c[FORN])}: ${esc(cortar(c[OBJ] || "", 60))} (${new Date(c[DATA]).getFullYear()})</li>`;
   const cartao = (id, titulo, n, desc, lista, ok) => `
     <div class="alerta"><h3>${titulo}</h3>
       ${ok ? `<div class="n">${num(n)}</div><p>${desc}</p>${lista ? `<ul>${lista}</ul>` : ""}
@@ -237,6 +287,12 @@ function desenharAlertas(cs) {
       repetidos.slice(0, 4).map(r => `<li>${esc(r.nome)}: ${r.janela} em 12 meses (${r.n} no período, ${eurCompacto(r.v)})</li>`).join(""), true);
   for (const b of $("alertas").querySelectorAll("[data-alerta]"))
     b.addEventListener("click", () => filtrarExplorador({ alerta: b.dataset.alerta }));
+}
+
+function cortar(t, n) {
+  if (t.length <= n) return t;
+  const c = t.slice(0, n);
+  return c.slice(0, Math.max(c.lastIndexOf(" "), n * 0.6)).replace(/[\s,.;:–-]+$/, "") + "…";
 }
 
 // ---------- explorador de contratos ----------
@@ -279,12 +335,14 @@ function desenharExplorador() {
   const seta = k => exp.ordem === k ? " ▾" : "";
   $("tab-exp").innerHTML =
     `<thead><tr><th><button class="ligacao" data-ordem="data">Data${seta("data")}</button></th><th>Fornecedor</th><th>Objeto</th><th>Procedimento</th><th class="num"><button class="ligacao" data-ordem="valor">Valor${seta("valor")}</button></th></tr></thead><tbody>` +
-    pagina.map((c, i) => `<tr class="linha" data-i="${i}"><td class="num">${new Date(c[DATA]).toLocaleDateString("pt-PT")}</td><td>${esc(c[FORN])}</td><td>${esc(c[OBJ] || "—")}</td><td><span class="etiqueta">${c[PROC]}</span></td><td class="num">${eur.format(c[VALOR])}</td></tr>`).join("") +
+    pagina.map((c, i) => `<tr class="linha" data-i="${i}" tabindex="0" aria-expanded="false" aria-label="${esc(c[FORN])}, ${eur.format(c[VALOR])}. Enter para ver detalhes."><td class="num">${new Date(c[DATA]).toLocaleDateString("pt-PT")}</td><td>${esc(c[FORN])}</td><td>${esc(c[OBJ] || "—")}</td><td><span class="etiqueta">${c[PROC]}</span></td><td class="num">${eur.format(c[VALOR])}</td></tr>`).join("") +
     `</tbody>`;
   for (const b of $("tab-exp").querySelectorAll("[data-ordem]"))
     b.addEventListener("click", () => { exp.ordem = b.dataset.ordem; exp.pag = 0; desenharExplorador(); });
-  for (const tr of $("tab-exp").querySelectorAll("tr.linha"))
+  for (const tr of $("tab-exp").querySelectorAll("tr.linha")) {
     tr.addEventListener("click", () => alternarDetalhe(tr, pagina[+tr.dataset.i]));
+    tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alternarDetalhe(tr, pagina[+tr.dataset.i]); } });
+  }
   $("exp-pag").innerHTML = paginas > 1
     ? `<button class="botao" id="pag-ant" ${exp.pag === 0 ? "disabled" : ""}>Anterior</button> Página ${exp.pag + 1} de ${paginas} <button class="botao" id="pag-seg" ${exp.pag >= paginas - 1 ? "disabled" : ""}>Seguinte</button>`
     : "";
@@ -293,7 +351,8 @@ function desenharExplorador() {
 }
 
 function alternarDetalhe(tr, c) {
-  if (tr.nextElementSibling?.classList.contains("detalhe")) { tr.nextElementSibling.remove(); return; }
+  if (tr.nextElementSibling?.classList.contains("detalhe")) { tr.nextElementSibling.remove(); tr.setAttribute("aria-expanded", "false"); return; }
+  tr.setAttribute("aria-expanded", "true");
   const campos = [
     ["Área", c[AREA] && `${c[AREA]}${c[CPV] ? ` (CPV ${c[CPV]}${c[CPV_D] ? `: ${c[CPV_D]}` : ""})` : ""}`],
     ["Procedimento", c[PROC_ORIG] || c[PROC]],
@@ -348,14 +407,14 @@ function desenharAnos() {
   const anos = [...m.keys()].sort();
   const ultimos5 = anos.slice(-5);
   const emFoco = a => sel === "todos" || (sel === "u5" ? ultimos5.includes(a) : sel === a);
-  const W = 900, H = 260, mE = 64, mD = 8, mT = 12, mB = 28;
+  const W = Math.max(300, $("graf-anos").clientWidth || 900), H = W < 560 ? 200 : 260, mE = 56, mD = 4, mT = 12, mB = 28;
   const max = Math.max(...anos.map(a => m.get(a).v));
   const passo = passoBonito(max);
   const topo = Math.ceil(max / passo) * passo;
   const x0 = mE, larg = (W - mE - mD) / anos.length, bw = Math.max(6, Math.min(40, larg * 0.6));
   const Y = v => mT + (H - mT - mB) * (1 - v / topo);
 
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Valor contratado por ano" });
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Valor contratado por ano, de ${anos[0]} a ${anos.at(-1)}. Máximo em ${anos.reduce((a, b) => m.get(b).v > m.get(a).v ? b : a)}.` });
   for (let v = 0; v <= topo + 1e-9; v += passo) {
     s.append(svg("line", { x1: x0, x2: W - mD, y1: Y(v), y2: Y(v), class: v === 0 ? "eixo" : "grelha" }));
     s.append(svg("text", { x: x0 - 8, y: Y(v) + 4, "text-anchor": "end" }, eurCompacto(v)));
@@ -367,17 +426,21 @@ function desenharAnos() {
     const g = svg("g");
     g.append(svg("rect", { x: x0 + larg * i, y: mT, width: larg, height: H - mT - mB, class: "alvo" }));
     g.append(svg("path", { d: barraV(cx - bw / 2, Y(v), bw, Y(0) - Y(v)), fill: "var(--s1)", opacity: emFoco(a) ? 1 : 0.3 }));
-    if (anos.length <= 16 || (anos.length - 1 - i) % 2 === 0)
-      s.append(svg("text", { x: cx, y: H - 8, "text-anchor": "middle", class: sel === a ? "forte" : "" }, a));
+    const cada = larg < 22 ? 3 : larg < 36 ? 2 : 1;
+    if ((anos.length - 1 - i) % cada === 0)
+      s.append(svg("text", { x: cx, y: H - 8, "text-anchor": "middle", class: sel === a ? "forte" : "" }, cada > 1 ? `’${a.slice(2)}` : a));
     ligarDica(g, `<b>${a}</b>${a === anoAtual ? " (ano em curso)" : ""}<br>${eur.format(v)}<br>${num(n)} contratos`);
     s.append(g);
   });
   $("graf-anos").replaceChildren(s);
 }
 
+let ultimoProc = null;
+const desenharProcAtual = () => ultimoProc && desenharProc(...ultimoProc);
 function desenharProc(total, porProc) {
-  const W = 900, H = 36, gap = 2;
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Valor por tipo de procedimento" });
+  ultimoProc = [total, porProc];
+  const W = Math.max(300, $("graf-proc").clientWidth || 900), H = 36, gap = 2;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, "aria-hidden": "true" });
   let x = 0;
   const visiveis = PROCS.filter(p => porProc[p].v > 0);
   visiveis.forEach((p, i) => {
@@ -400,25 +463,12 @@ function desenharProc(total, porProc) {
 }
 
 function desenharFornecedores(lista) {
-  const W = 900, linha = 30, mE = 300, mD = 120;
-  const H = lista.length * linha + 4;
-  const max = lista[0]?.v || 1;
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Maiores fornecedores por valor" });
-  lista.forEach((f, i) => {
-    const y = i * linha + 4, bh = 16;
-    const w = Math.max(2, ((W - mE - mD) * f.v) / max);
-    const nome = f.nome.length > 42 ? f.nome.slice(0, 40) + "…" : f.nome;
-    const g = svg("g");
-    g.append(svg("rect", { x: 0, y: y - 4, width: W, height: linha, class: "alvo" }));
-    g.append(svg("text", { x: mE - 10, y: y + 12, "text-anchor": "end", class: "forte" }, nome));
-    g.append(svg("path", { d: barraH(mE, y, w, bh), fill: "var(--s1)" }));
-    g.append(svg("text", { x: mE + w + 8, y: y + 12 }, eurCompacto(f.v)));
-    ligarDica(g, `<b>${esc(f.nome)}</b>${/^\d{9}$/.test(f.nif) ? `<br>NIF ${f.nif}` : ""}<br>${eur.format(f.v)}<br>${num(f.n)} contratos, ${num(f.ad)} por ajuste direto<br><i>Clique para ver os contratos</i>`);
-    g.style.cursor = "pointer";
-    g.addEventListener("click", () => filtrarExplorador({ q: /^\d{9}$/.test(f.nif) ? f.nif : f.nome }));
-    s.append(g);
-  });
-  $("graf-forn").replaceChildren(s);
+  listaBarras($("graf-forn"), lista.map(f => ({
+    nome: f.nome, v: f.v, valor: eurCompacto(f.v),
+    dica: `<b>${esc(f.nome)}</b>${/^\d{9}$/.test(f.nif) ? `<br>NIF ${f.nif}` : ""}<br>${eur.format(f.v)}<br>${num(f.n)} contratos, ${num(f.ad)} por ajuste direto`,
+    dicaTexto: `${num(f.n)} contratos, ${num(f.ad)} por ajuste direto.`,
+    acao: () => filtrarExplorador({ q: /^\d{9}$/.test(f.nif) ? f.nif : f.nome }),
+  })), "Maiores fornecedores por valor");
 }
 
 function desenharAjustes(cs) {

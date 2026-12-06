@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - "pipeline/sonda.py"
+      - ".github/workflows/sonda.yml"
 
 permissions:
   contents: write
