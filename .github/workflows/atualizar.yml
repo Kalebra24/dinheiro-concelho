@@ -34,7 +34,7 @@ jobs:
           key: base-${{ github.run_id }}
           restore-keys: base-
       - name: Gerar dados por concelho
-        run: python pipeline/base_contratos.py
+        run: python pipeline/base_contratos.py --todos
       - name: Guardar ficheiros descarregados para a próxima vez
         if: always()
         uses: actions/cache/save@v4

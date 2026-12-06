@@ -88,7 +88,8 @@ async function iniciar() {
   const sel = $("sel-concelho");
   sel.innerHTML = indice.municipios.map(m => `<option value="${m.nif}">${esc(m.nome)}</option>`).join("");
   const pedido = new URLSearchParams(location.search).get("c");
-  if (pedido && indice.municipios.some(m => m.nif === pedido)) sel.value = pedido;
+  const existe = n => indice.municipios.some(m => m.nif === n);
+  sel.value = pedido && existe(pedido) ? pedido : existe("501073663") ? "501073663" : indice.municipios[0].nif;
   sel.addEventListener("change", () => carregarConcelho(sel.value));
   $("sel-ano").addEventListener("change", desenhar);
   let t;

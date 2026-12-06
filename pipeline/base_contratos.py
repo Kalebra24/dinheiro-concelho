@@ -13,6 +13,7 @@ Licença: domínio público (segundo o dados.gov.pt).
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime as dt
 import hashlib
 import json
@@ -74,7 +75,10 @@ AREAS_CPV = [
 RE_CPV = re.compile(r"(\d{8})(?:-\d)?\s*[-,]?\s*([^|;\n]*)")
 
 RE_ENTIDADE = re.compile(r"(\d{9})\s*-\s*([^|\n;]+)")
-RE_CAMARA = re.compile(r"^(munic[ií]pio|c[aâ]mara municipal)\b", re.I)
+RE_CAMARA = re.compile(r"^(munic[ií]pio|c[aâ]mara municipal)\s+d[eoa]s?\s+\S", re.I)
+RE_PREFIXO = re.compile(r"^(munic[ií]pio|c[aâ]mara municipal)\s+d[eoa]s?\s+", re.I)
+RE_NUTS = re.compile(r"NUTsDesc=([^|;\n]+)")
+MIN_CONTRATOS = 20  # no modo --todos, ignora entidades com poucos contratos (ruído)
 
 
 def norm(txt: str) -> str:
@@ -302,7 +306,7 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
             adj = entidades(bruto)
             alvo = [
                 (nif, nome) for nif, nome in adj
-                if (nif in nifs_alvo if nifs_alvo else RE_CAMARA.match(nome))
+                if (nif in nifs_alvo if nifs_alvo else (nif.startswith("5") and RE_CAMARA.match(nome)))
             ]
             if not alvo and padroes_nome and isinstance(bruto, str):
                 t = norm(bruto)
@@ -339,15 +343,19 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
                 round(efetivo, 2) if efetivo else None,
                 contar_concorrentes(g("concorrentes")),
                 texto(g("tipo"), 60),
-                texto(g("fundamento"), 300),
-                texto(g("causas_preco"), 300),
+                texto(g("fundamento"), 200),
+                texto(g("causas_preco"), 200),
                 texto(g("prazo"), 40),
                 texto(g("local"), 120),
-                texto(g("fim"), 80),
+                "",  # tipo de fim do contrato: quase sempre texto-padrão; omitido para poupar espaço
                 texto(g("procedimento"), 80),
             ]
+            m_nuts = RE_NUTS.search(bruto) if isinstance(bruto, str) else None
             for nif, nome in alvo:
-                cam = camaras.setdefault(nif, {"nome": nome, "contratos": {}})
+                cam = camaras.setdefault(nif, {"nomes": collections.Counter(), "nuts": collections.Counter(), "contratos": {}})
+                cam["nomes"][nome] += 1
+                if m_nuts:
+                    cam["nuts"][m_nuts.group(1).strip()] += 1
                 chave = contrato[6] or f"{data}|{valor}|{forn[0][0]}|{contrato[5][:40]}"
                 cam["contratos"][chave] = contrato  # remove duplicados entre ficheiros
     return camaras
@@ -357,12 +365,24 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
     SAIDA.mkdir(parents=True, exist_ok=True)
     hoje = dt.date.today().isoformat()
     indice = []
-    for nif, cam in sorted(camaras.items(), key=lambda kv: nomes_cfg.get(kv[0], kv[1]["nome"])):
+    for nif, cam in camaras.items():
+        bruto = cam["nomes"].most_common(1)[0][0] if cam["nomes"] else nif
+        cam["nome"] = nomes_cfg.get(nif) or RE_PREFIXO.sub("", bruto).strip() or bruto
+        cam["regiao"] = cam["nuts"].most_common(1)[0][0] if cam["nuts"] else ""
+    # Nomes repetidos (ex.: Calheta na Madeira e nos Açores) levam a região.
+    contagem = collections.Counter(c["nome"] for c in camaras.values())
+    for cam in camaras.values():
+        if contagem[cam["nome"]] > 1:
+            cam["nome"] = f'{cam["nome"]} ({cam["regiao"] or "?"})'
+    for nif, cam in sorted(camaras.items(), key=lambda kv: norm(kv[1]["nome"])):
         contratos = sorted(cam["contratos"].values(), key=lambda x: x[0])
-        nome = nomes_cfg.get(nif, cam["nome"])
+        if len(contratos) < MIN_CONTRATOS and nif not in nomes_cfg:
+            continue
+        nome = cam["nome"]
         doc = {
             "nif": nif,
             "nome": nome,
+            "regiao": cam["regiao"],
             "atualizado": hoje,
             "fonte": "Portal BASE (IMPIC), via dados.gov.pt",
             "colunas": ["data", "valor", "procedimento", "nif_fornecedor", "fornecedor", "objeto", "id_base",
@@ -371,8 +391,10 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
             "contratos": contratos,
         }
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
-        indice.append({"nif": nif, "nome": nome, "n": len(contratos)})
-        print(f"  {nome}: {len(contratos)} contratos")
+        indice.append({"nif": nif, "nome": nome, "regiao": cam["regiao"], "n": len(contratos)})
+        if nif in nomes_cfg or len(indice) % 50 == 0:
+            print(f"  {nome}: {len(contratos)} contratos")
+    print(f"{len(indice)} câmaras escritas")
     (SAIDA / "index.json").write_text(
         json.dumps({"atualizado": hoje, "municipios": indice}, ensure_ascii=False, indent=1)
     )
