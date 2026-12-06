@@ -22,6 +22,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const NS = "http://www.w3.org/2000/svg";
 
 let atual = null; // documento do concelho escolhido
+let extra = null; // PRR e contas (INE) do concelho escolhido
+const COMPONENTES_PRR = {
+  C01: "Serviço Nacional de Saúde", C02: "Habitação", C03: "Respostas sociais", C04: "Cultura",
+  C05: "Investimento e inovação", C06: "Qualificações e competências", C07: "Infraestruturas",
+  C08: "Florestas", C09: "Gestão hídrica", C10: "Mar", C11: "Descarbonização da indústria",
+  C12: "Bioeconomia sustentável", C13: "Eficiência energética em edifícios", C14: "Hidrogénio e renováveis",
+  C15: "Mobilidade sustentável", C16: "Empresas 4.0", C17: "Finanças públicas", C18: "Justiça económica",
+  C19: "Administração pública digital", C20: "Escola digital", C21: "REPowerEU",
+};
 const exp = { q: "", proc: "", area: "", alerta: "", pag: 0, ordem: "data" };
 let alertasAtuais = { derrapagem: new Set(), unico: new Set(), repetidos: new Set() };
 
@@ -142,6 +151,9 @@ async function carregarConcelho(nif) {
     $("conteudo").removeAttribute("aria-busy");
   }
   $("conteudo").classList.remove("a-carregar");
+  extra = null;
+  fetch(`data/extra/${nif}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(x => { if (x && x.nif === atual.nif) { extra = x; desenharExtra(); } });
   history.replaceState(null, "", `?c=${nif}`);
   document.title = `${atual.nome}: O Dinheiro Público no Meu Concelho`;
   $("atualizado").textContent = `Dados atualizados a ${new Date(atual.atualizado).toLocaleDateString("pt-PT")}.`;
@@ -173,6 +185,7 @@ function desenhar() {
   $("estado").hidden = cs.length > 0;
   if (!cs.length) $("estado").textContent = "Sem contratos neste período.";
   for (const id of ["kpis", "bloco-anos", "bloco-proc", "bloco-forn", "bloco-area", "bloco-alertas", "bloco-ad", "bloco-exp"]) $(id).hidden = !cs.length;
+  if (extra) desenharExtra(); else { $("bloco-prr").hidden = true; $("bloco-contas").hidden = true; }
   if (!cs.length) return;
 
   const total = cs.reduce((s, c) => s + c[VALOR], 0);
@@ -231,6 +244,56 @@ function desenharAreas(cs, total) {
     dicaTexto: `${num(a.n)} contratos.`,
     acao: a.agregado ? null : () => filtrarExplorador({ area: a.nome }),
   })), "Valor contratado por área");
+}
+
+// ---------- PRR e contas ----------
+function desenharExtra() {
+  desenharPRR(extra?.prr);
+  desenharContas(extra?.ine);
+}
+
+function desenharPRR(prr) {
+  const t = prr?.territorio || {}, cam = prr?.camara || [];
+  $("bloco-prr").hidden = !(t.aprovado || cam.length);
+  if ($("bloco-prr").hidden) return;
+  const camC = cam.reduce((s, p) => s + p.contratado, 0), camP = cam.reduce((s, p) => s + p.pago, 0);
+  $("prr-kpis").innerHTML = `
+    <div class="kpi"><div class="rotulo">Aprovado no concelho</div><div class="valor">${eurCompacto(t.aprovado || 0)}</div><div class="det">${num(t.projetos || 0)} projetos, de todas as entidades</div></div>
+    <div class="kpi"><div class="rotulo">Já pago no concelho</div><div class="valor">${pct(t.aprovado ? t.pago / t.aprovado : 0)}</div><div class="det">${eurCompacto(t.pago || 0)}</div></div>
+    <div class="kpi"><div class="rotulo">Projetos da câmara</div><div class="valor">${num(cam.length)}</div><div class="det">${eurCompacto(camC)} contratados</div></div>
+    <div class="kpi"><div class="rotulo">Recebido pela câmara</div><div class="valor">${pct(camC ? camP / camC : 0)}</div><div class="det">${eurCompacto(camP)}</div></div>`;
+  const comp = (t.por_componente || []).filter(c => c[1] > 0);
+  listaBarras($("prr-comp"), comp.slice(0, 10).map(([c, ap, pg]) => ({
+    nome: COMPONENTES_PRR[c] || c, v: ap,
+    valor: `${eurCompacto(ap)} · ${pct(ap ? pg / ap : 0)} pago`,
+    dica: `<b>${esc(COMPONENTES_PRR[c] || c)}</b> (${c})<br>Aprovado: ${eur.format(ap)}<br>Pago: ${eur.format(pg)}`,
+  })), "PRR aprovado no concelho por componente");
+  const data = d => d ? new Date(d).toLocaleDateString("pt-PT") : "";
+  $("tab-prr").innerHTML = cam.length
+    ? `<thead><tr><th>Projeto</th><th>Área</th><th class="num">Contratado</th><th>Pago</th><th>Conclusão</th></tr></thead><tbody>` +
+      cam.map(p => {
+        const c = (p.investimento || p.codigo).match(/C\d{2}/)?.[0];
+        const f = p.contratado ? Math.min(1, p.pago / p.contratado) : 0;
+        const concl = p.conclusao_efetiva ? `Concluído a ${data(p.conclusao_efetiva)}` : p.conclusao_prevista ? `Previsto ${data(p.conclusao_prevista)}` : "";
+        return `<tr><td>${esc(p.projeto || p.codigo)}</td><td>${esc(COMPONENTES_PRR[c] || "")}</td><td class="num">${eur.format(p.contratado)}</td><td class="num"><span class="progresso" aria-hidden="true"><i style="width:${f * 100}%"></i></span>${pct(f)}</td><td>${concl}</td></tr>`;
+      }).join("") + `</tbody>`
+    : `<tbody><tr><td>A câmara não aparece como beneficiária final de projetos do PRR.</td></tr></tbody>`;
+}
+
+function desenharContas(ine) {
+  const econ = ine?.economica || {};
+  const anos = Object.keys(econ).sort();
+  $("bloco-contas").hidden = !anos.length;
+  if (!anos.length) return;
+  const ult = anos.at(-1), d = econ[ult];
+  const total = d.D?.[1] || 0;
+  $("contas-nota").textContent = `Despesa paga pela câmara por tipo de despesa, em ${ult} (${eur.format(total)} no total). Inclui salários, transferências e tudo o que não passa por contratos públicos. Fonte: INE, com dados da DGAL. A despesa por função (educação, habitação, transportes…) e o orçamento face à execução não estão publicados em dados abertos para todas as câmaras.`;
+  // Evolução do total
+  const serie = anos.map(a => ({ nome: a, v: econ[a].D?.[1] || 0 }));
+  listaBarras($("contas-anos"), serie.slice().reverse().map(x => ({ nome: x.nome, v: x.v, valor: eurCompacto(x.v), dica: `<b>${x.nome}</b><br>${eur.format(x.v)}` })), "Despesa total da câmara por ano");
+  // Classificação económica (folhas)
+  const folhas = Object.entries(d).filter(([k]) => /^D\d\d$/.test(k)).map(([k, [nome, v]]) => ({ k, nome, v })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  listaBarras($("contas-econ"), folhas.map(x => ({ nome: x.nome, v: x.v, valor: `${eurCompacto(x.v)} · ${pct(total ? x.v / total : 0)}`, dica: `<b>${esc(x.nome)}</b> (${ult})<br>${eur.format(x.v)}` })), `Despesa da câmara por tipo em ${ult}`);
 }
 
 // ---------- sinais a investigar ----------

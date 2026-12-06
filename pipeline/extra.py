@@ -9,8 +9,8 @@ Escreve site/data/extra/<NIF>.json.
 """
 from __future__ import annotations
 
-import io
 import json
+import time
 import re
 import sys
 import unicodedata
@@ -33,7 +33,27 @@ PRR_DATASETS = {
 }
 INE_ECON = "0013909"      # Despesas (€) das câmaras municipais por classificador económico (DGAL)
 INE_AMBIENTE = "0012078"  # Despesas em ambiente (€) dos municípios
-INE_ANOS = range(2015, 2031)
+INE_ANOS = range(2019, 2031)
+ALIAS_CONCELHOS = {"vila da praia da vitoria": "praia da vitoria"}
+
+
+def obter(url, params=None, tentativas=5, **kw):
+    """GET com novas tentativas: o INE corta ligações quando recebe pedidos seguidos."""
+    for i in range(tentativas):
+        try:
+            r = S.get(url, params=params, timeout=kw.get("timeout", 120))
+            if r.status_code < 500:
+                return r
+        except requests.RequestException as e:
+            print(f"  tentativa {i + 1} falhou: {type(e).__name__}")
+        time.sleep(3 * (i + 1))
+    raise RuntimeError(f"sem resposta de {url}")
+
+
+def limpo(v) -> str:
+    if v is None or (isinstance(v, float) and v != v):
+        return ""
+    return re.sub(r'^[\s"“”]+|[\s"“”]+$', "", str(v))
 
 
 def norm(t: str) -> str:
@@ -85,13 +105,13 @@ def prr(municipios: list[dict]) -> dict[str, dict]:
         p = proj.loc[linha.cd_projeto] if linha.cd_projeto in proj.index else None
         out[linha.nif_entidade]["camara"].append({
             "codigo": linha.cd_projeto,
-            "projeto": (p["ds_projeto"] if p is not None else "") or "",
+            "projeto": limpo(p["ds_projeto"]) if p is not None else "",
             "contratado": num(linha.valor_contratado),
             "pago": num(linha.valor_pago),
-            "inicio": (p["dt_inicio"] if p is not None else "") or "",
-            "conclusao_prevista": (p["dt_prevista_conclusao"] if p is not None else "") or "",
-            "conclusao_efetiva": (p["dt_efetiva_conclusao"] if p is not None else "") or "",
-            "investimento": (p["cd_investimento"] if p is not None else "") or "",
+            "inicio": limpo(p["dt_inicio"])[:10] if p is not None else "",
+            "conclusao_prevista": limpo(p["dt_prevista_conclusao"])[:10] if p is not None else "",
+            "conclusao_efetiva": limpo(p["dt_efetiva_conclusao"])[:10] if p is not None else "",
+            "investimento": limpo(p["cd_investimento"]) if p is not None else "",
         })
     for o in out.values():
         o["camara"].sort(key=lambda x: -x["contratado"])
@@ -99,7 +119,7 @@ def prr(municipios: list[dict]) -> dict[str, dict]:
     # 2. Tudo o que o PRR financia no território do concelho (repartido pela % de cada local).
     loc["perc_valor_aprovado"] = loc["perc_valor_aprovado"].map(num)
     loc["perc_valor_pago"] = loc["perc_valor_pago"].map(num)
-    loc["nif"] = loc["ds_concelho"].map(lambda n: por_nome.get(norm(n)))
+    loc["nif"] = loc["ds_concelho"].map(lambda n: por_nome.get(ALIAS_CONCELHOS.get(norm(n), norm(n))))
     sem = loc[loc["nif"].isna()]["ds_concelho"].dropna().unique()
     print("  concelhos do PRR sem correspondência:", len(sem), list(sem)[:15])
     loc = loc.dropna(subset=["nif"]).join(proj[["valor_aprovado", "valor_pago", "cd_investimento"]], on="cd_projeto")
@@ -120,7 +140,7 @@ def prr(municipios: list[dict]) -> dict[str, dict]:
 # ---------------- INE ----------------
 def ine_meta(cod: str) -> dict:
     try:
-        j = S.get("https://www.ine.pt/ine/json_indicador/pindicaMeta.jsp", params={"varcd": cod, "lang": "PT"}, timeout=60).json()
+        j = obter("https://www.ine.pt/ine/json_indicador/pindicaMeta.jsp", {"varcd": cod, "lang": "PT"}).json()
         j = j[0] if isinstance(j, list) else j
         return j
     except Exception as e:  # noqa: BLE001
@@ -131,11 +151,12 @@ def ine_meta(cod: str) -> dict:
 def ine_anos(cod: str) -> dict[str, list]:
     dados = {}
     for ano in INE_ANOS:
-        r = S.get("https://www.ine.pt/ine/json_indicador/pindica.jsp",
-                  params={"op": "2", "varcd": cod, "Dim1": f"S7A{ano}", "lang": "PT"}, timeout=120)
+        time.sleep(1)
         try:
+            r = obter("https://www.ine.pt/ine/json_indicador/pindica.jsp",
+                      {"op": "2", "varcd": cod, "Dim1": f"S7A{ano}", "lang": "PT"})
             j = r.json(); j = j[0] if isinstance(j, list) else j
-        except ValueError:
+        except (ValueError, RuntimeError):
             continue
         for a, regs in (j.get("Dados") or {}).items():
             dados[a] = regs
@@ -206,7 +227,7 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001 - uma fonte em baixo não deve parar as outras
             print(f"ERRO em {nome}: {type(e).__name__}: {e}", file=sys.stderr)
     for nif, doc in resultado.items():
-        (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
+        (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     pen = resultado.get("501073663")
     if pen:
         print("Penafiel:", json.dumps(pen, ensure_ascii=False)[:3000])
