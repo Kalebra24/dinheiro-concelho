@@ -9,6 +9,7 @@ Escreve site/data/extra/<NIF>.json.
 """
 from __future__ import annotations
 
+import io
 import json
 import time
 import re
@@ -151,6 +152,80 @@ def prr(municipios: list[dict]) -> dict[str, dict]:
     return out
 
 
+# ---------------- CFP: prazo médio de pagamento, dívida e saldo ----------------
+# Apêndice do relatório anual do Conselho de Finanças Públicas sobre a Administração Local
+# (dados SISAL/DGAL). Uma linha por município: PMP (dias) 2 anos, rácio da dívida total (%) 2 anos, saldo (M€) 2 anos.
+CFP_APENDICES = [
+    ("2025", "https://www.cfp.pt/uploads/publicacoes_ficheiros/quadro_sintese_rel_al25%5B1%5D.pdf"),
+    ("2024", "https://www.cfp.pt/uploads/publicacoes_ficheiros/quadro_sintese_rel_al24.pdf"),
+]
+RE_NUM_CFP = r"(\(?-?[\d.,]+\)?|n\.d\.)"
+RE_LINHA_CFP = re.compile(r"^([A-ZÀ-Ý][A-ZÀ-Ý' .\-]+(?:\([A-ZÀ-Ý' .\-]+\))?)\s+" + r"\s+".join([RE_NUM_CFP] * 9) + r"\s*$")
+
+
+def num_cfp(t: str):
+    t = t.strip()
+    if t == "n.d.":
+        return None
+    neg = t.startswith("(") or t.startswith("-")
+    t = t.strip("()-").replace(".", "").replace(",", ".")
+    try:
+        v = float(t)
+    except ValueError:
+        return None
+    return -v if neg else v
+
+
+def cfp(municipios: list[dict]) -> dict[str, dict]:
+    from pypdf import PdfReader
+    print("CFP", flush=True)
+    por_nome = {}
+    for m in municipios:
+        nome = m["nome"]
+        base = norm(re.sub(r"\s*\(.*\)$", "", nome))
+        regiao = norm(m.get("regiao", ""))
+        if "(" in nome:  # nomes repetidos: Calheta (Madeira / Açores), Lagoa (Algarve / Açores)
+            chave = base + " (" + ("madeira" if "madeira" in regiao else "acores" if "acores" in regiao else regiao) + ")"
+            por_nome[chave] = m["nif"]
+        else:
+            por_nome[base] = m["nif"]
+    ALIAS = {"calheta (sao jorge)": "calheta (acores)", "lagoa (sao miguel)": "lagoa (acores)", "lagoa (faro)": "lagoa (algarve)"}
+    out: dict[str, dict] = {}
+    for ano_rel, url in CFP_APENDICES:
+        try:
+            r = obter(url)
+            if r.status_code != 200:
+                print("  CFP", ano_rel, "estado", r.status_code); continue
+            pdf = PdfReader(io.BytesIO(r.content))
+        except Exception as e:  # noqa: BLE001
+            print("  CFP", ano_rel, "falhou", type(e).__name__, e); continue
+        anos = (str(int(ano_rel) - 1), ano_rel)
+        vistos, sem = 0, []
+        for pag in pdf.pages:
+            for linha in (pag.extract_text() or "").splitlines():
+                m = RE_LINHA_CFP.match(re.sub(r"\s+", " ", linha.strip()))
+                if not m:
+                    continue
+                nome = norm(m.group(1))
+                nome = ALIAS.get(nome, nome)
+                nif = por_nome.get(nome) or por_nome.get(re.sub(r"\s*\(.*\)$", "", nome))
+                if not nif:
+                    sem.append(m.group(1)); continue
+                v = [num_cfp(x) for x in m.groups()[1:]]
+                d = out.setdefault(nif, {"pmp": {}, "divida": {}, "saldo": {}, "fonte": "CFP, com dados SISAL/DGAL"})
+                for i, ano in enumerate(anos):
+                    # O relatório mais recente prevalece sobre o anterior para o mesmo ano.
+                    if ano not in d["pmp"] or ano_rel == CFP_APENDICES[0][0]:
+                        d["pmp"][ano] = v[i]
+                        d["divida"][ano] = v[3 + i]
+                        d["saldo"][ano] = v[6 + i]
+                vistos += 1
+        print(f"  CFP {ano_rel}: {vistos} municípios; sem correspondência: {len(sem)} {sem[:10]}")
+    if not out:
+        raise RuntimeError("sem dados do CFP")
+    return out
+
+
 # ---------------- INE ----------------
 def ine_meta(cod: str) -> dict:
     try:
@@ -262,7 +337,7 @@ def main() -> int:
                 pass
     print(f"versão anterior: {len(anteriores)} ficheiros")
     hoje = time.strftime("%Y-%m-%d")
-    for nome, f in (("prr", prr), ("ine", ine)):
+    for nome, f in (("prr", prr), ("cfp", cfp), ("ine", ine)):
         try:
             for nif, v in f(municipios).items():
                 resultado[nif][nome] = v
@@ -292,6 +367,7 @@ def main() -> int:
     pen = resultado.get("501073663")
     if pen:
         print("Penafiel PRR território:", json.dumps(pen.get("prr", {}).get("territorio"), ensure_ascii=False)[:1500])
+        print("Penafiel CFP:", json.dumps(pen.get("cfp"), ensure_ascii=False))
         print("Penafiel INE:", json.dumps(pen.get("ine"), ensure_ascii=False)[:3000])
     return 0
 

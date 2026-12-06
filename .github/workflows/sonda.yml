@@ -21,5 +21,4 @@ jobs:
           ls site/data | head
       - name: Sondar fontes
         run: |
-          pip install pypdf
-          python -u pipeline/sonda.py
+          python -u pipeline/extra.py
