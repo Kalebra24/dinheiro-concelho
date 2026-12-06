@@ -40,6 +40,7 @@ jobs:
       - name: Gerar dados por concelho
         run: python pipeline/base_contratos.py --todos
       - name: Juntar PRR e contas do INE
+        timeout-minutes: 30
         continue-on-error: true
         run: python pipeline/extra.py
       - name: Guardar ficheiros descarregados para a próxima vez

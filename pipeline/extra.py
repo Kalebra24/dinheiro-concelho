@@ -33,15 +33,15 @@ PRR_DATASETS = {
 }
 INE_ECON = "0013909"      # Despesas (€) das câmaras municipais por classificador económico (DGAL)
 INE_AMBIENTE = "0012078"  # Despesas em ambiente (€) dos municípios
-INE_ANOS = range(2019, 2031)
+INE_ANOS = range(2019, time.localtime().tm_year + 1)
 ALIAS_CONCELHOS = {"vila da praia da vitoria": "praia da vitoria"}
 
 
-def obter(url, params=None, tentativas=5, **kw):
+def obter(url, params=None, tentativas=3, **kw):
     """GET com novas tentativas: o INE corta ligações quando recebe pedidos seguidos."""
     for i in range(tentativas):
         try:
-            r = S.get(url, params=params, timeout=kw.get("timeout", 120))
+            r = S.get(url, params=params, timeout=kw.get("timeout", 60))
             if r.status_code < 500:
                 return r
         except requests.RequestException as e:
@@ -150,7 +150,11 @@ def ine_meta(cod: str) -> dict:
 
 def ine_anos(cod: str) -> dict[str, list]:
     dados = {}
+    inicio = time.time()
     for ano in INE_ANOS:
+        if time.time() - inicio > 600:  # o INE às vezes fica lento: não prender a publicação
+            print(f"  INE {cod}: parado por tempo no ano {ano}")
+            break
         time.sleep(1)
         try:
             r = obter("https://www.ine.pt/ine/json_indicador/pindica.jsp",
