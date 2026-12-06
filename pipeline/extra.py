@@ -23,6 +23,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "site" / "data"
 SAIDA = DADOS / "extra"
 CACHE = RAIZ / ".cache" / "extra"
+ANTERIOR = RAIZ / ".anterior" / "extra"  # última versão publicada (ramo "dados"), para quando uma fonte falha
 UA = {"User-Agent": "dinheiro-concelho/0.1 (dados abertos)"}
 S = requests.Session(); S.headers.update(UA)
 
@@ -37,16 +38,27 @@ INE_ANOS = range(2019, time.localtime().tm_year + 1)
 ALIAS_CONCELHOS = {"vila da praia da vitoria": "praia da vitoria"}
 
 
+class SemLigacao(RuntimeError):
+    """O servidor não aceita ligações (ex.: o INE não responde a partir dos servidores do GitHub)."""
+
+
 def obter(url, params=None, tentativas=3, **kw):
     """GET com novas tentativas: o INE corta ligações quando recebe pedidos seguidos."""
+    so_ligacao = True
     for i in range(tentativas):
         try:
-            r = S.get(url, params=params, timeout=kw.get("timeout", 60))
+            r = S.get(url, params=params, timeout=kw.get("timeout", (15, 90)))
             if r.status_code < 500:
                 return r
+            so_ligacao = False
+        except (requests.ConnectTimeout, requests.ConnectionError) as e:
+            print(f"  tentativa {i + 1} falhou: {type(e).__name__}", flush=True)
         except requests.RequestException as e:
-            print(f"  tentativa {i + 1} falhou: {type(e).__name__}")
+            so_ligacao = False
+            print(f"  tentativa {i + 1} falhou: {type(e).__name__}", flush=True)
         time.sleep(3 * (i + 1))
+    if so_ligacao:
+        raise SemLigacao(f"sem ligação a {url}")
     raise RuntimeError(f"sem resposta de {url}")
 
 
@@ -145,6 +157,8 @@ def ine_meta(cod: str) -> dict:
         j = obter("https://www.ine.pt/ine/json_indicador/pindicaMeta.jsp", {"varcd": cod, "lang": "PT"}).json()
         j = j[0] if isinstance(j, list) else j
         return j
+    except SemLigacao:
+        raise
     except Exception as e:  # noqa: BLE001
         print("  meta falhou", cod, e)
         return {}
@@ -162,6 +176,10 @@ def ine_anos(cod: str) -> dict[str, list]:
             r = obter("https://www.ine.pt/ine/json_indicador/pindica.jsp",
                       {"op": "2", "varcd": cod, "Dim1": f"S7A{ano}", "lang": "PT"})
             j = r.json(); j = j[0] if isinstance(j, list) else j
+        except SemLigacao:
+            if not dados:
+                raise
+            continue
         except (ValueError, RuntimeError):
             continue
         for a, regs in (j.get("Dados") or {}).items():
@@ -189,7 +207,7 @@ def escala(meta: dict) -> float:
 def ine(municipios: list[dict]) -> dict[str, dict]:
     print("INE", flush=True)
     por_nome = {norm(re.sub(r"\s*\(.*\)$", "", m["nome"])): m["nif"] for m in municipios}
-    out = {m["nif"]: {"economica": {}, "ambiente": {}} for m in municipios}
+    out = {m["nif"]: {"economica": {}, "ambiente": {}, "unidade": "euro"} for m in municipios}
 
     meta = ine_meta(INE_ECON)
     print("  meta económica:", json.dumps(meta, ensure_ascii=False)[:1500])
@@ -206,6 +224,8 @@ def ine(municipios: list[dict]) -> dict[str, dict]:
             vistos.add(nif)
             out[nif]["economica"].setdefault(ano, {})[x.get("dim_3")] = [x.get("dim_3_t"), num(x.get("valor")) * f]
     print(f"  económica: {len(vistos)} câmaras com dados")
+    if not vistos:
+        raise RuntimeError("o INE não devolveu dados de nenhuma câmara")
 
     meta_a = ine_meta(INE_AMBIENTE)
     fa = escala(meta_a)
@@ -233,12 +253,40 @@ def main() -> int:
     municipios = indice["municipios"]
     SAIDA.mkdir(parents=True, exist_ok=True)
     resultado = {m["nif"]: {"nif": m["nif"], "nome": m["nome"]} for m in municipios}
+    anteriores = {}
+    if ANTERIOR.is_dir():
+        for fp in ANTERIOR.glob("*.json"):
+            try:
+                anteriores[fp.stem] = json.loads(fp.read_text())
+            except ValueError:
+                pass
+    print(f"versão anterior: {len(anteriores)} ficheiros")
+    hoje = time.strftime("%Y-%m-%d")
     for nome, f in (("prr", prr), ("ine", ine)):
         try:
             for nif, v in f(municipios).items():
                 resultado[nif][nome] = v
+                resultado[nif].setdefault("datas", {})[nome] = hoje
         except Exception as e:  # noqa: BLE001 - uma fonte em baixo não deve parar as outras
             print(f"ERRO em {nome}: {type(e).__name__}: {e}", file=sys.stderr)
+            # Manter os últimos dados bons desta fonte, com a data em que foram obtidos.
+            n = 0
+            for nif, doc in resultado.items():
+                ant = anteriores.get(nif, {})
+                if ant.get(nome) and (nome != "ine" or ant[nome].get("economica")):
+                    doc[nome] = ant[nome]
+                    if nome == "ine" and ant[nome].get("unidade") != "euro":
+                        # Versões antigas guardavam milhares de euros.
+                        for anod in ant[nome].get("economica", {}).values():
+                            for v in anod.values():
+                                v[1] = v[1] * 1000
+                        for anod in ant[nome].get("ambiente", {}).values():
+                            for k in anod:
+                                anod[k] = anod[k] * 1000
+                        ant[nome]["unidade"] = "euro"
+                    doc.setdefault("datas", {})[nome] = ant.get("datas", {}).get(nome, "")
+                    n += 1
+            print(f"  {nome}: mantidos os dados anteriores de {n} câmaras")
     for nif, doc in resultado.items():
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     pen = resultado.get("501073663")

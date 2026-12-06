@@ -39,6 +39,11 @@ jobs:
           restore-keys: base-
       - name: Gerar dados por concelho
         run: python pipeline/base_contratos.py --todos
+      - name: Ir buscar a última versão publicada (para quando uma fonte não responde)
+        continue-on-error: true
+        run: |
+          mkdir -p .anterior
+          git fetch -q --depth 1 origin dados && git archive FETCH_HEAD extra | tar -x -C .anterior || echo "sem versão anterior"
       - name: Juntar PRR e contas do INE
         timeout-minutes: 30
         continue-on-error: true
