@@ -168,10 +168,19 @@ def cpv(txt) -> tuple[str, str, str]:
     """Devolve (código, descrição, área) do primeiro CPV do contrato."""
     if not isinstance(txt, str):
         txt = "" if txt is None or (isinstance(txt, float) and pd.isna(txt)) else str(txt)
-    m = RE_CPV.search(txt)
-    if not m:
-        return "", "", "Sem classificação"
-    codigo, desc = m.group(1), m.group(2).strip(" -")
+    if "cpvID=" in txt:
+        # Formato atual: "cpvID=22200000-2|cpvdescricao=Jornais...|cpvValor=...|CPVObjeto=Principal"
+        primeiro = "cpvID=" + txt.split("cpvID=")[1]
+        campos = dict(p.split("=", 1) for p in primeiro.split("|") if "=" in p)
+        m = re.match(r"(\d{8})", campos.get("cpvID", ""))
+        if not m:
+            return "", "", "Sem classificação"
+        codigo, desc = m.group(1), campos.get("cpvdescricao", "").strip()
+    else:
+        m = RE_CPV.search(txt)
+        if not m:
+            return "", "", "Sem classificação"
+        codigo, desc = m.group(1), m.group(2).strip(" -")
     area = next((a for pre, a in sorted(AREAS_CPV, key=lambda x: -len(x[0])) if codigo.startswith(pre)), "Outros")
     return codigo, desc[:120], area
 
@@ -185,7 +194,9 @@ def contar_concorrentes(txt) -> int | None:
     n = t.count("nifEntContrato=")
     if n:
         return n
-    return len(entidades(t)) or None
+    # Formato atual: uma entidade por linha, "502317124-Marka Lda" ou "--Nome" (sem NIF).
+    linhas = [l for l in re.split(r"[\n;|]+", t) if l.strip(" -")]
+    return len(linhas) or None
 
 
 def texto(v, n=300) -> str:

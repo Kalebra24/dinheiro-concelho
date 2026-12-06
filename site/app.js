@@ -301,7 +301,7 @@ function alternarDetalhe(tr, c) {
     ["Preço contratual", eur.format(c[VALOR])],
     ["Preço efetivo", c[P_EFET] != null && eur.format(c[P_EFET])],
     ["Concorrentes", c[N_CONC] != null && num(c[N_CONC])],
-    ["Prazo", c[PRAZO]],
+    ["Prazo de execução", c[PRAZO] && (/^\d+$/.test(c[PRAZO]) ? `${c[PRAZO]} dias` : c[PRAZO])],
     ["Local", c[LOCAL]],
     ["Fundamentação", c[FUND]],
     ["Causas de alteração do preço", c[CAUSA_P]],
