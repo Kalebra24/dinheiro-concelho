@@ -111,8 +111,9 @@ async function iniciar() {
   };
   campo.addEventListener("change", escolher);
   campo.addEventListener("input", () => { if (porNome.has(normalizar(campo.value))) escolher(); });
-  campo.addEventListener("focus", () => campo.select());
-  campo.addEventListener("blur", () => { if (!porNome.has(normalizar(campo.value))) { campo.value = indice.municipios.find(m => m.nif === escolhido).nome; $("ajuda-concelho").textContent = ""; } });
+  // A lista de sugestões filtra pelo texto escrito: ao entrar no campo, esvaziá-lo para mostrar todos os concelhos.
+  campo.addEventListener("focus", () => { campo.placeholder = campo.value || "Escreva o nome do concelho"; campo.value = ""; });
+  campo.addEventListener("blur", () => { campo.placeholder = "Escreva o nome do concelho"; if (!porNome.has(normalizar(campo.value))) { campo.value = indice.municipios.find(m => m.nif === escolhido).nome; $("ajuda-concelho").textContent = ""; } });
   $("sel-ano").addEventListener("change", desenhar);
   let t;
   $("exp-q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { exp.q = e.target.value; exp.alerta = ""; exp.pag = 0; desenharExplorador(); }, 200); });
