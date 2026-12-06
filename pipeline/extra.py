@@ -230,7 +230,8 @@ def main() -> int:
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     pen = resultado.get("501073663")
     if pen:
-        print("Penafiel:", json.dumps(pen, ensure_ascii=False)[:3000])
+        print("Penafiel PRR território:", json.dumps(pen.get("prr", {}).get("territorio"), ensure_ascii=False)[:1500])
+        print("Penafiel INE:", json.dumps(pen.get("ine"), ensure_ascii=False)[:3000])
     return 0
 
 
