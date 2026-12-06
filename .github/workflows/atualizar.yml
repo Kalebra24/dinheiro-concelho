@@ -42,7 +42,7 @@ jobs:
       - name: Juntar PRR e contas do INE
         timeout-minutes: 30
         continue-on-error: true
-        run: python pipeline/extra.py
+        run: python -u pipeline/extra.py
       - name: Guardar ficheiros descarregados para a próxima vez
         if: always()
         uses: actions/cache/save@v4

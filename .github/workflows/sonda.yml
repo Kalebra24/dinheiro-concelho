@@ -20,4 +20,4 @@ jobs:
           git archive origin/dados | tar -x -C site/data
           ls site/data | head
       - name: Testar PRR e INE
-        run: python pipeline/extra.py
+        run: python -u pipeline/extra.py
