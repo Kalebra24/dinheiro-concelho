@@ -185,6 +185,18 @@ def cpv(txt) -> tuple[str, str, str]:
     return codigo, desc[:120], area
 
 
+def preco_efetivo(valor: float, efetivo: float | None) -> float | None:
+    """O preço efetivo vem a 0 quando não foi reportado, e por vezes registado sem a vírgula
+    decimal (em cêntimos). Corrige o segundo caso e descarta valores implausíveis."""
+    if not efetivo or not valor:
+        return None
+    r = efetivo / valor
+    if r > 20 and 0.3 <= r / 100 <= 5:
+        efetivo /= 100
+        r = efetivo / valor
+    return None if r > 5 else efetivo
+
+
 def contar_concorrentes(txt) -> int | None:
     if txt is None or (isinstance(txt, float) and pd.isna(txt)):
         return None
@@ -310,7 +322,7 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
             ] or [["", "Desconhecido"]]
             g = lambda k: reg.get(c[k]) if k in c else None
             cod_cpv, desc_cpv, area = cpv(g("cpv"))
-            efetivo = preco(g("preco_efetivo"))
+            efetivo = preco_efetivo(valor, preco(g("preco_efetivo")))
             base = preco(g("preco_base"))
             contrato = [
                 data,
