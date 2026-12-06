@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Dinheiro Público no Meu Concelho</title>
 <meta name="description" content="A quem paga a sua câmara municipal e como contrata. Dados abertos do Portal BASE.">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <header class="topo">
-  <div class="largura">
-    <h1>O Dinheiro Público no Meu Concelho</h1>
-    <p class="sub">A quem paga a sua câmara municipal e como contrata, a partir dos contratos públicos registados no Portal BASE.</p>
+  <div class="largura topo-linha">
+    <p class="marca"><a href="./">Dinheiro público<span> no meu concelho</span></a></p>
     <div class="filtros">
-      <label>Concelho
+      <label class="campo">
+        <span class="campo-rotulo">Concelho</span>
         <input id="campo-concelho" list="lista-concelhos" autocomplete="off" spellcheck="false" placeholder="Escreva o nome do concelho" aria-describedby="ajuda-concelho">
         <datalist id="lista-concelhos"></datalist>
         <span id="ajuda-concelho" class="ajuda" aria-live="polite"></span>
       </label>
-      <label>Período
-        <select id="sel-ano" aria-label="Período"></select>
+      <label class="campo">
+        <span class="campo-rotulo">Período</span>
+        <select id="sel-ano"></select>
       </label>
     </div>
   </div>
@@ -29,40 +31,78 @@
 <main class="largura" id="conteudo">
   <p id="estado" class="estado" role="status">A carregar dados…</p>
 
-  <section class="kpis" id="kpis" hidden></section>
+  <section class="heroi" id="kpis" hidden aria-labelledby="heroi-nome">
+    <div class="heroi-texto">
+      <h1 id="heroi-nome"></h1>
+      <p class="heroi-frase" id="heroi-frase"></p>
+      <ul class="heroi-factos" id="heroi-factos"></ul>
+    </div>
+    <figure class="talao" id="talao" aria-labelledby="talao-titulo">
+      <figcaption id="talao-titulo"></figcaption>
+      <ol id="talao-linhas"></ol>
+      <p class="talao-total" id="talao-total"></p>
+      <p class="talao-rodape" id="talao-rodape"></p>
+    </figure>
+  </section>
 
-  <section class="cartao" id="bloco-anos" hidden>
+
+
+
+
+
+  <section class="seccao" id="bloco-alertas" hidden>
+    <h2>Sinais a investigar</h2>
+    <p class="nota">Padrões que merecem uma pergunta, não provas de irregularidade. Muitos têm explicação legítima; confirme sempre no contrato original.</p>
+    <div class="alertas" id="alertas"></div>
+  </section>
+  <section class="seccao" id="bloco-area" hidden>
+    <h2>Em que gasta</h2>
+    <p class="nota">Valor contratado por área, segundo o código CPV de cada contrato. O tamanho de cada retângulo é o valor contratado. Toque numa área para ver os contratos.</p>
+    <div id="graf-area" class="mosaico"></div>
+  </section>
+  <div class="duas">
+  <section class="seccao" id="bloco-anos" hidden>
     <h2>Valor contratado por ano</h2>
     <p class="nota">Soma do preço contratual dos contratos celebrados em cada ano, sem IVA.</p>
     <div id="graf-anos" class="graf"></div>
   </section>
-
-  <section class="cartao" id="bloco-proc" hidden>
+  <section class="seccao" id="bloco-proc" hidden>
     <h2>Como contrata</h2>
     <p class="nota">Parte do valor contratado por tipo de procedimento. No ajuste direto, a câmara escolhe a empresa sem concorrência aberta.</p>
     <div id="graf-proc" class="graf"></div>
     <table class="tabela compacta" id="tab-proc"></table>
   </section>
-
-  <section class="cartao" id="bloco-forn" hidden>
+  </div>
+  <section class="seccao" id="bloco-forn" hidden>
     <h2>A quem paga: os 10 maiores fornecedores</h2>
     <p class="nota">Valor total contratado no período. Clique num fornecedor para ver os contratos. Nomes de pessoas singulares não são mostrados.</p>
     <div id="graf-forn" class="graf"></div>
   </section>
-
-  <section class="cartao" id="bloco-area" hidden>
-    <h2>Em que áreas gasta</h2>
-    <p class="nota">Valor contratado por área, segundo o código CPV de cada contrato. Clique numa área para ver os contratos.</p>
-    <div id="graf-area" class="graf"></div>
+  <section class="seccao" id="bloco-ad" hidden>
+    <h2>Maiores ajustes diretos</h2>
+    <div class="rolar">
+      <table class="tabela" id="tab-ad"></table>
+    </div>
   </section>
-
-  <section class="cartao" id="bloco-alertas" hidden>
-    <h2>Sinais a investigar</h2>
-    <p class="nota">Padrões que merecem uma pergunta, não provas de irregularidade. Muitos têm explicação legítima; confirme sempre no contrato original.</p>
-    <div class="alertas" id="alertas"></div>
+  <section class="seccao" id="bloco-mapa" hidden>
+    <h2>Comparar com outros concelhos</h2>
+    <p class="nota" id="mapa-nota"></p>
+    <div class="mapa-controlos" role="radiogroup" aria-label="O que mostrar no mapa">
+      <button type="button" class="pilula" role="radio" aria-checked="true" data-metrica="ad5">Parte em ajuste direto</button>
+      <button type="button" class="pilula" role="radio" aria-checked="false" data-metrica="v5">Valor contratado</button>
+    </div>
+    <div class="mapa-grelha">
+      <div class="mapa" id="mapa" aria-hidden="true"></div>
+      <div class="mapa-lado">
+        <div class="mapa-legenda" id="mapa-legenda"></div>
+        <h3 class="subtitulo" id="mapa-rank-titulo"></h3>
+        <ol class="mapa-rank" id="mapa-rank"></ol>
+        <h3 class="subtitulo">Açores e Madeira</h3>
+        <p class="ilhas" id="ilhas"></p>
+      </div>
+    </div>
   </section>
-
-  <section class="cartao" id="bloco-contas" hidden>
+  <section class="seccao" id="bloco-contas" hidden>
     <h2>Como gasta a câmara: contas</h2>
     <p class="nota" id="contas-nota"></p>
     <div class="kpis" id="contas-kpis" hidden></div>
@@ -76,7 +116,7 @@
     <div class="rolar"><table class="tabela compacta" id="tab-contratado-pago"></table></div>
   </section>
 
-  <section class="cartao" id="bloco-prr" hidden>
+  <section class="seccao" id="bloco-prr" hidden>
     <h2>Plano de Recuperação e Resiliência (PRR)</h2>
     <p class="nota">Dinheiro do PRR aprovado para projetos localizados no concelho, e projetos em que a câmara é a beneficiária. Fonte: Estrutura de Missão Recuperar Portugal.</p>
     <div class="kpis" id="prr-kpis"></div>
@@ -86,14 +126,8 @@
     <div class="rolar"><table class="tabela" id="tab-prr"></table></div>
   </section>
 
-  <section class="cartao" id="bloco-ad" hidden>
-    <h2>Maiores ajustes diretos</h2>
-    <div class="rolar">
-      <table class="tabela" id="tab-ad"></table>
-    </div>
-  </section>
 
-  <section class="cartao" id="bloco-exp" hidden>
+  <section class="seccao" id="bloco-exp" hidden>
     <h2>Todos os contratos</h2>
     <div class="exp-filtros">
       <input type="search" id="exp-q" placeholder="Pesquisar fornecedor, objeto ou NIF" aria-label="Pesquisar">

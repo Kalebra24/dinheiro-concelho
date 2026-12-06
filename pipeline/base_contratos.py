@@ -392,7 +392,13 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
             "contratos": contratos,
         }
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
-        indice.append({"nif": nif, "nome": nome, "regiao": cam["regiao"], "n": len(contratos)})
+        # Resumo dos últimos 5 anos com contratos, para o mapa de comparação.
+        anos5 = sorted({c[0][:4] for c in contratos})[-5:]
+        recentes = [c for c in contratos if c[0][:4] in anos5]
+        v5 = sum(c[1] for c in recentes)
+        ad5 = sum(c[1] for c in recentes if c[2] == "Ajuste direto")
+        indice.append({"nif": nif, "nome": nome, "regiao": cam["regiao"], "n": len(contratos),
+                       "v5": round(v5), "ad5": round(ad5 / v5, 3) if v5 else 0, "anos5": [anos5[0], anos5[-1]] if anos5 else []})
         if nif in nomes_cfg or len(indice) % 50 == 0:
             print(f"  {nome}: {len(contratos)} contratos")
     print(f"{len(indice)} câmaras escritas")

@@ -24,6 +24,8 @@ const NS = "http://www.w3.org/2000/svg";
 
 let atual = null; // documento do concelho escolhido
 let extra = null; // PRR e contas (INE) do concelho escolhido
+let indice = null; // lista de concelhos (data/index.json)
+let irPara = () => {}; // abrir outro concelho (definido em iniciar)
 const COMPONENTES_PRR = {
   C01: "Serviço Nacional de Saúde", C02: "Habitação", C03: "Respostas sociais", C04: "Cultura",
   C05: "Investimento e inovação", C06: "Qualificações e competências", C07: "Infraestruturas",
@@ -168,7 +170,6 @@ async function iniciar() {
   if (LINK_DOAR) $("link-doar").href = LINK_DOAR;
   else $("link-doar").closest("p").hidden = true;
 
-  let indice;
   try {
     const r = await fetch("data/index.json", { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
@@ -189,6 +190,13 @@ async function iniciar() {
     $("ajuda-concelho").textContent = m || !campo.value ? "" : "Escolha um concelho da lista.";
     if (m && m.nif !== escolhido) { escolhido = m.nif; carregarConcelho(m.nif); }
   };
+  irPara = nif => {
+    const m = indice.municipios.find(x => x.nif === nif);
+    if (!m) return;
+    campo.value = m.nome;
+    if (nif !== escolhido) { escolhido = nif; carregarConcelho(nif); }
+    scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   campo.addEventListener("change", escolher);
   campo.addEventListener("input", () => { if (porNome.has(normalizar(campo.value))) escolher(); });
   // A lista de sugestões filtra pelo texto escrito: ao entrar no campo, esvaziá-lo para mostrar todos os concelhos.
@@ -202,7 +210,7 @@ async function iniciar() {
   $("exp-limpar").addEventListener("click", () => filtrarExplorador({}));
   await carregarConcelho(escolhido);
   let tr;
-  addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => atual && (desenharAnos(), desenharProcAtual()), 150); });
+  addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => atual && (desenharAnos(), desenharProcAtual(), desenharMosaico()), 150); });
 }
 
 const normalizar = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
@@ -267,6 +275,7 @@ function desenhar() {
   $("estado").hidden = cs.length > 0;
   if (!cs.length) $("estado").textContent = "Sem contratos neste período.";
   for (const id of ["kpis", "bloco-anos", "bloco-proc", "bloco-forn", "bloco-area", "bloco-alertas", "bloco-ad", "bloco-exp"]) $(id).hidden = !cs.length;
+  if (!cs.length) $("bloco-mapa").hidden = true;
   if (extra) desenharExtra(); else { $("bloco-prr").hidden = true; $("bloco-contas").hidden = true; }
   if (!cs.length) return;
 
@@ -275,14 +284,15 @@ function desenhar() {
   for (const c of cs) { porProc[c[PROC]].v += c[VALOR]; porProc[c[PROC]].n++; }
   const forn = agruparFornecedores(cs);
 
-  desenharKpis(cs, total, porProc, forn);
+  desenharAlertas(cs);
+  desenharHeroi(cs, total, porProc, forn);
   desenharAnos();
   desenharProc(total, porProc);
   desenharFornecedores(forn.slice(0, 10));
   const temArea = cs.some(c => c[AREA]);
   $("bloco-area").hidden = !temArea;
   if (temArea) desenharAreas(cs, total);
-  desenharAlertas(cs);
+  desenharMapa();
   desenharAjustes(cs);
   prepararExplorador(cs);
 }
@@ -315,17 +325,111 @@ function desenharAreas(cs, total) {
     const e = m.get(a) || { nome: a, v: 0, n: 0 };
     e.v += c[VALOR]; e.n++; m.set(a, e);
   }
-  const lista = [...m.values()].sort((a, b) => b.v - a.v);
-  const top = lista.slice(0, 12);
-  const resto = lista.slice(12);
+  const lista = [...m.values()].filter(e => e.v > 0).sort((a, b) => b.v - a.v);
+  const top = lista.slice(0, 14), resto = lista.slice(14);
   if (resto.length) top.push({ nome: `Outras ${resto.length} áreas`, v: resto.reduce((s, e) => s + e.v, 0), n: resto.reduce((s, e) => s + e.n, 0), agregado: true });
-  listaBarras($("graf-area"), top.map(a => ({
-    nome: a.nome, v: a.v, cinza: a.agregado,
-    valor: `${eurCompacto(a.v)} · ${pct(a.v / total)}`,
-    dica: `<b>${esc(a.nome)}</b><br>${eur.format(a.v)} (${pct(a.v / total)})<br>${num(a.n)} contratos`,
-    dicaTexto: `${num(a.n)} contratos.`,
-    acao: a.agregado ? null : () => filtrarExplorador({ area: a.nome }),
-  })), "Valor contratado por área");
+  areasAtuais = { itens: top, total };
+  desenharMosaico();
+}
+
+// Mosaico (treemap "squarified"): área de cada retângulo proporcional ao valor.
+let areasAtuais = null;
+function squarify(itens, x, y, w, h) {
+  const out = [], soma = itens.reduce((s, i) => s + i.v, 0);
+  let fila = [], resto = itens.map(i => ({ ...i, a: (i.v / soma) * w * h }));
+  const pior = (f, lado) => { const s = f.reduce((t, i) => t + i.a, 0), mx = Math.max(...f.map(i => i.a)), mn = Math.min(...f.map(i => i.a)); return Math.max((lado * lado * mx) / (s * s), (s * s) / (lado * lado * mn)); };
+  const assentar = f => {
+    const s = f.reduce((t, i) => t + i.a, 0);
+    if (w >= h) { const lw = s / h; let yy = y; for (const i of f) { const ih = i.a / lw; out.push({ ...i, x, y: yy, w: lw, h: ih }); yy += ih; } x += lw; w -= lw; }
+    else { const lh = s / w; let xx = x; for (const i of f) { const iw = i.a / lh; out.push({ ...i, x: xx, y, w: iw, h: lh }); xx += iw; } y += lh; h -= lh; }
+  };
+  while (resto.length) {
+    const lado = Math.min(w, h), i = resto[0];
+    if (!fila.length || pior([...fila, i], lado) <= pior(fila, lado)) { fila.push(i); resto.shift(); }
+    else { assentar(fila); fila = []; }
+  }
+  if (fila.length) assentar(fila);
+  return out;
+}
+function desenharMosaico() {
+  const alvo = $("graf-area");
+  if (!areasAtuais || !alvo.clientWidth) return;
+  const { itens, total } = areasAtuais, W = alvo.clientWidth, H = alvo.clientHeight, gap = 2;
+  const max = Math.max(...itens.filter(i => !i.agregado).map(i => i.v));
+  const rampa = ["--r2", "--r3", "--r4", "--r5", "--r6"];
+  alvo.replaceChildren(...squarify(itens, 0, 0, W, H).map(r => {
+    const b = document.createElement("button");
+    b.type = "button";
+    const nivel = r.agregado ? -1 : Math.min(4, Math.floor(Math.sqrt(r.v / max) * 5));
+    b.className = "tile" + (r.agregado ? " outros" : ` n${nivel}`) + (nivel === 0 ? " claro" : "") +
+      (r.w < 130 || r.h < 80 ? " pequeno" : "") + (r.w < 90 || r.h < 64 ? " mini" : "") + (r.w < 34 || r.h < 22 ? " nada" : "");
+    if (!r.agregado) b.style.background = `var(${rampa[nivel]})`;
+    Object.assign(b.style, { left: `${r.x + gap / 2}px`, top: `${r.y + gap / 2}px`, width: `${Math.max(0, r.w - gap)}px`, height: `${Math.max(0, r.h - gap)}px` });
+    b.innerHTML = `<span class="t-nome">${esc(r.nome)}</span><span class="t-valor">${eurCompacto(r.v)}</span><span class="t-pct">${pct(r.v / total)} · ${num(r.n)} contratos</span>`;
+    b.setAttribute("aria-label", `${r.nome}: ${eurCompacto(r.v)}, ${pct(r.v / total)} do valor, ${num(r.n)} contratos.${r.agregado ? "" : " Ver contratos."}`);
+    if (r.agregado) b.disabled = true; else b.addEventListener("click", () => filtrarExplorador({ area: r.nome }));
+    ligarDica(b, `<b>${esc(r.nome)}</b><br>${eur.format(r.v)} (${pct(r.v / total)})<br>${num(r.n)} contratos`);
+    return b;
+  }));
+}
+
+// ---------- mapa de comparação ----------
+let mapaGeo = null, metricaMapa = "ad5";
+async function desenharMapa() {
+  const bloco = $("bloco-mapa");
+  if (!indice?.municipios?.some(m => m.v5 != null)) { bloco.hidden = true; return; }
+  if (!mapaGeo) {
+    try { mapaGeo = await (await fetch("mapa.json")).json(); } catch { bloco.hidden = true; return; }
+    $("mapa").innerHTML = `<svg viewBox="0 0 ${mapaGeo.w} ${mapaGeo.h}" role="presentation">${mapaGeo.c.map(c => `<path d="${c.d}" data-nif="${c.n}"></path>`).join("")}</svg>`;
+    const porNif = new Map(indice.municipios.map(m => [m.nif, m]));
+    for (const p of $("mapa").querySelectorAll("path")) {
+      const m = porNif.get(p.dataset.nif);
+      if (!m) { p.classList.add("sem"); continue; }
+      p.addEventListener("click", () => irPara(m.nif));
+      p.addEventListener("mousemove", e => mostrarDica(e, `<b>${esc(m.nome)}</b><br>${valorMetrica(m)}`));
+      p.addEventListener("mouseleave", esconderDica);
+    }
+    for (const b of document.querySelectorAll("[data-metrica]")) b.addEventListener("click", () => {
+      metricaMapa = b.dataset.metrica;
+      for (const o of document.querySelectorAll("[data-metrica]")) o.setAttribute("aria-checked", String(o === b));
+      desenharMapa();
+    });
+    const ilhas = indice.municipios.filter(m => /aut[oó]noma/i.test(m.regiao) && !mapaGeo.c.some(c => c.n === m.nif));
+    $("ilhas").innerHTML = ilhas.map(m => `<button type="button" data-nif="${m.nif}">${esc(m.nome.replace(/\s*\(.*\)$/, ""))}</button>`).join("");
+    for (const b of $("ilhas").querySelectorAll("button")) b.addEventListener("click", () => irPara(b.dataset.nif));
+  }
+  bloco.hidden = false;
+  const ms = indice.municipios.filter(m => m.v5 > 0);
+  const val = m => metricaMapa === "ad5" ? m.ad5 : m.v5;
+  // Escala por quantis (6 classes), para o contraste não ficar todo em Lisboa e Porto.
+  const ord = ms.map(val).sort((a, b) => a - b);
+  const cortes = [1, 2, 3, 4, 5].map(k => ord[Math.floor((k / 6) * (ord.length - 1))]);
+  const classe = v => cortes.filter(c => v > c).length;
+  const porNif = new Map(ms.map(m => [m.nif, m]));
+  for (const p of $("mapa").querySelectorAll("path")) {
+    const m = porNif.get(p.dataset.nif);
+    p.classList.toggle("atual", p.dataset.nif === atual.nif);
+    if (m) p.style.fill = `var(--r${classe(val(m)) + 1})`;
+  }
+  const atualP = $("mapa").querySelector("path.atual");
+  if (atualP) atualP.parentNode.append(atualP); // por cima dos vizinhos, para o contorno se ver
+  const fmt = v => metricaMapa === "ad5" ? pct(v) : eurCompacto(v);
+  $("mapa-legenda").innerHTML = `<span>${fmt(ord[0])}</span><span class="rampa">${[1, 2, 3, 4, 5, 6].map(i => `<i style="background:var(--r${i})"></i>`).join("")}</span><span>${fmt(ord.at(-1))}</span>`;
+  const anos = indice.municipios.find(m => m.nif === atual.nif)?.anos5 || [];
+  $("mapa-nota").textContent = (metricaMapa === "ad5"
+    ? "Parte do valor contratado que foi por ajuste direto"
+    : "Valor contratado") + ` nos últimos cinco anos com dados${anos.length ? ` (${anos[0]} a ${anos[1]})` : ""}, em cada câmara. Cores mais escuras, valores mais altos. Toque num concelho para o abrir.`;
+  const rank = ms.slice().sort((a, b) => val(b) - val(a));
+  const pos = rank.findIndex(m => m.nif === atual.nif);
+  $("mapa-rank-titulo").textContent = pos >= 0 ? `${atual.nome} fica em ${num(pos + 1)}.º lugar entre ${num(rank.length)}, do valor mais alto para o mais baixo` : "";
+  const li = (m, i) => `<li${m.nif === atual.nif ? ' class="atual"' : ""}><span class="pos">${num(i + 1)}.º</span><button type="button" data-nif="${m.nif}">${esc(m.nome)}</button><span>${fmt(val(m))}</span></li>`;
+  let html = rank.slice(0, 5).map(li).join("");
+  if (pos >= 5) html += `<li class="sep" aria-hidden="true"></li>` + rank.slice(Math.max(5, pos - 1), pos + 2).map((m, k) => li(m, Math.max(5, pos - 1) + k)).join("");
+  $("mapa-rank").innerHTML = html;
+  for (const b of $("mapa-rank").querySelectorAll("button")) b.addEventListener("click", () => irPara(b.dataset.nif));
+}
+function valorMetrica(m) {
+  return metricaMapa === "ad5" ? `${pct(m.ad5)} em ajuste direto` : `${eurCompacto(m.v5)} contratados`;
 }
 
 // ---------- PRR e contas ----------
@@ -453,8 +557,9 @@ function desenharAlertas(cs) {
   };
   const soma = l => l.reduce((s, c) => s + c[VALOR], 0);
   const item = c => `<li>${esc(c[FORN])}: ${esc(cortar(c[OBJ] || "", 60))} (${new Date(c[DATA]).getFullYear()})</li>`;
+  const FORTES = new Set(["limite113", "derrapagem"]); // ligados a limites legais ou dinheiro a mais
   const cartao = (id, titulo, n, desc, lista, ok) => `
-    <div class="alerta"><h3>${titulo}</h3>
+    <div class="alerta${FORTES.has(id) ? " forte" : ""}${ok && !n ? " zero" : ""}"><h3>${titulo}</h3>
       ${ok ? `<div class="n">${num(n)}</div><p>${desc}</p>${lista ? `<ul>${lista}</ul>` : ""}
       ${n ? `<p><button type="button" class="ligacao" data-alerta="${id}">Ver estes contratos</button></p>` : ""}`
         : `<p>Sem dados suficientes nos ficheiros do BASE para este período.</p>`}
@@ -576,14 +681,33 @@ function agruparFornecedores(cs) {
   return [...m.values()].sort((a, b) => b.v - a.v);
 }
 
-function desenharKpis(cs, total, porProc, forn) {
-  const ad = porProc["Ajuste direto"];
-  const top = forn[0];
-  $("kpis").innerHTML = `
-    <div class="kpi"><div class="rotulo">Valor contratado</div><div class="valor">${eurCompacto(total)}</div><div class="det">${eur.format(total)}</div></div>
-    <div class="kpi"><div class="rotulo">Contratos</div><div class="valor">${num(cs.length)}</div><div class="det">valor médio ${eurCompacto(total / cs.length)}</div></div>
-    <div class="kpi"><div class="rotulo">Por ajuste direto</div><div class="valor">${pct(total ? ad.v / total : 0)}</div><div class="det">do valor, em ${num(ad.n)} contratos (${pct(ad.n / cs.length)})</div></div>
-    <div class="kpi"><div class="rotulo">Maior fornecedor</div><div class="valor" style="font-size:1.05rem;line-height:1.3">${esc(top.nome)}</div><div class="det">${eurCompacto(top.v)}, ${pct(top.v / total)} do total</div></div>`;
+function periodoTexto() {
+  const sel = $("sel-ano"), v = sel.value;
+  if (v === "todos" || v === "u5") return sel.selectedOptions[0].textContent.match(/\((.*)\)/)?.[1].replace("–", " a ") || "";
+  return v;
+}
+
+// Frase-resumo, três factos e o talão com a conta do concelho.
+function desenharHeroi(cs, total, porProc, forn) {
+  const ad = porProc["Ajuste direto"], top = forn[0], per = periodoTexto();
+  $("heroi-nome").textContent = atual.nome;
+  $("heroi-frase").innerHTML = `${/ a /.test(per) ? `De ${per.replace(" a ", " a ")}` : `Em ${per}`}, a câmara assinou <strong>${num(cs.length)} contratos</strong> no valor de <strong>${eurCompacto(total)}</strong>.`;
+  const nSinais = new Set([...alertasAtuais.limite113, ...alertasAtuais.fracionamento, ...alertasAtuais.derrapagem, ...alertasAtuais.unico]).size;
+  $("heroi-factos").innerHTML = `
+    <li><b>${pct(total ? ad.v / total : 0)}</b>do valor foi por ajuste direto, sem concorrência aberta (${num(ad.n)} contratos)</li>
+    <li><b>${eurCompacto(top.v)}</b>para ${esc(cortar(top.nome, 40))}, o maior fornecedor (${pct(top.v / total)})</li>
+    <li class="sinal"><b>${num(nSinais)}</b><a href="#bloco-alertas">contratos com sinais a investigar</a></li>`;
+  // Talão: as maiores áreas, o resto junto, e o total.
+  const m = new Map();
+  for (const c of cs) { const a = c[AREA] || "Sem classificação"; m.set(a, (m.get(a) || 0) + c[VALOR]); }
+  const areas = [...m].sort((a, b) => b[1] - a[1]);
+  const linhas = areas.slice(0, 6);
+  const resto = areas.slice(6).reduce((s, [, v]) => s + v, 0);
+  if (resto > 0) linhas.push([`Outras ${areas.length - 6} áreas`, resto]);
+  $("talao-titulo").innerHTML = `Câmara Municipal de ${esc(atual.nome.replace(/\s*\(.*\)$/, ""))}<small>Contratos públicos, ${esc(per)}</small>`;
+  $("talao-linhas").innerHTML = linhas.map(([n, v]) => `<li><span class="item">${esc(n)}</span><span class="pontos" aria-hidden="true"></span><span class="v">${eurCompacto(v)}</span></li>`).join("");
+  $("talao-total").innerHTML = `<span>Total sem IVA</span><span>${eurCompacto(total)}</span>`;
+  $("talao-rodape").textContent = `${num(cs.length)} contratos · Portal BASE`;
 }
 
 function desenharAnos() {
