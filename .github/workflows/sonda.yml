@@ -19,5 +19,7 @@ jobs:
           mkdir -p site/data
           git archive origin/dados | tar -x -C site/data
           ls site/data | head
-      - name: Testar PRR e INE
-        run: python -u pipeline/extra.py
+      - name: Sondar fontes
+        run: |
+          pip install pypdf
+          python -u pipeline/sonda.py
