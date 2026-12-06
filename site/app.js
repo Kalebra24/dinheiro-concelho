@@ -3,7 +3,7 @@
 // Índices das colunas em cada contrato (ver pipeline/base_contratos.py)
 const DATA = 0, VALOR = 1, PROC = 2, NIF_F = 3, FORN = 4, OBJ = 5, ID = 6,
   AREA = 7, CPV = 8, CPV_D = 9, P_BASE = 10, P_EFET = 11, N_CONC = 12, TIPO = 13,
-  FUND = 14, CAUSA_P = 15, PRAZO = 16, LOCAL = 17, FIM = 18, PROC_ORIG = 19;
+  FUND = 14, CAUSA_P = 15, PRAZO = 16, LOCAL = 17, BASE_LEGAL = 18, PROC_ORIG = 19;
 const POR_PAGINA = 50;
 const PROCS = ["Ajuste direto", "Consulta prévia", "Concurso", "Outros"];
 const COR_PROC = { "Ajuste direto": "var(--s1)", "Consulta prévia": "var(--s2)", "Concurso": "var(--s3)", "Outros": "var(--outros)" };
@@ -33,7 +33,80 @@ const COMPONENTES_PRR = {
   C19: "Administração pública digital", C20: "Escola digital", C21: "REPowerEU",
 };
 const exp = { q: "", proc: "", area: "", alerta: "", pag: 0, ordem: "data" };
-let alertasAtuais = { derrapagem: new Set(), unico: new Set(), repetidos: new Set() };
+let alertasAtuais = { derrapagem: new Set(), unico: new Set(), repetidos: new Set(), limite113: new Set(), fracionamento: new Set() };
+
+// ---------- regras do Código dos Contratos Públicos ----------
+// Limites do ajuste direto e da consulta prévia (art. 19.º e 20.º), sem IVA, em vigor de 2018 a 30/09/2026.
+// O DL 177/2026 mudou os limites a partir de 1/10/2026; esses contratos ainda não são analisados.
+const CCP_INICIO = "2018-01-01", CCP_FIM = "2026-09-30";
+const LIMITES = { "Ajuste direto": { obras: 30000, bens: 20000 }, "Consulta prévia": { obras: 150000, bens: 75000 } };
+const tipoCCP = c => /empreitada/i.test(c[TIPO] || "") ? "obras" : /aquisi|loca/i.test(c[TIPO] || "") ? "bens" : null;
+// Ajustes diretos por critério material (urgência, exclusividade…, art. 24.º a 27.º) não contam para o limite.
+const criterioMaterial = c => /\b(art(igo|\.|º)?\s*)?(24|25|26|27)\.?\s*º/i.test(c[BASE_LEGAL] || "") && !/\b(19|20)\.?\s*º/.test(c[BASE_LEGAL] || "");
+const procCCP = c => {
+  if (c[PROC] !== "Ajuste direto" && c[PROC] !== "Consulta prévia") return null;
+  if (/simplificad|30\/2021/i.test(c[PROC_ORIG] || "") || criterioMaterial(c)) return null;
+  // Um contrato acima do próprio limite só pode ter sido feito por critério material (urgência, exclusividade…).
+  const tipo = tipoCCP(c);
+  if (tipo && c[VALOR] >= LIMITES[c[PROC]][tipo]) return null;
+  return c[PROC];
+};
+const eurInt = v => eur.format(Math.round(v));
+
+/* Art. 113.º, n.º 2: não pode ser convidado quem já recebeu, no ano em curso e nos dois anteriores,
+   por ajuste direto (ou consulta prévia), contratos que somem o limite desse procedimento.
+   Devolve Map(contrato -> {acumulado, limite, proc, tipo}) para os contratos que já estavam acima. */
+function limite113(todos) {
+  const grupos = new Map();
+  for (const c of todos) {
+    const proc = procCCP(c), tipo = tipoCCP(c);
+    if (!proc || !tipo || !c[NIF_F] || c[NIF_F].startsWith("X:")) continue;
+    const k = `${c[NIF_F]}|${proc}|${tipo}`;
+    (grupos.get(k) || grupos.set(k, []).get(k)).push(c);
+  }
+  const out = new Map();
+  for (const [k, lista] of grupos) {
+    const [, proc, tipo] = k.split("|");
+    const limite = LIMITES[proc][tipo];
+    lista.sort((a, b) => a[DATA].localeCompare(b[DATA]));
+    for (let i = 0; i < lista.length; i++) {
+      const c = lista[i];
+      if (c[DATA] < CCP_INICIO || c[DATA] > CCP_FIM) continue;
+      const desde = `${+c[DATA].slice(0, 4) - 2}-01-01`;
+      let acumulado = 0;
+      for (let j = 0; j < i; j++) if (lista[j][DATA] >= desde && lista[j][DATA] < c[DATA]) acumulado += lista[j][VALOR];
+      if (acumulado >= limite) out.set(c, { acumulado, limite, proc, tipo });
+    }
+  }
+  return out;
+}
+
+/* Possível fracionamento: 2 ou mais ajustes diretos ao mesmo fornecedor, do mesmo tipo e da mesma classe CPV
+   (4 primeiros dígitos), em 60 dias, cada um abaixo do limite mas que juntos o ultrapassam. */
+function fracionamento(todos) {
+  const grupos = new Map();
+  for (const c of todos) {
+    const tipo = tipoCCP(c);
+    if (procCCP(c) !== "Ajuste direto" || !tipo || !c[NIF_F] || !c[CPV]) continue;
+    const k = `${c[NIF_F]}|${tipo}|${String(c[CPV]).slice(0, 4)}`;
+    (grupos.get(k) || grupos.set(k, []).get(k)).push(c);
+  }
+  const casos = [];
+  for (const [k, lista] of grupos) {
+    const limite = LIMITES["Ajuste direto"][k.split("|")[1]];
+    const abaixo = lista.filter(c => c[VALOR] < limite).sort((a, b) => a[DATA].localeCompare(b[DATA]));
+    let i = 0;
+    while (i < abaixo.length) {
+      let j = i, soma = 0;
+      while (j < abaixo.length && Date.parse(abaixo[j][DATA]) - Date.parse(abaixo[i][DATA]) <= 60 * 864e5) soma += abaixo[j++][VALOR];
+      if (j - i >= 2 && soma >= limite && abaixo[i][DATA] >= CCP_INICIO && abaixo[i][DATA] <= CCP_FIM) {
+        casos.push({ nome: abaixo[i][FORN], contratos: abaixo.slice(i, j), soma, limite, cpv: abaixo[i][CPV_D] || abaixo[i][CPV] });
+        i = j;
+      } else i++;
+    }
+  }
+  return casos.sort((a, b) => b.soma - a.soma);
+}
 
 // ---------- dica (tooltip) ----------
 const dica = $("dica");
@@ -328,7 +401,14 @@ function desenharAlertas(cs) {
   }
   repetidos.sort((a, b) => b.janela - a.janela || b.v - a.v);
 
+  // 4. e 5. Regras do CCP: calculadas sobre todos os contratos (o limite olha para 3 anos), mostradas no período escolhido.
+  const noPeriodo = new Set(cs);
+  const l113 = [...limite113(atual.contratos)].filter(([c]) => noPeriodo.has(c)).sort((a, b) => b[0][VALOR] - a[0][VALOR]);
+  const frac = fracionamento(atual.contratos).filter(f => f.contratos.some(c => noPeriodo.has(c)));
+
   alertasAtuais = {
+    limite113: new Set(l113.map(([c]) => c)),
+    fracionamento: new Set(frac.flatMap(f => f.contratos)),
     derrapagem: new Set(derr),
     unico: new Set(unico),
     repetidos: new Set(repetidos.flatMap(r => r.contratos)),
@@ -350,7 +430,13 @@ function desenharAlertas(cs) {
       unico.slice(0, 4).map(item).join(""), temConc) +
     cartao("repetidos", "Ajustes diretos repetidos", repetidos.length,
       `fornecedores com 3 ou mais ajustes diretos no espaço de 12 meses.`,
-      repetidos.slice(0, 4).map(r => `<li>${esc(r.nome)}: ${r.janela} em 12 meses (${r.n} no período, ${eurCompacto(r.v)})</li>`).join(""), true);
+      repetidos.slice(0, 4).map(r => `<li>${esc(r.nome)}: ${r.janela} em 12 meses (${r.n} no período, ${eurCompacto(r.v)})</li>`).join(""), true) +
+    cartao("limite113", "Acima do limite de 3 anos (art. 113.º CCP)", l113.length,
+      `ajustes diretos ou consultas prévias a fornecedores que já tinham recebido, no ano e nos dois anteriores, contratos que somavam o limite (ajuste direto: 20 000 € em bens e serviços, 30 000 € em obras; consulta prévia: 75 000 € e 150 000 €). No total, ${eurCompacto(l113.reduce((s, [c]) => s + c[VALOR], 0))}. Há exceções legais, por exemplo para fornecedores locais únicos.`,
+      l113.slice(0, 4).map(([c, i]) => `<li>${esc(c[FORN])}: ${eurCompacto(c[VALOR])} em ${c[DATA].slice(0, 4)}, quando já tinha ${eurCompacto(i.acumulado)} (limite ${eurCompacto(i.limite)})</li>`).join(""), true) +
+    cartao("fracionamento", "Possível fracionamento", frac.length,
+      `grupos de 2 ou mais ajustes diretos ao mesmo fornecedor, para o mesmo tipo de bem ou serviço, em menos de 60 dias. Cada um fica abaixo do limite do ajuste direto, mas juntos passam-no.`,
+      frac.slice(0, 4).map(f => `<li>${esc(f.nome)}: ${f.contratos.length} contratos, ${eurCompacto(f.soma)} em ${f.contratos[0][DATA].slice(0, 7).split("-").reverse().join("/")} (${esc(cortar(f.cpv || "", 40))})</li>`).join(""), true);
   for (const b of $("alertas").querySelectorAll("[data-alerta]"))
     b.addEventListener("click", () => filtrarExplorador({ alerta: b.dataset.alerta }));
 }
@@ -394,7 +480,7 @@ function desenharExplorador() {
   l = l.slice().sort(exp.ordem === "valor" ? (a, b) => b[VALOR] - a[VALOR] : (a, b) => b[DATA].localeCompare(a[DATA]));
   const paginas = Math.max(1, Math.ceil(l.length / POR_PAGINA));
   exp.pag = Math.min(exp.pag, paginas - 1);
-  const nomesAlerta = { derrapagem: "custaram mais do que o contratado", unico: "com um só concorrente", repetidos: "ajustes diretos repetidos" };
+  const nomesAlerta = { derrapagem: "custaram mais do que o contratado", unico: "com um só concorrente", repetidos: "ajustes diretos repetidos", limite113: "acima do limite de 3 anos (art. 113.º)", fracionamento: "possível fracionamento" };
   $("exp-resumo").innerHTML = `${num(l.length)} contratos, ${eur.format(l.reduce((s, c) => s + c[VALOR], 0))}` +
     (exp.alerta ? ` · filtro: <b>${nomesAlerta[exp.alerta]}</b>` : "");
   const pagina = l.slice(exp.pag * POR_PAGINA, (exp.pag + 1) * POR_PAGINA);
@@ -431,7 +517,7 @@ function alternarDetalhe(tr, c) {
     ["Local", c[LOCAL]],
     ["Fundamentação", c[FUND]],
     ["Causas de alteração do preço", c[CAUSA_P]],
-    ["Fim do contrato", c[FIM]],
+    ["Base legal", c[BASE_LEGAL]],
     ["Fornecedor", `${c[FORN]}${/^\d{9}$/.test(c[NIF_F]) ? ` (NIF ${c[NIF_F]})` : ""}`],
   ].filter(([, v]) => v);
   const det = document.createElement("tr");

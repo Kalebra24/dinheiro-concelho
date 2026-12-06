@@ -46,7 +46,8 @@ COLUNAS = {
     "preco_base": ["precobaseprocedimento"],
     "preco_efetivo": ["precototalefetivo"],
     "concorrentes": ["concorrentes"],
-    "fundamento": ["fundamentajustedireto", "fundamentacao"],
+    "fundamento": ["fundamentajustedireto"],
+    "base_legal": ["fundamentacao"],
     "causas_preco": ["causasalterapreco"],
     "causas_prazo": ["causasalteraprazo"],
     "prazo": ["prazoexecucao"],
@@ -347,7 +348,7 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
                 texto(g("causas_preco"), 200),
                 texto(g("prazo"), 40),
                 texto(g("local"), 120),
-                "",  # tipo de fim do contrato: quase sempre texto-padrão; omitido para poupar espaço
+                texto(g("base_legal"), 160),  # artigo do CCP invocado (ex.: 20.º n.º 1 d))
                 texto(g("procedimento"), 80),
             ]
             m_nuts = RE_NUTS.search(bruto) if isinstance(bruto, str) else None
@@ -387,7 +388,7 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
             "fonte": "Portal BASE (IMPIC), via dados.gov.pt",
             "colunas": ["data", "valor", "procedimento", "nif_fornecedor", "fornecedor", "objeto", "id_base",
                         "area", "cpv", "cpv_desc", "preco_base", "preco_efetivo", "n_concorrentes",
-                        "tipo_contrato", "fundamento", "causas_preco", "prazo", "local", "fim", "procedimento_original"],
+                        "tipo_contrato", "fundamento", "causas_preco", "prazo", "local", "base_legal", "procedimento_original"],
             "contratos": contratos,
         }
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
