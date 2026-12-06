@@ -324,7 +324,7 @@ function desenharAreas(cs, total) {
 // ---------- PRR e contas ----------
 function desenharExtra() {
   desenharPRR(extra?.prr);
-  desenharContas(extra?.ine);
+  desenharContas(extra?.ine, extra?.cfp);
 }
 
 function desenharPRR(prr) {
@@ -355,10 +355,11 @@ function desenharPRR(prr) {
     : `<tbody><tr><td>A câmara não aparece como beneficiária final de projetos do PRR.</td></tr></tbody>`;
 }
 
-function desenharContas(ine) {
+function desenharContas(ine, cfp) {
   const econ = ine?.economica || {};
   const anos = Object.keys(econ).sort();
-  $("bloco-contas").hidden = !anos.length;
+  $("bloco-contas").hidden = !anos.length && !cfp;
+  desenharCFP(cfp);
   if (!anos.length) return;
   const ult = anos.at(-1), d = econ[ult];
   const total = d.D?.[1] || 0;
@@ -369,7 +370,37 @@ function desenharContas(ine) {
   $("contas-econ-titulo").textContent = `Por tipo de despesa, em ${ult}`;
   // Classificação económica (folhas)
   const folhas = Object.entries(d).filter(([k]) => /^D\d\d$/.test(k)).map(([k, [nome, v]]) => ({ k, nome, v })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  desenharContratadoPago(econ, anos);
   listaBarras($("contas-econ"), folhas.map(x => ({ nome: x.nome, v: x.v, valor: `${eurCompacto(x.v)} · ${pct(total ? x.v / total : 0)}`, dica: `<b>${esc(x.nome)}</b> (${ult})<br>${eur.format(x.v)}` })), `Despesa da câmara por tipo em ${ult}`);
+}
+
+// Prazo médio de pagamento, dívida e saldo (CFP, dados SISAL/DGAL).
+function desenharCFP(cfp) {
+  const tem = cfp && Object.keys(cfp.pmp || {}).length;
+  $("contas-kpis").hidden = $("contas-kpis-nota").hidden = !tem;
+  if (!tem) return;
+  const ult = o => { const a = Object.keys(o || {}).filter(k => o[k] != null).sort(); return a.length ? [a.at(-1), o[a.at(-1)], o[a.at(-2)], a.at(-2)] : [null]; };
+  const [aP, pmp, pmpAnt, aPA] = ult(cfp.pmp), [aD, div, divAnt, aDA] = ult(cfp.divida), [aS, saldo, saldoAnt, aSA] = ult(cfp.saldo);
+  const ant = (v, a, f) => v != null ? `${a}: ${f(v)}` : "";
+  const dias = v => `${num(Math.round(v))} dias`, perc = v => `${num(Math.round(v))}%`, mil = v => `${v.toLocaleString("pt-PT", { maximumFractionDigits: 1 })} M€`;
+  const kpi = (rot, val, det, alerta) => `<div class="kpi${alerta ? " kpi-alerta" : ""}"><div class="rotulo">${rot}</div><div class="valor">${val}</div><div class="det">${det}</div></div>`;
+  $("contas-kpis").innerHTML =
+    (aP ? kpi(`Prazo médio de pagamento, ${aP}`, dias(pmp), ant(pmpAnt, aPA, dias) + (pmp > 60 ? " · acima de 60 dias" : ""), pmp > 60) : "") +
+    (aD ? kpi(`Rácio da dívida total, ${aD}`, perc(div), ant(divAnt, aDA, perc) + (div > 150 ? " · acima do limite de 150%" : ""), div > 150) : "") +
+    (aS ? kpi(`Saldo do ano, ${aS}`, mil(saldo), ant(saldoAnt, aSA, mil), false) : "");
+  $("contas-kpis-nota").textContent = "Prazo médio de pagamento a fornecedores no fim do ano: a lei aponta para 30 dias e, no máximo, 60. Rácio da dívida: dívida total em percentagem da média da receita corrente líquida dos três anos anteriores; a lei (Lei 73/2013, art. 52.º) não permite passar de 150%. Saldo: receita menos despesa do ano. Fonte: Conselho de Finanças Públicas, com dados da DGAL (provisórios no ano mais recente).";
+}
+
+// Contratado no BASE (sem IVA) vs pago em bens, serviços e investimento (INE/DGAL, com IVA).
+function desenharContratadoPago(econ, anos) {
+  const porAno = new Map();
+  for (const c of atual?.contratos || []) porAno.set(c[DATA].slice(0, 4), (porAno.get(c[DATA].slice(0, 4)) || 0) + c[VALOR]);
+  const linhas = anos.map(a => {
+    const pago = (econ[a].D12?.[1] || 0) + (econ[a].D21?.[1] || 0);
+    const contr = porAno.get(a) || 0;
+    return `<tr><td>${a}</td><td class="num">${eurCompacto(contr)}</td><td class="num">${eurCompacto(pago)}</td><td class="num">${pago ? pct(contr / pago) : "—"}</td></tr>`;
+  });
+  $("tab-contratado-pago").innerHTML = `<thead><tr><th>Ano</th><th class="num">Contratado</th><th class="num">Pago</th><th class="num">Proporção</th></tr></thead><tbody>${linhas.join("")}</tbody>`;
 }
 
 // ---------- sinais a investigar ----------

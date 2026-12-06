@@ -153,3 +153,7 @@ button.barra-item:hover { background: var(--realce-fundo); }
 .subtitulo { font-size: 0.95rem; margin: 18px 0 6px; }
 .progresso { display: inline-block; width: 60px; height: 6px; border-radius: 3px; background: var(--grelha); vertical-align: middle; margin-right: 6px; overflow: hidden; }
 .progresso i { display: block; height: 100%; background: var(--s3); }
+
+.kpi-alerta { border-color: var(--s2); }
+.kpi-alerta .det { color: var(--texto); }
+#contas-kpis { margin: 8px 0 4px; }
