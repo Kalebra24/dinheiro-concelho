@@ -46,6 +46,13 @@ const criterioMaterial = c => /\b(art(igo|\.|º)?\s*)?(24|25|26|27)\.?\s*º/i.te
 const procCCP = c => {
   if (c[PROC] !== "Ajuste direto" && c[PROC] !== "Consulta prévia") return null;
   if (/simplificad|30\/2021/i.test(c[PROC_ORIG] || "") || criterioMaterial(c)) return null;
+  // Com a base legal publicada, só contam as escolhas pelo valor: art. 19.º / 20.º n.º 1, alínea d) (ajuste direto) ou c) (consulta prévia).
+  const bl = c[BASE_LEGAL] || "";
+  if (/art/i.test(bl)) {
+    const m = bl.match(/(?:19\.?\s*º|20\.?\s*º,?\s*n\.?\s*º\s*1),?\s*al[ií]nea\s*([a-z])\)/i);
+    const alinea = m ? m[1].toLowerCase() : "";
+    if (alinea !== (c[PROC] === "Ajuste direto" ? "d" : "c")) return null;
+  }
   // Um contrato acima do próprio limite só pode ter sido feito por critério material (urgência, exclusividade…).
   const tipo = tipoCCP(c);
   if (tipo && c[VALOR] >= LIMITES[c[PROC]][tipo]) return null;
