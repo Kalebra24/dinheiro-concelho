@@ -11,6 +11,7 @@ const LINK_DOAR = ""; // ex.: "https://ko-fi.com/<conta>"
 
 const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const eurCompacto = v => {
+  if (Math.abs(v) >= 1e9) return (v / 1e9).toLocaleString("pt-PT", { maximumFractionDigits: 2 }) + " mil M€";
   if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString("pt-PT", { maximumFractionDigits: 1 }) + " M€";
   if (Math.abs(v) >= 1e3) return (v / 1e3).toLocaleString("pt-PT", { maximumFractionDigits: 0 }) + " mil €";
   return Math.round(v).toLocaleString("pt-PT") + " €";
