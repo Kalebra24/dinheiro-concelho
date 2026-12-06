@@ -1,93 +1,88 @@
 """Explora fontes de dados (corre no GitHub Actions, onde a rede chega a estes sites)."""
-import json, re, sys
+import io, json, re
 import requests
+import pandas as pd
 
 UA = {"User-Agent": "dinheiro-concelho/0.1 (dados abertos)"}
 S = requests.Session(); S.headers.update(UA)
+pd.set_option("display.width", 250); pd.set_option("display.max_columns", 60); pd.set_option("display.max_colwidth", 60)
 
 
 def tit(t): print(f"\n===== {t} =====", flush=True)
 
 
-def tentar(f, *a):
+def tentar(f, *a, **k):
     try:
-        f(*a)
+        f(*a, **k)
     except Exception as e:
         print("  ERRO:", type(e).__name__, str(e)[:300])
 
 
 def dados_gov(q):
-    r = S.get("https://dados.gov.pt/api/1/datasets/", params={"q": q, "page_size": 25}, timeout=60)
-    r.raise_for_status()
+    r = S.get("https://dados.gov.pt/api/1/datasets/", params={"q": q, "page_size": 15}, timeout=60)
     for d in r.json().get("data", []):
         org = (d.get("organization") or {}).get("name", "")
-        res = [(x.get("format"), x.get("title"), x.get("url")) for x in d.get("resources", [])][:6]
-        print(f"- [{org}] {d.get('title')} | slug={d.get('slug')} | atualizado={d.get('last_update', '')[:10]}")
-        for x in res:
-            print("     ", x)
+        print(f"- [{org}] {d.get('title')} | slug={d.get('slug')} | {d.get('last_update', '')[:10]}")
+        for x in d.get("resources", [])[:3]:
+            print("     ", x.get("format"), x.get("url"))
 
 
-def ine(cod):
-    r = S.get("https://www.ine.pt/ine/json_indicador/pindica.jsp",
-              params={"op": "2", "varcd": cod, "lang": "PT"}, timeout=120)
-    print("  status", r.status_code, "bytes", len(r.content))
-    j = r.json()
-    j = j[0] if isinstance(j, list) else j
-    print("  campos:", {k: (v if not isinstance(v, (dict, list)) else type(v).__name__) for k, v in j.items() if k != "Dados"})
+def ficheiro(url, procurar=("501073663", "Penafiel")):
+    r = S.get(url, timeout=300, allow_redirects=True)
+    print("  url final:", r.url, "status", r.status_code, "bytes", len(r.content), "tipo", r.headers.get("content-type"))
+    nome = r.url.lower()
+    if nome.endswith(".csv") or "csv" in (r.headers.get("content-type") or ""):
+        for sep in (";", ","):
+            df = pd.read_csv(io.BytesIO(r.content), sep=sep, dtype=str, encoding_errors="replace")
+            if df.shape[1] > 3:
+                break
+    elif nome.endswith(".json"):
+        j = r.json(); print("  json:", str(j)[:800]); return
+    else:
+        xl = pd.ExcelFile(io.BytesIO(r.content))
+        print("  folhas:", xl.sheet_names)
+        df = xl.parse(xl.sheet_names[0], dtype=str)
+    print("  forma:", df.shape)
+    print("  colunas:", list(df.columns))
+    print(df.head(3).T.to_string()[:3000])
+    texto = df.astype(str).agg(" | ".join, axis=1)
+    for p in procurar:
+        m = df[texto.str.contains(p, regex=False)]
+        print(f"  linhas com {p}: {len(m)}")
+        if len(m):
+            print(m.head(4).T.to_string()[:3000])
+
+
+def ine(cod, extra=None):
+    params = {"op": "2", "varcd": cod, "lang": "PT"}
+    params.update(extra or {})
+    r = S.get("https://www.ine.pt/ine/json_indicador/pindica.jsp", params=params, timeout=120)
+    j = r.json(); j = j[0] if isinstance(j, list) else j
+    print("  ", {k: v for k, v in j.items() if k in ("IndicadorDsg", "UltimoPref", "Sucesso")})
     dados = j.get("Dados", {})
-    anos = sorted(dados.keys())
-    print("  anos:", anos[:3], "...", anos[-3:], "n", len(anos))
-    if anos:
-        ult = dados[anos[-1]]
-        print("  n registos último ano:", len(ult))
-        for x in ult[:4]:
-            print("   ", x)
-        pen = [x for x in ult if "Penafiel" in json.dumps(x, ensure_ascii=False)]
-        print("  Penafiel:", pen[:6])
-        dims = {}
-        for x in ult:
-            for k, v in x.items():
-                if k.startswith("dim_"):
-                    dims.setdefault(k, set()).add(str(v))
-        for k, v in dims.items():
-            print("  ", k, len(v), sorted(v)[:15])
+    for ano in sorted(dados):
+        pen = [x for x in dados[ano] if x.get("geodsg") == "Penafiel"]
+        print("   ano", ano, "registos", len(dados[ano]), "Penafiel:", [(x.get("dim_3_t"), x.get("valor")) for x in pen][:20])
 
 
-def pagina(url, padroes):
-    r = S.get(url, timeout=60)
-    print("  status", r.status_code, "bytes", len(r.text))
-    for p in padroes:
-        print("  ", p, sorted(set(re.findall(p, r.text)))[:40])
-    return r.text
-
-
-def transparencia():
-    html = pagina("https://transparencia.gov.pt/pt/fundos-europeus/prr/beneficiarios-projetos/beneficiario/501073663/",
-                  [r'src="([^"]+\.js)"', r'https?://[a-zA-Z0-9.\-]+/[a-zA-Z0-9_\-/]*api[a-zA-Z0-9_\-/]*'])
-    for js in sorted(set(re.findall(r'src="([^"]+\.js)"', html)))[:15]:
-        u = js if js.startswith("http") else "https://transparencia.gov.pt" + js
-        try:
-            t = S.get(u, timeout=60).text
-        except Exception:
-            continue
-        achados = sorted(set(re.findall(r'["\'`](https?://[^"\'`\s]{5,120})["\'`]', t)))
-        rel = sorted(set(re.findall(r'["\'`](/[a-zA-Z0-9_\-/]*(?:api|prr|beneficiar|dados)[a-zA-Z0-9_\-/.]*)["\'`]', t)))
-        if achados or rel:
-            print("  JS", u)
-            print("    abs:", [a for a in achados if "transparencia" in a or "api" in a][:20])
-            print("    rel:", rel[:40])
-
-
-tit("dados.gov.pt: PRR")
-for q in ["PRR beneficiarios", "plano de recuperacao e resiliencia", "PRR projetos", "fundos europeus beneficiarios"]:
+tit("PRR: listagem de projetos (Estrutura de Missão)")
+tentar(ficheiro, "https://dados.gov.pt/s/resources/dataset-estrutura-de-missao-prr-projetos-2/20261204-174326-ac8c428c/listagem-de-projetos-prr-20261204.xlsx")
+for rid in ["04691670-dca3-42f1-8730-a1f42e0b7e7e", "55c1048f-41c8-46cf-a201-9f4184d53b1c", "8f4746e3-9867-43a0-87d1-f8ff7c833040"]:
+    tit(f"recurso dados.gov.pt {rid} (ligado no portal da transparência)")
+    tentar(ficheiro, f"https://dados.gov.pt/api/1/datasets/r/{rid}")
+tit("dados.gov.pt: mais pesquisas")
+for q in ["despesas camaras municipais", "despesas municipios cultura desporto", "despesas municipios educacao", "PRR beneficiarios pagamentos", "PRR"]:
     print(f"\n-- q={q}"); tentar(dados_gov, q)
-tit("dados.gov.pt: despesa municipal por função")
-for q in ["despesa municipios classificacao funcional", "execucao orcamental municipios", "DGAL", "despesas dos municipios por dominio", "orcamento municipal"]:
-    print(f"\n-- q={q}"); tentar(dados_gov, q)
-tit("INE")
-for cod in ["0013909", "0012078"]:
-    print(f"\n-- indicador {cod}"); tentar(ine, cod)
-tit("transparencia.gov.pt PRR")
-tentar(transparencia)
-tit("Portal Autárquico DGAL")
-tentar(pagina, "https://www.portalautarquico.dgal.gov.pt/pt-PT/financas-locais/", [r'href="([^"]*(?:financ|orcament|execu|dados|siial|indicador)[^"]*)"'])
+tit("INE 0013909 por ano")
+for ano in range(2019, 2026):
+    tentar(ine, "0013909", {"Dim1": f"S7A{ano}"})
+tit("INE 0012078 (ambiente)")
+tentar(ine, "0012078", {"Dim1": "S7A2023"})
+tit("DGAL")
+for u in ["https://portalautarquico.dgal.gov.pt/pt-PT/financas-locais/", "https://portalautarquico.dgal.gov.pt/"]:
+    try:
+        r = S.get(u, timeout=60)
+        print(u, r.status_code, len(r.text))
+        print(sorted(set(re.findall(r'href="([^"]*(?:financ|orcament|execu|dados|siial|indicador|contas)[^"]*)"', r.text, re.I)))[:60])
+    except Exception as e:
+        print(u, "ERRO", str(e)[:200])
