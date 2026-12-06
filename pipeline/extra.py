@@ -125,6 +125,10 @@ def prr(municipios: list[dict]) -> dict[str, dict]:
     loc = loc.dropna(subset=["nif"]).join(proj[["valor_aprovado", "valor_pago", "cd_investimento"]], on="cd_projeto")
     loc["aprovado"] = loc["valor_aprovado"].fillna(0) * loc["perc_valor_aprovado"] / 100
     loc["pago"] = loc["valor_pago"].fillna(0) * loc["perc_valor_pago"] / 100
+    amostra = loc[loc["nif"] == "501073663"].sort_values("pago", ascending=False).head(6)
+    print("  Penafiel, maiores pagos no território:")
+    print(amostra[["cd_projeto", "valor_aprovado", "valor_pago", "perc_valor_aprovado", "perc_valor_pago", "aprovado", "pago"]].to_string())
+    print("  perc_valor_pago: max", loc["perc_valor_pago"].max(), "perc_valor_aprovado: max", loc["perc_valor_aprovado"].max())
     loc["componente"] = loc["cd_investimento"].fillna("").str.extract(r"^(C\d+)", expand=False).fillna("Outros")
     for nif, g in loc.groupby("nif"):
         comp = g.groupby("componente")[["aprovado", "pago"]].sum().sort_values("aprovado", ascending=False)
@@ -169,6 +173,13 @@ def ine_anos(cod: str) -> dict[str, list]:
 
 
 def escala(meta: dict) -> float:
+    # O INE indica a potência de 10 dos valores (3 = milhares de euros).
+    try:
+        p = int(str(meta.get("Potencia10", "0")).strip() or 0)
+        if p:
+            return float(10 ** p)
+    except ValueError:
+        pass
     txt = norm(json.dumps(meta, ensure_ascii=False))
     if "milhares de euros" in txt or "milhares" in txt and "euro" in txt:
         return 1000.0
