@@ -1,0 +1,1847 @@
+{
+ "atualizado": "2026-12-06",
+ "municipios": [
+  {
+   "nif": "502661038",
+   "nome": "Abrantes",
+   "regiao": "Médio Tejo",
+   "n": 2233
+  },
+  {
+   "nif": "501090436",
+   "nome": "Águeda",
+   "regiao": "Região de Aveiro",
+   "n": 2648
+  },
+  {
+   "nif": "506809307",
+   "nome": "Aguiar da Beira",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1300
+  },
+  {
+   "nif": "506772527",
+   "nome": "Alandroal",
+   "regiao": "Alentejo Central",
+   "n": 1112
+  },
+  {
+   "nif": "506783146",
+   "nome": "Albergaria-a-Velha",
+   "regiao": "Região de Aveiro",
+   "n": 1630
+  },
+  {
+   "nif": "503539473",
+   "nome": "Albufeira",
+   "regiao": "Algarve",
+   "n": 3755
+  },
+  {
+   "nif": "502150319",
+   "nome": "Alcácer do Sal",
+   "regiao": "Alentejo Litoral",
+   "n": 2274
+  },
+  {
+   "nif": "500745773",
+   "nome": "Alcanena",
+   "regiao": "Médio Tejo",
+   "n": 982
+  },
+  {
+   "nif": "506874249",
+   "nome": "Alcobaça",
+   "regiao": "Oeste",
+   "n": 2660
+  },
+  {
+   "nif": "506788490",
+   "nome": "Alcochete",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2309
+  },
+  {
+   "nif": "506772446",
+   "nome": "Alcoutim",
+   "regiao": "Algarve",
+   "n": 1007
+  },
+  {
+   "nif": "501305734",
+   "nome": "Alenquer",
+   "regiao": "Oeste",
+   "n": 1401
+  },
+  {
+   "nif": "506647498",
+   "nome": "Alfândega da Fé",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1030
+  },
+  {
+   "nif": "506859487",
+   "nome": "Alijó",
+   "regiao": "Douro",
+   "n": 1211
+  },
+  {
+   "nif": "505932512",
+   "nome": "Aljezur",
+   "regiao": "Algarve",
+   "n": 1266
+  },
+  {
+   "nif": "501122486",
+   "nome": "Aljustrel",
+   "regiao": "Baixo Alentejo",
+   "n": 732
+  },
+  {
+   "nif": "500051054",
+   "nome": "Almada",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 5437
+  },
+  {
+   "nif": "506625419",
+   "nome": "Almeida",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1290
+  },
+  {
+   "nif": "501273433",
+   "nome": "Almeirim",
+   "regiao": "Lezíria do Tejo",
+   "n": 1450
+  },
+  {
+   "nif": "506816184",
+   "nome": "Almodôvar",
+   "regiao": "Baixo Alentejo",
+   "n": 1389
+  },
+  {
+   "nif": "501133097",
+   "nome": "Alpiarça",
+   "regiao": "Lezíria do Tejo",
+   "n": 487
+  },
+  {
+   "nif": "501132872",
+   "nome": "Alter do Chão",
+   "regiao": "Alto Alentejo",
+   "n": 813
+  },
+  {
+   "nif": "506605949",
+   "nome": "Alvaiázere",
+   "regiao": "Região de Leiria",
+   "n": 869
+  },
+  {
+   "nif": "501288120",
+   "nome": "Alvito",
+   "regiao": "Baixo Alentejo",
+   "n": 551
+  },
+  {
+   "nif": "505456010",
+   "nome": "Amadora",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 3610
+  },
+  {
+   "nif": "501102752",
+   "nome": "Amarante",
+   "regiao": "Tâmega e Sousa",
+   "n": 2847
+  },
+  {
+   "nif": "506797627",
+   "nome": "Amares",
+   "regiao": "Cávado",
+   "n": 1050
+  },
+  {
+   "nif": "501294163",
+   "nome": "Anadia",
+   "regiao": "Região de Aveiro",
+   "n": 2012
+  },
+  {
+   "nif": "512044040",
+   "nome": "Angra do Heroísmo",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 931
+  },
+  {
+   "nif": "506605930",
+   "nome": "Ansião",
+   "regiao": "Região de Leiria",
+   "n": 1131
+  },
+  {
+   "nif": "505211696",
+   "nome": "Arcos de Valdevez",
+   "regiao": "Alto Minho",
+   "n": 1757
+  },
+  {
+   "nif": "506833232",
+   "nome": "Arganil",
+   "regiao": "Região de Coimbra",
+   "n": 1088
+  },
+  {
+   "nif": "506843190",
+   "nome": "Armamar",
+   "regiao": "Douro",
+   "n": 502
+  },
+  {
+   "nif": "506808122",
+   "nome": "AROUCA",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1992
+  },
+  {
+   "nif": "501258027",
+   "nome": "Arraiolos",
+   "regiao": "Alentejo Central",
+   "n": 1280
+  },
+  {
+   "nif": "501155996",
+   "nome": "Arronches",
+   "regiao": "Alto Alentejo",
+   "n": 853
+  },
+  {
+   "nif": "505307685",
+   "nome": "Arruda dos Vinhos",
+   "regiao": "Oeste",
+   "n": 917
+  },
+  {
+   "nif": "505931192",
+   "nome": "Aveiro",
+   "regiao": "Região de Aveiro",
+   "n": 4141
+  },
+  {
+   "nif": "502789824",
+   "nome": "Avis",
+   "regiao": "Alto Alentejo",
+   "n": 1212
+  },
+  {
+   "nif": "506821480",
+   "nome": "Azambuja",
+   "regiao": "Lezíria do Tejo",
+   "n": 1545
+  },
+  {
+   "nif": "506854299",
+   "nome": "Baião",
+   "regiao": "Tâmega e Sousa",
+   "n": 1568
+  },
+  {
+   "nif": "505584760",
+   "nome": "Barcelos",
+   "regiao": "Cávado",
+   "n": 3328
+  },
+  {
+   "nif": "501081216",
+   "nome": "Barrancos",
+   "regiao": "Baixo Alentejo",
+   "n": 236
+  },
+  {
+   "nif": "506673626",
+   "nome": "Barreiro",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2681
+  },
+  {
+   "nif": "501290206",
+   "nome": "Batalha",
+   "regiao": "Região de Leiria",
+   "n": 1080
+  },
+  {
+   "nif": "504884620",
+   "nome": "Beja",
+   "regiao": "Baixo Alentejo",
+   "n": 2125
+  },
+  {
+   "nif": "506695956",
+   "nome": "Belmonte",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 719
+  },
+  {
+   "nif": "506676056",
+   "nome": "Benavente",
+   "regiao": "Lezíria do Tejo",
+   "n": 1358
+  },
+  {
+   "nif": "506800580",
+   "nome": "Bombarral",
+   "regiao": "Oeste",
+   "n": 811
+  },
+  {
+   "nif": "503956546",
+   "nome": "Borba",
+   "regiao": "Alentejo Central",
+   "n": 543
+  },
+  {
+   "nif": "506886964",
+   "nome": "Boticas",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 1163
+  },
+  {
+   "nif": "506901173",
+   "nome": "Braga",
+   "regiao": "Cávado",
+   "n": 5427
+  },
+  {
+   "nif": "506215547",
+   "nome": "Bragança",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 2480
+  },
+  {
+   "nif": "505330334",
+   "nome": "Cabeceiras de Basto",
+   "regiao": "Ave",
+   "n": 2159
+  },
+  {
+   "nif": "505763621",
+   "nome": "Cadaval",
+   "regiao": "Oeste",
+   "n": 973
+  },
+  {
+   "nif": "501222634",
+   "nome": "Caldas da Rainha",
+   "regiao": "Oeste",
+   "n": 1688
+  },
+  {
+   "nif": "511233639",
+   "nome": "Calheta",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 761
+  },
+  {
+   "nif": "512074089",
+   "nome": "Calheta - São Jorge",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 309
+  },
+  {
+   "nif": "511233620",
+   "nome": "Câmara de Lobos",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 874
+  },
+  {
+   "nif": "500843139",
+   "nome": "Caminha",
+   "regiao": "Alto Minho",
+   "n": 1672
+  },
+  {
+   "nif": "501175229",
+   "nome": "Campo Maior",
+   "regiao": "Alto Alentejo",
+   "n": 1534
+  },
+  {
+   "nif": "506087000",
+   "nome": "CANTANHEDE",
+   "regiao": "Região de Coimbra",
+   "n": 1823
+  },
+  {
+   "nif": "506666018",
+   "nome": "Carrazeda de Ansiães",
+   "regiao": "Douro",
+   "n": 1270
+  },
+  {
+   "nif": "506684920",
+   "nome": "Carregal do Sal",
+   "regiao": "Viseu Dão Lafões",
+   "n": 779
+  },
+  {
+   "nif": "506780902",
+   "nome": "Cartaxo",
+   "regiao": "Lezíria do Tejo",
+   "n": 987
+  },
+  {
+   "nif": "505187531",
+   "nome": "Cascais",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 5605
+  },
+  {
+   "nif": "506731324",
+   "nome": "Castanheira de Pera",
+   "regiao": "Região de Leiria",
+   "n": 429
+  },
+  {
+   "nif": "501143530",
+   "nome": "Castelo Branco",
+   "regiao": "Beira Baixa",
+   "n": 3168
+  },
+  {
+   "nif": "502678917",
+   "nome": "Castelo de Paiva",
+   "regiao": "Tâmega e Sousa",
+   "n": 1125
+  },
+  {
+   "nif": "506796035",
+   "nome": "Castelo de Vide",
+   "regiao": "Alto Alentejo",
+   "n": 617
+  },
+  {
+   "nif": "506716210",
+   "nome": "Castro Daire",
+   "regiao": "Viseu Dão Lafões",
+   "n": 692
+  },
+  {
+   "nif": "506801969",
+   "nome": "Castro Marim",
+   "regiao": "Algarve",
+   "n": 1479
+  },
+  {
+   "nif": "501135960",
+   "nome": "Castro Verde",
+   "regiao": "Baixo Alentejo",
+   "n": 1571
+  },
+  {
+   "nif": "506849635",
+   "nome": "Celorico da Beira",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 400
+  },
+  {
+   "nif": "506884929",
+   "nome": "Celorico de Basto",
+   "regiao": "Tâmega e Sousa",
+   "n": 1183
+  },
+  {
+   "nif": "501305564",
+   "nome": "Chamusca",
+   "regiao": "Lezíria do Tejo",
+   "n": 1201
+  },
+  {
+   "nif": "501205551",
+   "nome": "Chaves",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 2568
+  },
+  {
+   "nif": "506693651",
+   "nome": "Cinfães",
+   "regiao": "Tâmega e Sousa",
+   "n": 1147
+  },
+  {
+   "nif": "506415082",
+   "nome": "Coimbra",
+   "regiao": "Região de Coimbra",
+   "n": 4103
+  },
+  {
+   "nif": "501275380",
+   "nome": "Condeixa-a-Nova",
+   "regiao": "Região de Coimbra",
+   "n": 1407
+  },
+  {
+   "nif": "506826546",
+   "nome": "Constância",
+   "regiao": "Médio Tejo",
+   "n": 802
+  },
+  {
+   "nif": "506722422",
+   "nome": "Coruche",
+   "regiao": "Lezíria do Tejo",
+   "n": 1866
+  },
+  {
+   "nif": "512065837",
+   "nome": "Corvo",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 226
+  },
+  {
+   "nif": "505330768",
+   "nome": "Covilhã",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2043
+  },
+  {
+   "nif": "506659968",
+   "nome": "Crato",
+   "regiao": "Alto Alentejo",
+   "n": 998
+  },
+  {
+   "nif": "500832935",
+   "nome": "Cuba - Câmara Municipal",
+   "regiao": "Baixo Alentejo",
+   "n": 647
+  },
+  {
+   "nif": "501272968",
+   "nome": "Elvas",
+   "regiao": "Alto Alentejo",
+   "n": 2573
+  },
+  {
+   "nif": "501120149",
+   "nome": "Entroncamento",
+   "regiao": "Médio Tejo",
+   "n": 960
+  },
+  {
+   "nif": "501158740",
+   "nome": "Espinho",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1169
+  },
+  {
+   "nif": "506617599",
+   "nome": "Esposende",
+   "regiao": "Cávado",
+   "n": 2299
+  },
+  {
+   "nif": "501190082",
+   "nome": "Estarreja",
+   "regiao": "Região de Aveiro",
+   "n": 2010
+  },
+  {
+   "nif": "506556590",
+   "nome": "Estremoz",
+   "regiao": "Alentejo Central",
+   "n": 1273
+  },
+  {
+   "nif": "504828576",
+   "nome": "Évora",
+   "regiao": "Alentejo Central",
+   "n": 2273
+  },
+  {
+   "nif": "506841561",
+   "nome": "Fafe",
+   "regiao": "Ave",
+   "n": 2158
+  },
+  {
+   "nif": "506579425",
+   "nome": "Faro",
+   "regiao": "Algarve",
+   "n": 2406
+  },
+  {
+   "nif": "501091823",
+   "nome": "Felgueiras",
+   "regiao": "Tâmega e Sousa",
+   "n": 2816
+  },
+  {
+   "nif": "501227490",
+   "nome": "Ferreira do Alentejo",
+   "regiao": "Baixo Alentejo",
+   "n": 1357
+  },
+  {
+   "nif": "501216839",
+   "nome": "Ferreira do Zêzere",
+   "regiao": "Médio Tejo",
+   "n": 980
+  },
+  {
+   "nif": "501305580",
+   "nome": "Figueira da Foz",
+   "regiao": "Região de Coimbra",
+   "n": 4575
+  },
+  {
+   "nif": "505987449",
+   "nome": "Figueira de Castelo Rodrigo",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 851
+  },
+  {
+   "nif": "506546381",
+   "nome": "Figueiró dos Vinhos",
+   "regiao": "Região de Leiria",
+   "n": 521
+  },
+  {
+   "nif": "505592959",
+   "nome": "Fornos de Algodres",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 585
+  },
+  {
+   "nif": "506884937",
+   "nome": "Freixo de Espada à Cinta",
+   "regiao": "Douro",
+   "n": 822
+  },
+  {
+   "nif": "501162941",
+   "nome": "FRONTEIRA",
+   "regiao": "Alto Alentejo",
+   "n": 462
+  },
+  {
+   "nif": "511217315",
+   "nome": "Funchal",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 2331
+  },
+  {
+   "nif": "506215695",
+   "nome": "Fundão",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2078
+  },
+  {
+   "nif": "506865517",
+   "nome": "Gavião",
+   "regiao": "Alto Alentejo",
+   "n": 984
+  },
+  {
+   "nif": "506613399",
+   "nome": "Góis",
+   "regiao": "Região de Coimbra",
+   "n": 681
+  },
+  {
+   "nif": "506563774",
+   "nome": "Golegã",
+   "regiao": "Lezíria do Tejo",
+   "n": 577
+  },
+  {
+   "nif": "506848957",
+   "nome": "Gondomar",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 3747
+  },
+  {
+   "nif": "506510476",
+   "nome": "Gouveia",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 826
+  },
+  {
+   "nif": "506823318",
+   "nome": "Grândola",
+   "regiao": "Alentejo Litoral",
+   "n": 2843
+  },
+  {
+   "nif": "501131140",
+   "nome": "Guarda",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2861
+  },
+  {
+   "nif": "505948605",
+   "nome": "Guimarães",
+   "regiao": "Ave",
+   "n": 3588
+  },
+  {
+   "nif": "512073821",
+   "nome": "Horta",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 587
+  },
+  {
+   "nif": "501121030",
+   "nome": "Idanha-a-Nova",
+   "regiao": "Beira Baixa",
+   "n": 1438
+  },
+  {
+   "nif": "506920887",
+   "nome": "Ílhavo",
+   "regiao": "Região de Aveiro",
+   "n": 1986
+  },
+  {
+   "nif": "506804240",
+   "nome": "Lagoa",
+   "regiao": "Algarve",
+   "n": 4861
+  },
+  {
+   "nif": "512074410",
+   "nome": "Lagoa (Açores)",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 1428
+  },
+  {
+   "nif": "505170876",
+   "nome": "LAGOS",
+   "regiao": "Algarve",
+   "n": 4520
+  },
+  {
+   "nif": "512074836",
+   "nome": "Lajes das Flores",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 182
+  },
+  {
+   "nif": "512074143",
+   "nome": "Lajes do Pico",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 514
+  },
+  {
+   "nif": "506572218",
+   "nome": "Lamego",
+   "regiao": "Douro",
+   "n": 1750
+  },
+  {
+   "nif": "505181266",
+   "nome": "Leiria",
+   "regiao": "Região de Leiria",
+   "n": 4794
+  },
+  {
+   "nif": "500051070",
+   "nome": "Lisboa",
+   "regiao": "Grande Lisboa",
+   "n": 18316
+  },
+  {
+   "nif": "502098139",
+   "nome": "Loulé",
+   "regiao": "Algarve",
+   "n": 8056
+  },
+  {
+   "nif": "501294996",
+   "nome": "Loures",
+   "regiao": "Grande Lisboa",
+   "n": 5412
+  },
+  {
+   "nif": "502177101",
+   "nome": "Lourinhã",
+   "regiao": "Oeste",
+   "n": 1090
+  },
+  {
+   "nif": "501121528",
+   "nome": "Lousã",
+   "regiao": "Região de Coimbra",
+   "n": 1810
+  },
+  {
+   "nif": "505279460",
+   "nome": "Lousada",
+   "regiao": "Tâmega e Sousa",
+   "n": 2129
+  },
+  {
+   "nif": "506814343",
+   "nome": "Mação",
+   "regiao": "Médio Tejo",
+   "n": 1384
+  },
+  {
+   "nif": "506697339",
+   "nome": "Macedo de Cavaleiros",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1311
+  },
+  {
+   "nif": "511239440",
+   "nome": "Machico",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 970
+  },
+  {
+   "nif": "512070946",
+   "nome": "Madalena",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 441
+  },
+  {
+   "nif": "502177080",
+   "nome": "Mafra",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 3675
+  },
+  {
+   "nif": "505387131",
+   "nome": "Maia",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 4701
+  },
+  {
+   "nif": "501262997",
+   "nome": "Mangualde",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1419
+  },
+  {
+   "nif": "506632946",
+   "nome": "Manteigas",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 627
+  },
+  {
+   "nif": "501073655",
+   "nome": "Marco de Canaveses",
+   "regiao": "Tâmega e Sousa",
+   "n": 1987
+  },
+  {
+   "nif": "505776758",
+   "nome": "Marinha Grande",
+   "regiao": "Região de Leiria",
+   "n": 2686
+  },
+  {
+   "nif": "501170162",
+   "nome": "Marvão",
+   "regiao": "Alto Alentejo",
+   "n": 621
+  },
+  {
+   "nif": "501305912",
+   "nome": "Matosinhos",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 6234
+  },
+  {
+   "nif": "506792382",
+   "nome": "Mealhada",
+   "regiao": "Região de Coimbra",
+   "n": 1498
+  },
+  {
+   "nif": "505161974",
+   "nome": "Mêda",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 725
+  },
+  {
+   "nif": "505592940",
+   "nome": "Melgaço",
+   "regiao": "Alto Minho",
+   "n": 1273
+  },
+  {
+   "nif": "503279765",
+   "nome": "Mértola",
+   "regiao": "Baixo Alentejo",
+   "n": 1541
+  },
+  {
+   "nif": "506840328",
+   "nome": "Mesão Frio",
+   "regiao": "Douro",
+   "n": 759
+  },
+  {
+   "nif": "506724530",
+   "nome": "Mira",
+   "regiao": "Região de Coimbra",
+   "n": 1065
+  },
+  {
+   "nif": "506624200",
+   "nome": "Miranda do Corvo",
+   "regiao": "Região de Coimbra",
+   "n": 952
+  },
+  {
+   "nif": "506806898",
+   "nome": "Miranda do Douro",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 781
+  },
+  {
+   "nif": "506881784",
+   "nome": "Mirandela",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1508
+  },
+  {
+   "nif": "506851168",
+   "nome": "Mogadouro",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1200
+  },
+  {
+   "nif": "506664686",
+   "nome": "Moimenta da Beira",
+   "regiao": "Douro",
+   "n": 726
+  },
+  {
+   "nif": "506791220",
+   "nome": "Moita",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2875
+  },
+  {
+   "nif": "501937471",
+   "nome": "Monção",
+   "regiao": "Alto Minho",
+   "n": 1222
+  },
+  {
+   "nif": "506826961",
+   "nome": "Monchique",
+   "regiao": "Algarve",
+   "n": 755
+  },
+  {
+   "nif": "506967107",
+   "nome": "Mondim de Basto",
+   "regiao": "Ave",
+   "n": 1117
+  },
+  {
+   "nif": "506873412",
+   "nome": "Monforte",
+   "regiao": "Alto Alentejo",
+   "n": 456
+  },
+  {
+   "nif": "506149811",
+   "nome": "Montalegre",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 2301
+  },
+  {
+   "nif": "506609553",
+   "nome": "Montemor-o-Novo",
+   "regiao": "Alentejo Central",
+   "n": 1305
+  },
+  {
+   "nif": "501272976",
+   "nome": "Montemor-o-Velho",
+   "regiao": "Região de Coimbra",
+   "n": 1708
+  },
+  {
+   "nif": "502834846",
+   "nome": "Montijo",
+   "regiao": "Península de Setúbal",
+   "n": 2658
+  },
+  {
+   "nif": "501129103",
+   "nome": "Mora",
+   "regiao": "Alentejo Central",
+   "n": 524
+  },
+  {
+   "nif": "506855368",
+   "nome": "Mortágua",
+   "regiao": "Região de Coimbra",
+   "n": 1273
+  },
+  {
+   "nif": "502174153",
+   "nome": "Moura",
+   "regiao": "Baixo Alentejo",
+   "n": 1144
+  },
+  {
+   "nif": "501206639",
+   "nome": "Mourão",
+   "regiao": "Alentejo Central",
+   "n": 613
+  },
+  {
+   "nif": "506862763",
+   "nome": "Murça",
+   "regiao": "Douro",
+   "n": 749
+  },
+  {
+   "nif": "506791238",
+   "nome": "Murtosa",
+   "regiao": "Região de Aveiro",
+   "n": 818
+  },
+  {
+   "nif": "507012100",
+   "nome": "Nazaré",
+   "regiao": "Oeste",
+   "n": 1415
+  },
+  {
+   "nif": "506834166",
+   "nome": "Nelas",
+   "regiao": "Viseu Dão Lafões",
+   "n": 2056
+  },
+  {
+   "nif": "506612287",
+   "nome": "Nisa",
+   "regiao": "Alto Alentejo",
+   "n": 1747
+  },
+  {
+   "nif": "512042659",
+   "nome": "Nordeste",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 490
+  },
+  {
+   "nif": "506802698",
+   "nome": "Óbidos",
+   "regiao": "Oeste",
+   "n": 1334
+  },
+  {
+   "nif": "505311313",
+   "nome": "Odemira",
+   "regiao": "PORTUGAL",
+   "n": 1711
+  },
+  {
+   "nif": "504293125",
+   "nome": "Odivelas",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 4559
+  },
+  {
+   "nif": "500745943",
+   "nome": "Oeiras",
+   "regiao": "Grande Lisboa",
+   "n": 9454
+  },
+  {
+   "nif": "506824152",
+   "nome": "Oleiros",
+   "regiao": "Beira Baixa",
+   "n": 1241
+  },
+  {
+   "nif": "506321894",
+   "nome": "Olhão",
+   "regiao": "Algarve",
+   "n": 2739
+  },
+  {
+   "nif": "506302970",
+   "nome": "Oliveira de Azeméis",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1828
+  },
+  {
+   "nif": "501306234",
+   "nome": "Oliveira de Frades",
+   "regiao": "Viseu Dão Lafões",
+   "n": 862
+  },
+  {
+   "nif": "501128840",
+   "nome": "Oliveira do Bairro",
+   "regiao": "Região de Aveiro",
+   "n": 2361
+  },
+  {
+   "nif": "506818829",
+   "nome": "Oliveira do Hospital",
+   "regiao": "Norte",
+   "n": 1005
+  },
+  {
+   "nif": "501280740",
+   "nome": "Ourém",
+   "regiao": "Médio Tejo",
+   "n": 2348
+  },
+  {
+   "nif": "506876330",
+   "nome": "Ourique",
+   "regiao": "Baixo Alentejo",
+   "n": 737
+  },
+  {
+   "nif": "501306269",
+   "nome": "Ovar",
+   "regiao": "Região de Aveiro",
+   "n": 4467
+  },
+  {
+   "nif": "502173297",
+   "nome": "Paços de Ferreira",
+   "regiao": "Tâmega e Sousa",
+   "n": 1638
+  },
+  {
+   "nif": "506187543",
+   "nome": "PALMELA",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2600
+  },
+  {
+   "nif": "506811883",
+   "nome": "Pampilhosa da Serra",
+   "regiao": "Região de Coimbra",
+   "n": 753
+  },
+  {
+   "nif": "506656128",
+   "nome": "Paredes",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 2612
+  },
+  {
+   "nif": "506632938",
+   "nome": "Paredes de Coura",
+   "regiao": "Alto Minho",
+   "n": 1464
+  },
+  {
+   "nif": "507011937",
+   "nome": "Pedrógão Grande",
+   "regiao": "Região de Leiria",
+   "n": 671
+  },
+  {
+   "nif": "506657957",
+   "nome": "Penacova",
+   "regiao": "PORTUGAL",
+   "n": 1518
+  },
+  {
+   "nif": "501073663",
+   "nome": "Penafiel",
+   "regiao": "Tâmega e Sousa",
+   "n": 3655
+  },
+  {
+   "nif": "506792404",
+   "nome": "Penalva do Castelo",
+   "regiao": "Viseu Dão Lafões",
+   "n": 780
+  },
+  {
+   "nif": "506192164",
+   "nome": "Penamacor",
+   "regiao": "Beira Baixa",
+   "n": 625
+  },
+  {
+   "nif": "506651541",
+   "nome": "Penedono",
+   "regiao": "Douro",
+   "n": 656
+  },
+  {
+   "nif": "506778037",
+   "nome": "Penela",
+   "regiao": "Região de Coimbra",
+   "n": 559
+  },
+  {
+   "nif": "506812820",
+   "nome": "Peniche",
+   "regiao": "Oeste",
+   "n": 1521
+  },
+  {
+   "nif": "506829260",
+   "nome": "Peso da Régua",
+   "regiao": "Douro",
+   "n": 1329
+  },
+  {
+   "nif": "506787249",
+   "nome": "Pinhel",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1640
+  },
+  {
+   "nif": "506334562",
+   "nome": "Pombal",
+   "regiao": "Região de Leiria",
+   "n": 2889
+  },
+  {
+   "nif": "512012814",
+   "nome": "Ponta Delgada",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 1529
+  },
+  {
+   "nif": "511235461",
+   "nome": "Ponta do Sol",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 755
+  },
+  {
+   "nif": "505676770",
+   "nome": "Ponte da Barca",
+   "regiao": "Alto Minho",
+   "n": 1119
+  },
+  {
+   "nif": "506811913",
+   "nome": "Ponte de Lima",
+   "regiao": "Alto Minho",
+   "n": 2916
+  },
+  {
+   "nif": "506806456",
+   "nome": "Ponte de Sor",
+   "regiao": "Alto Alentejo",
+   "n": 1517
+  },
+  {
+   "nif": "501143718",
+   "nome": "Portalegre",
+   "regiao": "Alto Alentejo",
+   "n": 1343
+  },
+  {
+   "nif": "506196445",
+   "nome": "Portel",
+   "regiao": "Alentejo Central",
+   "n": 1899
+  },
+  {
+   "nif": "505309939",
+   "nome": "Portimão",
+   "regiao": "Algarve",
+   "n": 3714
+  },
+  {
+   "nif": "501306099",
+   "nome": "Porto",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 6858
+  },
+  {
+   "nif": "505586401",
+   "nome": "Porto de Mós",
+   "regiao": "Região de Leiria",
+   "n": 1773
+  },
+  {
+   "nif": "511239068",
+   "nome": "Porto Moniz",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 625
+  },
+  {
+   "nif": "511236425",
+   "nome": "Porto Santo",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 299
+  },
+  {
+   "nif": "506632920",
+   "nome": "Póvoa de Lanhoso",
+   "regiao": "Ave",
+   "n": 2518
+  },
+  {
+   "nif": "506741400",
+   "nome": "Póvoa de Varzim",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 3434
+  },
+  {
+   "nif": "512065047",
+   "nome": "Povoação",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 235
+  },
+  {
+   "nif": "512044023",
+   "nome": "Praia da Vitória",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 473
+  },
+  {
+   "nif": "505377802",
+   "nome": "Proença-a-Nova",
+   "regiao": "Beira Baixa",
+   "n": 1211
+  },
+  {
+   "nif": "501834117",
+   "nome": "Redondo",
+   "regiao": "PORTUGAL",
+   "n": 904
+  },
+  {
+   "nif": "507040589",
+   "nome": "Reguengos de Monsaraz",
+   "regiao": "Alentejo Central",
+   "n": 1366
+  },
+  {
+   "nif": "506349381",
+   "nome": "Resende",
+   "regiao": "Tâmega e Sousa",
+   "n": 989
+  },
+  {
+   "nif": "511236417",
+   "nome": "Ribeira Brava",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 749
+  },
+  {
+   "nif": "506818098",
+   "nome": "Ribeira de Pena",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 1195
+  },
+  {
+   "nif": "512013241",
+   "nome": "Ribeira Grande",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 1319
+  },
+  {
+   "nif": "505656000",
+   "nome": "Rio Maior",
+   "regiao": "Lezíria do Tejo",
+   "n": 1720
+  },
+  {
+   "nif": "506824942",
+   "nome": "Sabrosa",
+   "regiao": "Douro",
+   "n": 1305
+  },
+  {
+   "nif": "506811662",
+   "nome": "Sabugal",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2013
+  },
+  {
+   "nif": "506755150",
+   "nome": "Salvaterra de Magos",
+   "regiao": "Lezíria do Tejo",
+   "n": 1014
+  },
+  {
+   "nif": "506637441",
+   "nome": "Santa Comba Dão",
+   "regiao": "Viseu Dão Lafões",
+   "n": 392
+  },
+  {
+   "nif": "511244681",
+   "nome": "Santa Cruz",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 1613
+  },
+  {
+   "nif": "512069760",
+   "nome": "Santa Cruz da Graciosa",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 234
+  },
+  {
+   "nif": "512079110",
+   "nome": "Santa Cruz das Flores",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 234
+  },
+  {
+   "nif": "501157280",
+   "nome": "Santa Maria da Feira",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 2766
+  },
+  {
+   "nif": "506829138",
+   "nome": "Santa Marta de Penaguião",
+   "regiao": "Douro",
+   "n": 792
+  },
+  {
+   "nif": "511239980",
+   "nome": "Santana",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 515
+  },
+  {
+   "nif": "505941350",
+   "nome": "Santarém",
+   "regiao": "Lezíria do Tejo",
+   "n": 1563
+  },
+  {
+   "nif": "502130040",
+   "nome": "Santiago do Cacém",
+   "regiao": "Alentejo Litoral",
+   "n": 1881
+  },
+  {
+   "nif": "501306870",
+   "nome": "Santo Tirso",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 2850
+  },
+  {
+   "nif": "503219924",
+   "nome": "São Brás de Alportel",
+   "regiao": "Algarve",
+   "n": 1894
+  },
+  {
+   "nif": "506538575",
+   "nome": "São João da Madeira",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1578
+  },
+  {
+   "nif": "506892646",
+   "nome": "São João da Pesqueira",
+   "regiao": "Douro",
+   "n": 1485
+  },
+  {
+   "nif": "506785815",
+   "nome": "São Pedro do Sul",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1322
+  },
+  {
+   "nif": "512074771",
+   "nome": "São Roque do Pico",
+   "regiao": "PORTUGAL",
+   "n": 329
+  },
+  {
+   "nif": "511240112",
+   "nome": "São Vicente",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 404
+  },
+  {
+   "nif": "501181857",
+   "nome": "Sardoal",
+   "regiao": "Médio Tejo",
+   "n": 534
+  },
+  {
+   "nif": "506882713",
+   "nome": "Sátão",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1151
+  },
+  {
+   "nif": "506676170",
+   "nome": "Seia",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1340
+  },
+  {
+   "nif": "506173968",
+   "nome": "Seixal",
+   "regiao": "Grande Lisboa",
+   "n": 5291
+  },
+  {
+   "nif": "506852032",
+   "nome": "Sernancelhe",
+   "regiao": "Douro",
+   "n": 1569
+  },
+  {
+   "nif": "501112049",
+   "nome": "Serpa",
+   "regiao": "Alentejo",
+   "n": 1706
+  },
+  {
+   "nif": "506963837",
+   "nome": "Sertã",
+   "regiao": "Beira Baixa",
+   "n": 2054
+  },
+  {
+   "nif": "501144218",
+   "nome": "Sesimbra",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 3103
+  },
+  {
+   "nif": "501294104",
+   "nome": "Setúbal",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 6303
+  },
+  {
+   "nif": "502704977",
+   "nome": "Sever do Vouga",
+   "regiao": "Região de Aveiro",
+   "n": 1050
+  },
+  {
+   "nif": "506818837",
+   "nome": "Silves",
+   "regiao": "Algarve",
+   "n": 3271
+  },
+  {
+   "nif": "502563010",
+   "nome": "Sines",
+   "regiao": "Alentejo Litoral",
+   "n": 2993
+  },
+  {
+   "nif": "500051062",
+   "nome": "Sintra",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 8915
+  },
+  {
+   "nif": "505410850",
+   "nome": "Sobral de Monte Agraço",
+   "regiao": "Oeste",
+   "n": 867
+  },
+  {
+   "nif": "507103742",
+   "nome": "Soure",
+   "regiao": "Região de Coimbra",
+   "n": 1211
+  },
+  {
+   "nif": "506809560",
+   "nome": "Sousel",
+   "regiao": "Alto Alentejo",
+   "n": 1495
+  },
+  {
+   "nif": "506806944",
+   "nome": "Tábua",
+   "regiao": "Região de Coimbra",
+   "n": 865
+  },
+  {
+   "nif": "506601455",
+   "nome": "Tabuaço",
+   "regiao": "Douro",
+   "n": 998
+  },
+  {
+   "nif": "506753905",
+   "nome": "Tarouca",
+   "regiao": "Douro",
+   "n": 1025
+  },
+  {
+   "nif": "501067191",
+   "nome": "Tavira",
+   "regiao": "Algarve",
+   "n": 1615
+  },
+  {
+   "nif": "506907619",
+   "nome": "Terras de Bouro",
+   "regiao": "Cávado",
+   "n": 1054
+  },
+  {
+   "nif": "506738914",
+   "nome": "Tomar",
+   "regiao": "Médio Tejo",
+   "n": 1554
+  },
+  {
+   "nif": "506822680",
+   "nome": "Tondela",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1311
+  },
+  {
+   "nif": "501121536",
+   "nome": "Torre de Moncorvo",
+   "regiao": "Douro",
+   "n": 1625
+  },
+  {
+   "nif": "506608972",
+   "nome": "Torres Novas",
+   "regiao": "Médio Tejo",
+   "n": 2298
+  },
+  {
+   "nif": "502173653",
+   "nome": "Torres Vedras",
+   "regiao": "Oeste",
+   "n": 4837
+  },
+  {
+   "nif": "501143726",
+   "nome": "Trancoso",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1045
+  },
+  {
+   "nif": "504296434",
+   "nome": "Trofa",
+   "regiao": "Ave",
+   "n": 2157
+  },
+  {
+   "nif": "506912833",
+   "nome": "Vagos",
+   "regiao": "Centro (PT)",
+   "n": 1408
+  },
+  {
+   "nif": "506735524",
+   "nome": "Vale de Cambra",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1311
+  },
+  {
+   "nif": "506728897",
+   "nome": "Valença",
+   "regiao": "Alto Minho",
+   "n": 1407
+  },
+  {
+   "nif": "501138960",
+   "nome": "Valongo",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 4834
+  },
+  {
+   "nif": "506874320",
+   "nome": "Valpaços",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 3788
+  },
+  {
+   "nif": "512075506",
+   "nome": "Velas",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 227
+  },
+  {
+   "nif": "501177256",
+   "nome": "VENDAS NOVAS",
+   "regiao": "Alentejo Central",
+   "n": 1100
+  },
+  {
+   "nif": "506151174",
+   "nome": "Viana do Alentejo",
+   "regiao": "Alentejo Central",
+   "n": 834
+  },
+  {
+   "nif": "506037258",
+   "nome": "Viana do Castelo",
+   "regiao": "Alto Minho",
+   "n": 3718
+  },
+  {
+   "nif": "501143734",
+   "nome": "Vidigueira",
+   "regiao": "Baixo Alentejo",
+   "n": 673
+  },
+  {
+   "nif": "506659682",
+   "nome": "Vieira do Minho",
+   "regiao": "Alto Minho",
+   "n": 1385
+  },
+  {
+   "nif": "506932273",
+   "nome": "Vila de Rei",
+   "regiao": "Beira Baixa",
+   "n": 914
+  },
+  {
+   "nif": "506730573",
+   "nome": "Vila do Bispo",
+   "regiao": "Algarve",
+   "n": 805
+  },
+  {
+   "nif": "505804786",
+   "nome": "Vila do Conde",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 5258
+  },
+  {
+   "nif": "506696464",
+   "nome": "Vila Flor",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 724
+  },
+  {
+   "nif": "506614913",
+   "nome": "Vila Franca de Xira",
+   "regiao": "Grande Lisboa",
+   "n": 4681
+  },
+  {
+   "nif": "512043701",
+   "nome": "Vila Franca do Campo",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 415
+  },
+  {
+   "nif": "506899250",
+   "nome": "Vila Nova da Barquinha",
+   "regiao": "Médio Tejo",
+   "n": 450
+  },
+  {
+   "nif": "506896625",
+   "nome": "Vila Nova de Cerveira",
+   "regiao": "Alto Minho",
+   "n": 1235
+  },
+  {
+   "nif": "506663264",
+   "nome": "Vila Nova de Famalicão",
+   "regiao": "Ave",
+   "n": 6984
+  },
+  {
+   "nif": "506829197",
+   "nome": "Vila Nova de Foz Côa",
+   "regiao": "Douro",
+   "n": 1063
+  },
+  {
+   "nif": "505335018",
+   "nome": "Vila Nova de Gaia",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 4691
+  },
+  {
+   "nif": "506809323",
+   "nome": "Vila Nova de Paiva",
+   "regiao": "Viseu Dão Lafões",
+   "n": 461
+  },
+  {
+   "nif": "505371600",
+   "nome": "Vila Nova de Poiares",
+   "regiao": "Região de Coimbra",
+   "n": 782
+  },
+  {
+   "nif": "506810267",
+   "nome": "Vila Pouca de Aguiar",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 1586
+  },
+  {
+   "nif": "506359670",
+   "nome": "Vila Real",
+   "regiao": "Douro",
+   "n": 2822
+  },
+  {
+   "nif": "506833224",
+   "nome": "Vila Real de Santo António",
+   "regiao": "Algarve",
+   "n": 1969
+  },
+  {
+   "nif": "506642798",
+   "nome": "Vila Velha de Ródão",
+   "regiao": "Beira Baixa",
+   "n": 1909
+  },
+  {
+   "nif": "506641376",
+   "nome": "Vila Verde",
+   "regiao": "Cávado",
+   "n": 2004
+  },
+  {
+   "nif": "506613461",
+   "nome": "Vila Viçosa",
+   "regiao": "Alentejo Central",
+   "n": 1815
+  },
+  {
+   "nif": "506627888",
+   "nome": "Vimioso",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 574
+  },
+  {
+   "nif": "501156003",
+   "nome": "Vinhais",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1276
+  },
+  {
+   "nif": "506697320",
+   "nome": "Viseu",
+   "regiao": "Viseu Dão Lafões",
+   "n": 4017
+  },
+  {
+   "nif": "505985217",
+   "nome": "Vizela",
+   "regiao": "Ave",
+   "n": 3467
+  },
+  {
+   "nif": "506770664",
+   "nome": "Vouzela",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1209
+  }
+ ]
+}
