@@ -124,11 +124,9 @@ def prr(municipios: list[dict]) -> dict[str, dict]:
     print("  concelhos do PRR sem correspondência:", len(sem), list(sem)[:15])
     loc = loc.dropna(subset=["nif"]).join(proj[["valor_aprovado", "valor_pago", "cd_investimento"]], on="cd_projeto")
     loc["aprovado"] = loc["valor_aprovado"].fillna(0) * loc["perc_valor_aprovado"] / 100
-    loc["pago"] = loc["valor_pago"].fillna(0) * loc["perc_valor_pago"] / 100
-    amostra = loc[loc["nif"] == "501073663"].sort_values("pago", ascending=False).head(6)
-    print("  Penafiel, maiores pagos no território:")
-    print(amostra[["cd_projeto", "valor_aprovado", "valor_pago", "perc_valor_aprovado", "perc_valor_pago", "aprovado", "pago"]].to_string())
-    print("  perc_valor_pago: max", loc["perc_valor_pago"].max(), "perc_valor_aprovado: max", loc["perc_valor_aprovado"].max())
+    # perc_valor_pago é a taxa de execução do projeto, não a parte do concelho:
+    # o pago reparte-se pela mesma percentagem do aprovado.
+    loc["pago"] = loc["valor_pago"].fillna(0) * loc["perc_valor_aprovado"] / 100
     loc["componente"] = loc["cd_investimento"].fillna("").str.extract(r"^(C\d+)", expand=False).fillna("Outros")
     for nif, g in loc.groupby("nif"):
         comp = g.groupby("componente")[["aprovado", "pago"]].sum().sort_values("aprovado", ascending=False)

@@ -217,7 +217,7 @@ function listaBarras(alvo, itens, rotuloAria) {
     el.className = "barra-item";
     if (it.acao) { el.type = "button"; el.addEventListener("click", it.acao); el.setAttribute("aria-label", `${it.nome}: ${it.valor}. ${it.dicaTexto || ""} Ver contratos.`); }
     el.innerHTML = `<span class="barra-nome">${esc(it.nome)}</span>
-      <span class="barra-trilho"><span class="barra-fill${it.cinza ? " cinza" : ""}" style="width:${Math.max(0.5, (it.v / max) * 78)}%"></span><span class="barra-valor">${esc(it.valor)}</span></span>`;
+      <span class="barra-trilho"><span class="barra-fill${it.cinza ? " cinza" : ""}" style="--p:${Math.max(0.005, it.v / max)}"></span><span class="barra-valor">${esc(it.valor)}</span></span>`;
     ligarDica(el, it.dica);
     li.append(el);
     ol.append(li);
@@ -270,12 +270,12 @@ function desenharPRR(prr) {
   })), "PRR aprovado no concelho por componente");
   const data = d => d ? new Date(d).toLocaleDateString("pt-PT") : "";
   $("tab-prr").innerHTML = cam.length
-    ? `<thead><tr><th>Projeto</th><th>Área</th><th class="num">Contratado</th><th>Pago</th><th>Conclusão</th></tr></thead><tbody>` +
+    ? `<thead><tr><th>Projeto</th><th class="col-area">Área</th><th class="num">Contratado</th><th>Pago</th><th>Conclusão</th></tr></thead><tbody>` +
       cam.map(p => {
         const c = (p.investimento || p.codigo).match(/C\d{2}/)?.[0];
-        const f = p.contratado ? Math.min(1, p.pago / p.contratado) : 0;
+        const f = p.contratado ? Math.min(1, p.pago / p.contratado) : 0; // pago nunca acima do contratado
         const concl = p.conclusao_efetiva ? `Concluído a ${data(p.conclusao_efetiva)}` : p.conclusao_prevista ? `Previsto ${data(p.conclusao_prevista)}` : "";
-        return `<tr><td>${esc(p.projeto || p.codigo)}</td><td>${esc(COMPONENTES_PRR[c] || "")}</td><td class="num">${eur.format(p.contratado)}</td><td class="num"><span class="progresso" aria-hidden="true"><i style="width:${f * 100}%"></i></span>${pct(f)}</td><td>${concl}</td></tr>`;
+        return `<tr><td>${esc(p.projeto || p.codigo)}</td><td class="col-area">${esc(COMPONENTES_PRR[c] || "")}</td><td class="num">${eur.format(p.contratado)}</td><td class="num"><span class="progresso" aria-hidden="true"><i style="width:${f * 100}%"></i></span>${pct(f)}</td><td>${concl}</td></tr>`;
       }).join("") + `</tbody>`
     : `<tbody><tr><td>A câmara não aparece como beneficiária final de projetos do PRR.</td></tr></tbody>`;
 }
@@ -291,6 +291,7 @@ function desenharContas(ine) {
   // Evolução do total
   const serie = anos.map(a => ({ nome: a, v: econ[a].D?.[1] || 0 }));
   listaBarras($("contas-anos"), serie.slice().reverse().map(x => ({ nome: x.nome, v: x.v, valor: eurCompacto(x.v), dica: `<b>${x.nome}</b><br>${eur.format(x.v)}` })), "Despesa total da câmara por ano");
+  $("contas-econ-titulo").textContent = `Por tipo de despesa, em ${ult}`;
   // Classificação económica (folhas)
   const folhas = Object.entries(d).filter(([k]) => /^D\d\d$/.test(k)).map(([k, [nome, v]]) => ({ k, nome, v })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   listaBarras($("contas-econ"), folhas.map(x => ({ nome: x.nome, v: x.v, valor: `${eurCompacto(x.v)} · ${pct(total ? x.v / total : 0)}`, dica: `<b>${esc(x.nome)}</b> (${ult})<br>${eur.format(x.v)}` })), `Despesa da câmara por tipo em ${ult}`);
