@@ -78,7 +78,7 @@ RE_ENTIDADE = re.compile(r"(\d{9})\s*-\s*([^|\n;]+)")
 RE_CAMARA = re.compile(r"^(munic[ií]pio|c[aâ]mara municipal)\s+d[eoa]s?\s+\S", re.I)
 RE_PREFIXO = re.compile(r"^(munic[ií]pio|c[aâ]mara municipal)\s+d[eoa]s?\s+", re.I)
 RE_NUTS = re.compile(r"NUTsDesc=([^|;\n]+)")
-MIN_CONTRATOS = 20  # no modo --todos, ignora entidades com poucos contratos (ruído)
+MIN_CONTRATOS = 5  # no modo --todos, ignora entidades com poucos contratos (ruído)
 
 
 def norm(txt: str) -> str:
@@ -367,7 +367,7 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
     indice = []
     for nif, cam in camaras.items():
         bruto = cam["nomes"].most_common(1)[0][0] if cam["nomes"] else nif
-        cam["nome"] = nomes_cfg.get(nif) or RE_PREFIXO.sub("", bruto).strip() or bruto
+        cam["nome"] = nomes_cfg.get(nif) or re.sub(r"\s*[-–]\s*c[aâ]mara municipal\s*$", "", RE_PREFIXO.sub("", bruto).strip(), flags=re.I) or bruto
         cam["regiao"] = cam["nuts"].most_common(1)[0][0] if cam["nuts"] else ""
     # Nomes repetidos (ex.: Calheta na Madeira e nos Açores) levam a região.
     contagem = collections.Counter(c["nome"] for c in camaras.values())
