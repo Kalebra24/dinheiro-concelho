@@ -51,6 +51,7 @@ def anuncios(municipios: list[dict], obter, cache: Path) -> dict[str, dict]:
     tudo["tipo"] = tudo["tiposContrato"].map(tipo)
     tudo["data"] = tudo["dataPublicacao"].str[:10]
     tudo = tudo[tudo["prazo"].between(1, 365)]
+    tudo = tudo.drop_duplicates(subset=["nifEntidade", "data", "descricaoAnuncio", "PrecoBase"])
     concursos = tudo[tudo["modeloAnuncio"].str.contains("concurso", case=False, na=False)]
     nacional = {t: float(g["prazo"].median()) for t, g in concursos.groupby("tipo")}
     print(f"  anúncios: medianas nacionais de prazo {nacional}")

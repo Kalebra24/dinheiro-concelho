@@ -350,3 +350,5 @@ button.barra-item:hover { background: var(--realce-fundo); }
 .tc-cab { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 0.8rem; color: var(--texto-2); }
 .tc-item a { font-weight: 650; }
 .tc-item .sub { font-size: 0.8rem; color: var(--texto-2); }
+.etiqueta-alerta { background: var(--lacre); color: #fff; }
+#tab-anuncios, #tab-pt2030 { min-width: 620px; }

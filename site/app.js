@@ -303,7 +303,7 @@ function desenhar() {
   if (!cs.length) $("estado").textContent = "Sem contratos neste período.";
   for (const id of ["kpis", "bloco-anos", "bloco-proc", "bloco-forn", "bloco-area", "bloco-alertas", "bloco-ad", "bloco-exp"]) $(id).hidden = !cs.length;
   if (!cs.length) $("bloco-mapa").hidden = true;
-  if (extra) desenharExtra(); else { $("bloco-prr").hidden = true; $("bloco-contas").hidden = true; $("bloco-anuario").hidden = true; $("bloco-apoios").hidden = true; $("bloco-tc").hidden = true; }
+  if (extra) desenharExtra(); else { $("bloco-prr").hidden = true; $("bloco-contas").hidden = true; $("bloco-anuario").hidden = true; $("bloco-apoios").hidden = true; $("bloco-tc").hidden = true; $("bloco-anuncios").hidden = true; $("bloco-pt2030").hidden = true; }
   if (!cs.length) return;
 
   const total = cs.reduce((s, c) => s + c[VALOR], 0);
@@ -466,6 +466,57 @@ function desenharExtra() {
   desenharAnuario(extra?.anuario);
   desenharApoios(extra?.subvencoes);
   desenharTC(extra?.tcontas);
+  desenharAnuncios(extra?.anuncios);
+  desenharPT2030(extra?.pt2030);
+}
+
+// Anúncios de concursos: prazos para apresentar propostas.
+function desenharAnuncios(an) {
+  const n = an ? Object.values(an.n || {}).reduce((s, x) => s + x, 0) : 0;
+  $("bloco-anuncios").hidden = !n;
+  if (!n) return;
+  const anos = Object.keys(an.por_ano || {}).sort();
+  const dias = v => v == null ? "—" : `${num(Math.round(v))} dias`;
+  $("anuncios-nota").textContent = `${num(n)} concursos anunciados pela câmara entre ${anos[0]} e ${anos.at(-1)}. O prazo para apresentar propostas diz quanto tempo as empresas têm para preparar uma proposta.`;
+  const kpi = (rot, val, det, alerta) => `<div class="kpi${alerta ? " kpi-alerta" : ""}"><div class="rotulo">${rot}</div><div class="valor">${val}</div><div class="det">${det}</div></div>`;
+  const m = an.mediana || {}, nac = an.nacional || {};
+  $("anuncios-kpis").innerHTML =
+    (m.bens != null ? kpi("Prazo habitual, bens e serviços", dias(m.bens), `${num(an.n.bens)} concursos · no país: ${dias(nac.bens)}`, m.bens < nac.bens * 0.75) : "") +
+    (m.obras != null ? kpi("Prazo habitual, obras", dias(m.obras), `${num(an.n.obras)} concursos · no país: ${dias(nac.obras)}`, m.obras < nac.obras * 0.75) : "") +
+    kpi("Concursos com prazo curto", num(an.curtos.length), `${eurCompacto(an.curtos.reduce((s, c) => s + c[3], 0))} em preço base`, false);
+  $("anuncios-curtos-titulo").textContent = an.curtos.length ? "Concursos com prazo curto" : "Nenhum concurso grande com prazo curto";
+  const data = d => new Date(d).toLocaleDateString("pt-PT");
+  $("tab-anuncios").innerHTML = an.curtos.length
+    ? `<thead><tr><th>Concurso</th><th>Anunciado</th><th class="num">Preço base</th><th class="num">Prazo</th></tr></thead><tbody>` +
+      an.curtos.slice(0, 20).map(([d, desc, tipo, preco, prazo, url]) =>
+        `<tr><td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(cortar(desc, 120))}</a>` : esc(cortar(desc, 120))}<div class="sub">${tipo === "obras" ? "Obras" : "Bens e serviços"}</div></td><td>${data(d)}</td><td class="num">${eur.format(preco)}</td><td class="num">${prazo} dias</td></tr>`).join("") + `</tbody>`
+    : "";
+}
+
+// Portugal 2030: operações aprovadas à câmara.
+function desenharPT2030(pt) {
+  const ops = pt?.operacoes || [];
+  $("bloco-pt2030").hidden = !ops.length;
+  if (!ops.length) return;
+  const ix = Object.fromEntries((pt.colunas || []).map((c, i) => [c, i]));
+  const ap = ops.reduce((s, o) => s + o[ix.fundo_aprovado], 0), pg = ops.reduce((s, o) => s + o[ix.fundo_pago], 0);
+  const hoje = new Date().toISOString().slice(0, 10);
+  const atrasadas = ops.filter(o => o[ix.conclusao_prevista] && o[ix.conclusao_prevista] < hoje && !o[ix.conclusao_efetiva] && !/conclu|encerr/i.test(o[ix.estado]));
+  $("pt2030-nota").textContent = `Operações do Portugal 2030 em que a câmara é a beneficiária, com o dinheiro europeu aprovado e o já pago. Dados de ${new Date(pt.data).toLocaleDateString("pt-PT")}. Fonte: Agência para o Desenvolvimento e Coesão (dados.gov.pt).`;
+  const kpi = (rot, val, det, alerta) => `<div class="kpi${alerta ? " kpi-alerta" : ""}"><div class="rotulo">${rot}</div><div class="valor">${val}</div><div class="det">${det}</div></div>`;
+  $("pt2030-kpis").innerHTML =
+    kpi("Operações aprovadas", num(ops.length), `${eurCompacto(ops.reduce((s, o) => s + o[ix.custo_elegivel], 0))} de investimento elegível`) +
+    kpi("Fundos europeus aprovados", eurCompacto(ap), "") +
+    kpi("Já pago", pct(ap ? pg / ap : 0), eurCompacto(pg)) +
+    kpi("Fora do prazo previsto", num(atrasadas.length), "operações com data de conclusão já passada e ainda abertas", atrasadas.length > 0);
+  const data = d => d ? new Date(d).toLocaleDateString("pt-PT") : "";
+  $("tab-pt2030").innerHTML = `<thead><tr><th>Operação</th><th class="num">Fundo aprovado</th><th>Pago</th><th>Conclusão</th></tr></thead><tbody>` +
+    ops.map(o => {
+      const f = o[ix.fundo_aprovado] ? Math.min(1, o[ix.fundo_pago] / o[ix.fundo_aprovado]) : 0;
+      const atr = atrasadas.includes(o);
+      const concl = o[ix.conclusao_efetiva] ? `Concluída a ${data(o[ix.conclusao_efetiva])}` : o[ix.conclusao_prevista] ? `${atr ? "Prevista para " : "Prevista "}${data(o[ix.conclusao_prevista])}${atr ? ' <span class="etiqueta etiqueta-alerta">atrasada</span>' : ""}` : "";
+      return `<tr><td>${esc(o[ix.operacao])}<div class="sub">${esc(o[ix.area])} · ${esc(o[ix.estado])}</div></td><td class="num">${eur.format(o[ix.fundo_aprovado])}</td><td class="num"><span class="progresso" aria-hidden="true"><i style="width:${f * 100}%"></i></span>${pct(f)}</td><td>${concl}</td></tr>`;
+    }).join("") + `</tbody>`;
 }
 
 // Tribunal de Contas: relatórios de auditoria e acórdãos que nomeiam a câmara.
