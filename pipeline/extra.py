@@ -248,7 +248,43 @@ def anuario_fonte(municipios: list[dict]) -> dict[str, dict]:
         print(f"  anuário {ano}: anexo {sum(1 for v in res.values() if 'anexo' in v)}, rankings {sum(1 for v in res.values() if v.get('rankings'))}")
     if not out:
         raise RuntimeError("sem anuário")
+    comparar_anuario(out)
     return out
+
+
+def comparar_anuario(out: dict[str, dict]) -> None:
+    """Indicadores por habitante e comparação com as câmaras da mesma dimensão (P, M, G)."""
+    def ind(a: dict) -> dict:
+        hab = a.get("habitantes") or 0
+        if hab <= 0:
+            return {}
+        r = {}
+        if a.get("divida_financiamentos") is not None and a.get("divida_outras") is not None:
+            r["divida_hab"] = (a["divida_financiamentos"] + a["divida_outras"]) / hab
+        if a.get("trabalhadores") is not None:
+            r["trab_1000"] = a["trabalhadores"] / hab * 1000
+        if a.get("indice_divida_total") is not None:
+            r["indice_divida"] = a["indice_divida_total"]
+        if a.get("resultado_liquido") is not None:
+            r["resultado_hab"] = a["resultado_liquido"] / hab
+        return r
+    grupos: dict[str, list] = {}
+    for nif, v in out.items():
+        a = v.get("anexo")
+        if a and a.get("dimensao"):
+            v["indicadores"] = ind(a)
+            grupos.setdefault(a["dimensao"], []).append(nif)
+    for dim, nifs in grupos.items():
+        for nif in nifs:
+            meu = out[nif]["indicadores"]
+            comp = {}
+            for k, x in meu.items():
+                vals = sorted(out[n]["indicadores"][k] for n in nifs if k in out[n]["indicadores"])
+                m = len(vals)
+                med = vals[m // 2] if m % 2 else (vals[m // 2 - 1] + vals[m // 2]) / 2
+                acima = sum(1 for y in vals if y > x)
+                comp[k] = {"mediana": med, "pos": acima + 1, "n": m}
+            out[nif]["grupo"] = {"dimensao": dim, "n": len(nifs), "comp": comp}
 
 
 def subvencoes_fonte(municipios: list[dict]) -> dict[str, dict]:

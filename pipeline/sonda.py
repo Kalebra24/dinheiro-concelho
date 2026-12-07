@@ -1,29 +1,46 @@
-"""Sonda 5: corre extra.py só com o anuário e as subvenções e resume."""
-import json, os, subprocess, sys
+"""Sonda 6: nomes das ilhas no anuário e Tribunal de Contas."""
+import io, re, sys
 from pathlib import Path
-env = dict(os.environ, FONTES="anuario,subvencoes")
-r = subprocess.run([sys.executable, "-u", "pipeline/extra.py"], env=env)
-saida = Path("site/data/extra")
-n_an = n_anexo = n_sv = 0; sem = []
-tot = {}
-for fp in saida.glob("*.json"):
-    d = json.loads(fp.read_text())
-    a = d.get("anuario") or {}
-    if a: n_an += 1
-    if a.get("anexo"): n_anexo += 1
-    else: sem.append(d.get("nome"))
-    s = d.get("subvencoes") or {}
-    if s.get("por_ano"):
-        n_sv += 1
-        for ano, (v, n) in s["por_ano"].items():
-            t = tot.setdefault(ano, [0, 0]); t[0] += v; t[1] += n
-print("anuário:", n_an, "anexo:", n_anexo, "sem anexo:", sem)
-print("subvenções: câmaras", n_sv, "totais", json.dumps(tot))
-for nif in ("500051070", "501073663"):
-    fp = saida / f"{nif}.json"
-    if fp.exists():
-        d = json.loads(fp.read_text())
-        print(nif, json.dumps({k: d.get(k) for k in ("anuario",)}, ensure_ascii=False)[:2500])
-        s = d.get("subvencoes") or {}
-        print(nif, "subv", json.dumps(s.get("por_ano")), json.dumps(s.get("linhas", [])[:8], ensure_ascii=False))
-sys.exit(r.returncode)
+import requests
+sys.path.insert(0, "pipeline")
+H = {"User-Agent": "Mozilla/5.0 (dinheiro-concelho; dados abertos)"}
+
+def anuario_ilhas():
+    import anuario as an, pdfplumber
+    url = an.ANUARIOS[0][1]
+    pdf = requests.get(url, headers=H, timeout=(15, 300)).content
+    with pdfplumber.open(io.BytesIO(pdf)) as p:
+        for i, page in enumerate(p.pages):
+            for l in an.linhas_com_palavras(page):
+                t = " ".join(l)
+                if re.search(r"Calheta|Lagoa", t):
+                    print("  p", i, repr(t[:160]))
+
+def tc():
+    base = "https://www.tcontas.pt"
+    urls = [
+        "/pt-pt/ProdutosTC/Relatorios/RelatoriosAuditoria/_api/web/lists?$select=Title,ItemCount,Id",
+        "/pt-pt/ProdutosTC/acordaos/1sss/_api/web/lists?$select=Title,ItemCount,Id",
+        "/pt-pt/ProdutosTC/_api/web/lists?$select=Title,ItemCount,Id",
+        "/pt-pt/_api/web/lists?$select=Title,ItemCount,Id",
+        "/pt-pt/ProdutosTC/Relatorios/RelatoriosAuditoria/Pages/RelatoriosAuditoria-2025.aspx",
+        "/pt-pt/ProdutosTC/Relatorios/RelatoriosAuditoria/Pages/Anos.aspx",
+        "/pt-pt/ProdutosTC/acordaos/1sss/Paginas/acordaos-1ss.aspx",
+    ]
+    for u in urls:
+        try:
+            r = requests.get(base + u, headers={**H, "Accept": "application/json;odata=nometadata"}, timeout=(15, 60))
+            t = r.text
+            print("TC", r.status_code, u, len(t), r.headers.get("content-type"))
+            if "json" in (r.headers.get("content-type") or ""):
+                print("   ", t[:3000])
+            else:
+                links = re.findall(r'href="([^"]+\.(?:pdf|aspx))"', t)
+                mun = [l for l in links if re.search(r"munic|camara|cm-", l, re.I)]
+                print("    links", len(links), "municipais", len(mun), mun[:15])
+                print("    menções Município:", len(re.findall(r"Munic[ií]pio d", t)), re.findall(r".{60}Munic[ií]pio d.{80}", t)[:5])
+        except Exception as e:
+            print("TC erro", u, e)
+
+anuario_ilhas()
+tc()
