@@ -1,56 +1,32 @@
-"""Sonda: Anuário Financeiro dos Municípios (OCC), Tribunal de Contas e subvenções da Lei 64/2013 (IGF)."""
-import io, re, requests
+"""Sonda 2: estrutura do Anuário Financeiro (OCC) e das listas de subvenções (IGF)."""
+import io, json, re, unicodedata, requests
 S = requests.Session(); S.headers["User-Agent"] = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+def norm(t): return unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower().strip()
+nomes = [norm(re.sub(r"\s*\(.*\)$", "", m["nome"])) for m in json.load(open("site/data/index.json"))["municipios"]]
+from pypdf import PdfReader
+pdf = PdfReader(io.BytesIO(S.get("https://www.occ.pt/sites/default/files/public/2026-11/DIG_anuario2025_capa.pdf", timeout=180).content))
+print("páginas", len(pdf.pages))
+for i in list(range(321, 366)) + list(range(366, 451, 3)):
+    t = pdf.pages[i].extract_text() or ""
+    ls = [l.strip() for l in t.splitlines() if l.strip()]
+    n = sum(1 for l in ls if any(norm(l).find(" " + x + " ") >= 0 or norm(l).startswith(x + " ") for x in nomes))
+    print(f"--- p{i+1} linhas={len(ls)} com_municipio={n}")
+    for l in ls[:5]: print("   ", l[:200])
+    for l in [l for l in ls if "Penafiel" in l][:2]: print("   PEN", l[:220])
+    if i in (334, 342, 343, 421): 
+        for l in ls[5:25]: print("   +", l[:200])
 
-def get(url, **kw):
+print("\n== IGF")
+j = S.get("https://dados.gov.pt/api/1/datasets/listas-de-subvencoes-e-beneficios-publicos-e-de-doacoes-ano-2025/", timeout=60).json()
+for r in j.get("resources", []):
+    print("  ", r.get("title"), r.get("format"), r.get("filesize"), r.get("url"))
+import pandas as pd
+for r in j.get("resources", [])[:2]:
     try:
-        r = S.get(url, timeout=120, **kw); print(f"  {r.status_code} {len(r.content)} {r.headers.get('content-type','')[:40]} {url}"); return r
+        c = S.get(r["url"], timeout=300).content
+        xl = pd.ExcelFile(io.BytesIO(c), engine="odf")
+        for sh in xl.sheet_names[:4]:
+            df = pd.read_excel(xl, sh, header=None, nrows=12)
+            print(f"-- {r.get('title')} / {sh}\n", df.to_string(max_cols=14)[:2500])
     except Exception as e:
-        print("  ERRO", type(e).__name__, url); return None
-
-def links(r, padrao=None, n=60):
-    if not r: return []
-    ls = sorted(set(re.findall(r'href="([^"#]+)"', r.text)))
-    if padrao: ls = [l for l in ls if re.search(padrao, l, re.I)]
-    for l in ls[:n]: print("    ->", l)
-    return ls
-
-print("== OCC anuário")
-r = get("https://www.occ.pt/sites/default/files/public/2026-11/DIG_anuario2025_capa.pdf")
-if r is not None and r.ok and r.content[:4] == b"%PDF":
-    open("/tmp/anuario.pdf", "wb").write(r.content)
-    from pypdf import PdfReader
-    pdf = PdfReader(io.BytesIO(r.content)); print("  páginas", len(pdf.pages))
-    for i, p in enumerate(pdf.pages):
-        t = p.extract_text() or ""
-        linhas = [l.strip() for l in t.splitlines() if l.strip()]
-        tit = " | ".join(linhas[:3])[:160]
-        pen = [l for l in linhas if "Penafiel" in l or "PENAFIEL" in l]
-        if re.search(r"ranking|quadro|tabela|indicador", tit, re.I) or pen:
-            print(f"  p{i+1}: {tit}")
-            for l in pen[:3]: print(f"      PEN: {l[:200]}")
-else:
-    r2 = get("https://occ.pt/pt-pt/noticias/apresentado-anuario-financeiro-dos-municipios-portugueses-2025"); links(r2, r"\.(pdf|xlsx?)")
-
-print("\n== Tribunal de Contas")
-for u in ["https://www.tcontas.pt/pt-pt/ProdutosTC/Relatorios/Pages/default.aspx",
-          "https://www.tcontas.pt/pt-pt/ProdutosTC/Relatorios/RelatoriosAuditoria/Pages/default.aspx",
-          "https://www.tcontas.pt/pt-pt/ProdutosTC/acordaos/1sss/Pages/default.aspx",
-          "https://www.tcontas.pt/pt-pt/Pages/homepage.aspx", "https://www.tcontas.pt/"]:
-    r = get(u); links(r, r"relat|acord|pesquis|\.pdf|\.xls", 40)
-r = get("https://www.tcontas.pt/_api/search/query", params={"querytext": "'Penafiel'", "rowlimit": "20"}, headers={"Accept": "application/json;odata=nometadata"})
-if r is not None: print("   ", r.text[:1500])
-
-print("\n== IGF subvenções")
-for u in ["https://www.igf.gov.pt/", "https://www.igf.gov.pt/deveres-de-comunicacao/subvencoes-publicas", "https://www.igf.gov.pt/subvencoes-publicas"]:
-    r = get(u); links(r, r"subven|xls|csv|pdf|publicit", 60)
-
-print("\n== dados.gov.pt")
-for q in ["subvencoes publicas", "subvencoes lei 64/2013", "tribunal de contas"]:
-    try:
-        j = S.get("https://dados.gov.pt/api/1/datasets/", params={"q": q, "page_size": 8}, timeout=60).json()
-        print(f"-- {q}: {j.get('total')}")
-        for d in j.get("data", []):
-            print("   ", d.get("slug"), "|", (d.get("organization") or {}).get("name"), "|", sorted({(x.get('format') or '').lower() for x in d.get('resources', [])}), "|", (d.get("last_update") or "")[:10])
-    except Exception as e:
-        print("ERRO", q, e)
+        print("ERRO", type(e).__name__, e)

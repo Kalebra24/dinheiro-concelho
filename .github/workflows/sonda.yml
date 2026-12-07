@@ -21,4 +21,5 @@ jobs:
           ls site/data | head
       - name: Sondar fontes
         run: |
+          pip install odfpy
           python -u pipeline/sonda.py
