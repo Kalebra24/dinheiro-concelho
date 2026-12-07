@@ -314,6 +314,10 @@ def estimar_nascimento() -> dict[str, str]:
     print(f"Nascimento das empresas: {len(est)} blocos, {len(confiaveis)} depois de {limite}; "
           f"exemplos: {[(b, est[b]) for b in sorted(est) if b >= '513'][::8][:25]}")
     return confiaveis
+
+
+def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[str, str]) -> dict[str, dict]:
+    """Devolve {nif_camara: {"nome":..., "contratos":[...]}}."""
     camaras: dict[str, dict] = {}
     # Plano B: reconhecer a câmara pelo nome quando o NIF não aparece no texto.
     padroes_nome = {
@@ -429,6 +433,8 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
         for ct in contratos:
             f = ct[3]
             est = nascimento.get(f[:5]) if RE_NIPC.fullmatch(f or "") else None
+            if est:
+                est = min(est, PRIMEIRO.get(f, est))  # nunca depois do primeiro contrato da própria empresa
             if est and (dt.date.fromisoformat(ct[0][:10]) - dt.date.fromisoformat(est[:10])).days <= 730:
                 novas[f] = [est, PRIMEIRO.get(f, "")]
         if nascimento:
