@@ -172,8 +172,9 @@ function prepararTema() {
   const b = $("botao-tema"), raiz = document.documentElement;
   const mostrar = () => {
     const escuro = raiz.dataset.tema === "escuro";
-    b.innerHTML = escuro ? `${ICONE_SOL}<span>Tema claro</span>` : `${ICONE_LUA}<span>Tema escuro</span>`;
+    b.innerHTML = escuro ? ICONE_SOL : ICONE_LUA;
     b.setAttribute("aria-label", escuro ? "Mudar para o tema claro" : "Mudar para o tema escuro");
+    b.title = escuro ? "Tema claro" : "Tema escuro";
   };
   const aplicar = t => {
     raiz.dataset.tema = t;
@@ -194,7 +195,7 @@ function prepararTema() {
 async function iniciar() {
   prepararTema();
   if (LINK_DOAR) $("link-doar").href = LINK_DOAR;
-  else $("link-doar").closest("p").hidden = true;
+  else $("link-doar").hidden = true;
 
   try {
     const r = await fetch("data/index.json", { cache: "no-cache" });
