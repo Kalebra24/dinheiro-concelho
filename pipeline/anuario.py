@@ -23,15 +23,25 @@ def norm(t: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9() ]", " ", t)).strip()
 
 
-def chave_nome(nome: str) -> str:
-    """'Calheta (R. A. M.)' / 'Calheta (Região Autónoma da Madeira)' -> 'calheta madeira'."""
+def regiao_chave(texto: str) -> str:
+    t = re.sub(r"[^a-z]", "", norm(texto))
+    if "madeira" in t or t in ("ram", "ram") or t.startswith("ram"):
+        return "madeira"
+    if "acores" in t or t.startswith("raa") or "saojorge" in t or "saomiguel" in t:
+        return "acores"
+    if "algarve" in t or "faro" in t:
+        return "algarve"
+    return t
+
+
+def chave_nome(nome: str, regiao: str = "") -> str:
+    """'Calheta (R.A.M.)' -> 'calheta|madeira'; 'Penafiel' -> 'penafiel'."""
     n = norm(nome)
-    if "(" in n:
-        base, resto = n.split("(", 1)
-        reg = "madeira" if ("m" == resto.replace(" ", "").replace(")", "")[-1:] and "a" in resto) or "madeira" in resto else \
-              "acores" if "acores" in resto or resto.replace(" ", "").startswith("raa") or "s jorge" in resto or "sao jorge" in resto or "sao miguel" in resto else \
-              "algarve" if "algarve" in resto or "faro" in resto else resto.strip(" )")
-        return f"{base.strip()} {reg}"
+    m = re.match(r"^(.*?)\s*\((.*)\)?$", n)
+    if m and "(" in n:
+        return f"{m.group(1).strip()}|{regiao_chave(m.group(2))}"
+    if regiao:
+        return f"{n}|{regiao_chave(regiao)}"
     return n
 
 
@@ -76,10 +86,15 @@ def linhas_com_palavras(page):
 def ler(conteudo: bytes, municipios: list[dict]) -> dict[str, dict]:
     import pdfplumber
     por_nome = {}
+    contagem = {}
     for m in municipios:
-        por_nome[chave_nome(m["nome"])] = m["nif"]
-        por_nome.setdefault(norm(re.sub(r"\s*\(.*\)$", "", m["nome"])), m["nif"])
-    nomes_ord = sorted(por_nome, key=len, reverse=True)
+        base = re.sub(r"\s*(\(.*\)|-\s*s[aã]o jorge)$", "", m["nome"], flags=re.I)
+        contagem[norm(base)] = contagem.get(norm(base), 0) + 1
+    for m in municipios:
+        base = re.sub(r"\s*(\(.*\)|-\s*s[aã]o jorge)$", "", m["nome"], flags=re.I)
+        por_nome[chave_nome(base, m.get("regiao", ""))] = m["nif"]
+        if contagem[norm(base)] == 1:
+            por_nome[norm(base)] = m["nif"]
     out: dict[str, dict] = {}
 
     def achar(tokens: list[str]):
@@ -99,12 +114,11 @@ def ler(conteudo: bytes, municipios: list[dict]) -> dict[str, dict]:
                 continue
             texto = [" ".join(l) for l in linhas]
             anexo1 = any("Designação" in t for t in texto) and any("Particip" in t for t in texto)
-            if anexo1 and not any(l and l[0] == "CM" for l in linhas):
-                print("  anexo sem linhas CM, p", i + 1, texto[:6])
             for l, t in zip(linhas, texto):
                 m = RE_RANK.match(t)
                 if m:
-                    titulo = (f"R{m.group(1)}", re.sub(r"(?<=[a-zà-ú])\d+", "", m.group(2)).strip())
+                    t = re.sub(r"(?<=[a-zà-ú])\d+", "", m.group(2)).strip()
+                    titulo = (f"R{m.group(1)}", re.sub(r"(20\d\d)\d+$", r"\1", t))
                     continue
                 if anexo1 and len(l) > 4 and l[0] == "CM" and l[1] in ("P", "M", "G"):
                     nif, n = achar(l[2:])
@@ -114,8 +128,6 @@ def ler(conteudo: bytes, municipios: list[dict]) -> dict[str, dict]:
                     while nums and nums[0] in ("-", "–"):  # coluna "Particip." vazia nas câmaras
                         nums = nums[1:]
                     v = [para_num(x) for x in nums]
-                    if nif == "501073663" or len(v) != 8:
-                        print("  anexo", l[:5], nums)
                     if len(v) == 8:
                         out.setdefault(nif, {})["anexo"] = {
                             "dimensao": l[1], "patrimonio_liquido": v[0], "resultado_liquido": v[1],

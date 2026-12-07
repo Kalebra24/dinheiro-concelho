@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import time
 import re
 import sys
@@ -19,6 +20,8 @@ from pathlib import Path
 
 import pandas as pd
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / "site" / "data"
@@ -226,6 +229,34 @@ def cfp(municipios: list[dict]) -> dict[str, dict]:
     return out
 
 
+# ---------------- Anuário Financeiro (OCC) e subvenções (IGF) ----------------
+def anuario_fonte(municipios: list[dict]) -> dict[str, dict]:
+    import anuario as an
+    print("Anuário", flush=True)
+    out: dict[str, dict] = {}
+    for ano, url in an.ANUARIOS:
+        destino = CACHE / f"anuario-{ano}.pdf"
+        CACHE.mkdir(parents=True, exist_ok=True)
+        if not destino.exists():
+            r = obter(url, timeout=(15, 300))
+            if r.status_code != 200 or r.content[:4] != b"%PDF":
+                print("  anuário", ano, "estado", r.status_code); continue
+            destino.write_bytes(r.content)
+        res = an.ler(destino.read_bytes(), municipios)
+        for nif, v in res.items():
+            out[nif] = {"ano": ano, **v}
+        print(f"  anuário {ano}: anexo {sum(1 for v in res.values() if 'anexo' in v)}, rankings {sum(1 for v in res.values() if v.get('rankings'))}")
+    if not out:
+        raise RuntimeError("sem anuário")
+    return out
+
+
+def subvencoes_fonte(municipios: list[dict]) -> dict[str, dict]:
+    import subvencoes as sv
+    print("Subvenções", flush=True)
+    return sv.subvencoes(municipios, obter, CACHE)
+
+
 # ---------------- INE ----------------
 def ine_meta(cod: str) -> dict:
     try:
@@ -337,7 +368,10 @@ def main() -> int:
                 pass
     print(f"versão anterior: {len(anteriores)} ficheiros")
     hoje = time.strftime("%Y-%m-%d")
-    for nome, f in (("prr", prr), ("cfp", cfp), ("ine", ine)):
+    so = set(filter(None, os.environ.get("FONTES", "").split(",")))  # para testes: só estas fontes
+    for nome, f in (("prr", prr), ("cfp", cfp), ("anuario", anuario_fonte), ("subvencoes", subvencoes_fonte), ("ine", ine)):
+        if so and nome not in so:
+            continue
         try:
             for nif, v in f(municipios).items():
                 resultado[nif][nome] = v
@@ -368,6 +402,9 @@ def main() -> int:
     if pen:
         print("Penafiel PRR território:", json.dumps(pen.get("prr", {}).get("territorio"), ensure_ascii=False)[:1500])
         print("Penafiel CFP:", json.dumps(pen.get("cfp"), ensure_ascii=False))
+        print("Penafiel anuário:", json.dumps(pen.get("anuario"), ensure_ascii=False)[:1500])
+        sv = pen.get("subvencoes") or {}
+        print("Penafiel subvenções:", json.dumps(sv.get("por_ano"), ensure_ascii=False), json.dumps(sv.get("linhas", [])[:5], ensure_ascii=False))
         print("Penafiel INE:", json.dumps(pen.get("ine"), ensure_ascii=False)[:3000])
     return 0
 
