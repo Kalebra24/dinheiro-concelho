@@ -299,6 +299,20 @@ def tcontas_fonte(municipios: list[dict]) -> dict[str, dict]:
     return tc.tcontas(municipios, obter)
 
 
+def anuncios_fonte(municipios: list[dict]) -> dict[str, dict]:
+    import anuncios as an
+    print("Anúncios do BASE", flush=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    return an.anuncios(municipios, obter, CACHE)
+
+
+def pt2030_fonte(municipios: list[dict]) -> dict[str, dict]:
+    import pt2030 as pt
+    print("Portugal 2030", flush=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    return pt.pt2030(municipios, obter, CACHE)
+
+
 # ---------------- INE ----------------
 def ine_meta(cod: str) -> dict:
     try:
@@ -410,8 +424,17 @@ def main() -> int:
                 pass
     print(f"versão anterior: {len(anteriores)} ficheiros")
     hoje = time.strftime("%Y-%m-%d")
-    so = set(filter(None, os.environ.get("FONTES", "").split(",")))  # para testes: só estas fontes
-    for nome, f in (("prr", prr), ("cfp", cfp), ("anuario", anuario_fonte), ("subvencoes", subvencoes_fonte), ("tcontas", tcontas_fonte), ("ine", ine)):
+    so = set(filter(None, os.environ.get("FONTES", "").split(",")))  # só estas fontes (o resto fica como está)
+    if so:
+        # Juntar ao que já foi escrito neste run (ou, se não houver, à versão publicada).
+        for nif, doc in resultado.items():
+            fp = SAIDA / f"{nif}.json"
+            base = json.loads(fp.read_text()) if fp.exists() else anteriores.get(nif)
+            if base:
+                doc.update({k: v for k, v in base.items() if k not in so and k != "datas"})
+                doc["datas"] = {k: v for k, v in (base.get("datas") or {}).items() if k not in so}
+    for nome, f in (("prr", prr), ("cfp", cfp), ("anuario", anuario_fonte), ("subvencoes", subvencoes_fonte),
+                    ("tcontas", tcontas_fonte), ("anuncios", anuncios_fonte), ("pt2030", pt2030_fonte), ("ine", ine)):
         if so and nome not in so:
             continue
         try:

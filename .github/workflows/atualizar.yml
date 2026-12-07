@@ -47,6 +47,14 @@ jobs:
       - name: Juntar PRR e contas do INE
         timeout-minutes: 50
         continue-on-error: true
+        env:
+          FONTES: prr,cfp,anuario,subvencoes,tcontas,ine
+        run: python -u pipeline/extra.py
+      - name: Juntar anúncios do BASE e Portugal 2030
+        timeout-minutes: 40
+        continue-on-error: true
+        env:
+          FONTES: anuncios,pt2030
         run: python -u pipeline/extra.py
       - name: Guardar ficheiros descarregados para a próxima vez
         if: always()
