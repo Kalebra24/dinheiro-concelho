@@ -37,8 +37,8 @@ def regiao_chave(texto: str) -> str:
 def chave_nome(nome: str, regiao: str = "") -> str:
     """'Calheta (R.A.M.)' -> 'calheta|madeira'; 'Penafiel' -> 'penafiel'."""
     n = norm(nome)
-    m = re.match(r"^(.*?)\s*\((.*)\)?$", n)
-    if m and "(" in n:
+    m = re.match(r"^(.*?)\s*\(([^()]*)\)$", n)
+    if m:
         return f"{m.group(1).strip()}|{regiao_chave(m.group(2))}"
     if regiao:
         return f"{n}|{regiao_chave(regiao)}"
