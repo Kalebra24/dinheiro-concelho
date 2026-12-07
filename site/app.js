@@ -7,7 +7,7 @@ const DATA = 0, VALOR = 1, PROC = 2, NIF_F = 3, FORN = 4, OBJ = 5, ID = 6,
 const POR_PAGINA = 50;
 const PROCS = ["Ajuste direto", "Consulta prévia", "Concurso", "Outros"];
 const COR_PROC = { "Ajuste direto": "var(--s1)", "Consulta prévia": "var(--s2)", "Concurso": "var(--s3)", "Outros": "var(--outros)" };
-const LINK_DOAR = ""; // ex.: "https://ko-fi.com/<conta>"
+const LINK_DOAR = "https://ko-fi.com/kalebra";
 
 const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const eurCompacto = v => {
