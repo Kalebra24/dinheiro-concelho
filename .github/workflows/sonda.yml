@@ -21,4 +21,4 @@ jobs:
           ls site/data | head
       - name: Sondar fontes
         run: |
-          python -u pipeline/extra.py
+          python -u pipeline/sonda.py
