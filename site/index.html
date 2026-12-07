@@ -6,6 +6,14 @@
 <title>O Dinheiro Público no Meu Concelho</title>
 <meta name="description" content="A quem paga a sua câmara municipal e como contrata. Dados abertos do Portal BASE.">
 <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Tema: a escolha guardada ou, sem escolha, o do sistema. Aplicado antes de desenhar.
+  (function () {
+    var t = null; try { t = localStorage.getItem("tema"); } catch (e) {}
+    if (t !== "claro" && t !== "escuro") t = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+    document.documentElement.dataset.tema = t;
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
@@ -24,6 +32,7 @@
         <span class="campo-rotulo">Período</span>
         <select id="sel-ano"></select>
       </label>
+      <button type="button" class="botao-tema" id="botao-tema"></button>
     </div>
   </div>
 </header>

@@ -287,8 +287,33 @@ def diagnostico(df: pd.DataFrame, c: dict[str, str], nomes_cfg: dict[str, str]) 
         print(f"  linhas com '{nome}' no adjudicante: {len(m)}; exemplos: {m.drop_duplicates().head(5).tolist()}")
 
 
-def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[str, str]) -> dict[str, dict]:
-    """Devolve {nif_camara: {"nome":..., "contratos":[...]}}."""
+# Primeiro contrato público (com qualquer entidade) de cada empresa, para estimar quando nasceu.
+PRIMEIRO: dict[str, str] = {}
+RE_NIPC = re.compile(r"(?<!\d)(5\d{8})(?!\d)")
+
+
+def estimar_nascimento() -> dict[str, str]:
+    """Os NIPC das sociedades (começados por 5) são atribuídos por ordem. Para cada bloco de
+    10 000 números, o 3.º primeiro-contrato mais antigo dá uma boa estimativa de quando o bloco
+    começou a ser usado. Só confiamos nos blocos que começaram depois do primeiro ano do BASE."""
+    blocos: dict[str, list[str]] = collections.defaultdict(list)
+    for nif, d in PRIMEIRO.items():
+        blocos[nif[:5]].append(d)
+    if not blocos:
+        return {}
+    todas = sorted(PRIMEIRO.values())
+    inicio = todas[len(todas) // 20]  # quando o BASE passa a ter volume (as empresas antigas aparecem todas aí)
+    limite = f"{int(inicio[:4]) + 1}{inicio[4:]}"
+    est = {b: sorted(ds)[2] for b, ds in blocos.items() if len(ds) >= 15}
+    # Um bloco não pode ter começado depois de um bloco seguinte.
+    menor = "9999"
+    for b in sorted(est, reverse=True):
+        menor = min(menor, est[b])
+        est[b] = menor
+    confiaveis = {b: d for b, d in est.items() if d >= limite}
+    print(f"Nascimento das empresas: {len(est)} blocos, {len(confiaveis)} depois de {limite}; "
+          f"exemplos: {[(b, est[b]) for b in sorted(est) if b >= '513'][::8][:25]}")
+    return confiaveis
     camaras: dict[str, dict] = {}
     # Plano B: reconhecer a câmara pelo nome quando o NIF não aparece no texto.
     padroes_nome = {
@@ -303,6 +328,13 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
             diagnostico(df, c, nomes_cfg)
         for linha in df.itertuples(index=False):
             reg = dict(zip(df.columns, linha))
+            fr = reg.get(c["adjudicatario"])
+            if isinstance(fr, str) and "5" in fr:
+                d0 = data_iso(reg.get(c["data"]))
+                if d0 and d0 >= "2008":
+                    for n5 in RE_NIPC.findall(fr):
+                        if d0 < PRIMEIRO.get(n5, "9999"):
+                            PRIMEIRO[n5] = d0
             bruto = reg.get(c["adjudicante"])
             adj = entidades(bruto)
             alvo = [
@@ -366,6 +398,7 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
     SAIDA.mkdir(parents=True, exist_ok=True)
     hoje = dt.date.today().isoformat()
     indice = []
+    nascimento = estimar_nascimento()
     for nif, cam in camaras.items():
         bruto = cam["nomes"].most_common(1)[0][0] if cam["nomes"] else nif
         cam["nome"] = nomes_cfg.get(nif) or re.sub(r"\s*[-–]\s*c[aâ]mara municipal\s*$", "", RE_PREFIXO.sub("", bruto).strip(), flags=re.I) or bruto
@@ -391,6 +424,15 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
                         "tipo_contrato", "fundamento", "causas_preco", "prazo", "local", "base_legal", "procedimento_original"],
             "contratos": contratos,
         }
+        # Empresas que ganharam contratos até 2 anos depois de nascer (data estimada pelo NIPC).
+        novas = {}
+        for ct in contratos:
+            f = ct[3]
+            est = nascimento.get(f[:5]) if RE_NIPC.fullmatch(f or "") else None
+            if est and (dt.date.fromisoformat(ct[0][:10]) - dt.date.fromisoformat(est[:10])).days <= 730:
+                novas[f] = [est, PRIMEIRO.get(f, "")]
+        if nascimento:
+            doc["empresas_novas"] = novas
         (SAIDA / f"{nif}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
         # Resumo dos últimos 5 anos com contratos, para o mapa de comparação.
         anos5 = sorted({c[0][:4] for c in contratos})[-5:]

@@ -35,7 +35,7 @@ const COMPONENTES_PRR = {
   C19: "Administração pública digital", C20: "Escola digital", C21: "REPowerEU",
 };
 const exp = { q: "", proc: "", area: "", alerta: "", pag: 0, ordem: "data" };
-let alertasAtuais = { derrapagem: new Set(), unico: new Set(), repetidos: new Set(), limite113: new Set(), fracionamento: new Set() };
+let alertasAtuais = { derrapagem: new Set(), unico: new Set(), repetidos: new Set(), limite113: new Set(), fracionamento: new Set(), recem: new Set() };
 
 // ---------- regras do Código dos Contratos Públicos ----------
 // Limites do ajuste direto e da consulta prévia (art. 19.º e 20.º), sem IVA, em vigor de 2018 a 30/09/2026.
@@ -166,7 +166,33 @@ function passoBonito(max, alvo = 4) {
 }
 
 // ---------- carregar ----------
+const ICONE_SOL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
+const ICONE_LUA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>`;
+function prepararTema() {
+  const b = $("botao-tema"), raiz = document.documentElement;
+  const mostrar = () => {
+    const escuro = raiz.dataset.tema === "escuro";
+    b.innerHTML = escuro ? `${ICONE_SOL}<span>Tema claro</span>` : `${ICONE_LUA}<span>Tema escuro</span>`;
+    b.setAttribute("aria-label", escuro ? "Mudar para o tema claro" : "Mudar para o tema escuro");
+  };
+  const aplicar = t => {
+    raiz.dataset.tema = t;
+    mostrar();
+  };
+  b.addEventListener("click", () => {
+    const t = raiz.dataset.tema === "escuro" ? "claro" : "escuro";
+    try { localStorage.setItem("tema", t); } catch (e) { /* sem armazenamento: só nesta visita */ }
+    aplicar(t);
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    let guardado = null; try { guardado = localStorage.getItem("tema"); } catch (x) { /* nada */ }
+    if (!guardado) aplicar(e.matches ? "escuro" : "claro");
+  });
+  mostrar();
+}
+
 async function iniciar() {
+  prepararTema();
   if (LINK_DOAR) $("link-doar").href = LINK_DOAR;
   else $("link-doar").closest("p").hidden = true;
 
@@ -650,7 +676,14 @@ function desenharAlertas(cs) {
   const l113 = [...limite113(atual.contratos)].filter(([c]) => noPeriodo.has(c)).sort((a, b) => b[0][VALOR] - a[0][VALOR]);
   const frac = fracionamento(atual.contratos).filter(f => f.contratos.some(c => noPeriodo.has(c)));
 
+  // 6. Empresas recém-criadas: contrato até 12 meses depois da data estimada de nascimento (pelo NIPC).
+  const novas = atual.empresas_novas || {};
+  const mesesDesde = c => (Date.parse(c[DATA]) - Date.parse(novas[c[NIF_F]][0])) / (30.44 * 864e5);
+  const recem = cs.filter(c => novas[c[NIF_F]] && mesesDesde(c) <= 12).sort((a, b) => b[VALOR] - a[VALOR]);
+  const nEmpresas = new Set(recem.map(c => c[NIF_F])).size;
+
   alertasAtuais = {
+    recem: new Set(recem),
     limite113: new Set(l113.map(([c]) => c)),
     fracionamento: new Set(frac.flatMap(f => f.contratos)),
     derrapagem: new Set(derr),
@@ -681,7 +714,10 @@ function desenharAlertas(cs) {
       l113.slice(0, 4).map(([c, i]) => `<li>${esc(c[FORN])}: ${eurCompacto(c[VALOR])} em ${c[DATA].slice(0, 4)}, quando já tinha ${eurCompacto(i.acumulado)} (limite ${eurCompacto(i.limite)})</li>`).join(""), true) +
     cartao("fracionamento", "Possível fracionamento", frac.length,
       `grupos de 2 ou mais ajustes diretos ao mesmo fornecedor, para o mesmo tipo de bem ou serviço, em menos de 60 dias. Cada um fica abaixo do limite do ajuste direto, mas juntos passam-no.`,
-      frac.slice(0, 4).map(f => `<li>${esc(f.nome)}: ${f.contratos.length} contratos, ${eurCompacto(f.soma)} em ${f.contratos[0][DATA].slice(0, 7).split("-").reverse().join("/")} (${esc(cortar(f.cpv || "", 40))})</li>`).join(""), true);
+      frac.slice(0, 4).map(f => `<li>${esc(f.nome)}: ${f.contratos.length} contratos, ${eurCompacto(f.soma)} em ${f.contratos[0][DATA].slice(0, 7).split("-").reverse().join("/")} (${esc(cortar(f.cpv || "", 40))})</li>`).join(""), true) +
+    cartao("recem", "Empresas acabadas de criar", recem.length,
+      `contratos, no valor de ${eurCompacto(soma(recem))}, ganhos por ${num(nEmpresas)} empresa${nEmpresas === 1 ? "" : "s"} no primeiro ano de vida. A idade é estimada pelo número de contribuinte (NIPC), que é atribuído por ordem: pode errar por alguns meses. Uma empresa nova pode ser perfeitamente legítima; vale a pena ver quem são os sócios e como foi escolhida.`,
+      recem.slice(0, 4).map(c => `<li>${esc(c[FORN])}: ${eurCompacto(c[VALOR])} em ${c[DATA].slice(0, 7).split("-").reverse().join("/")}, cerca de ${Math.max(0, Math.round(mesesDesde(c)))} ${Math.round(mesesDesde(c)) === 1 ? "mês" : "meses"} depois de nascer</li>`).join(""), "empresas_novas" in atual);
   for (const b of $("alertas").querySelectorAll("[data-alerta]"))
     b.addEventListener("click", () => filtrarExplorador({ alerta: b.dataset.alerta }));
 }
@@ -725,7 +761,7 @@ function desenharExplorador() {
   l = l.slice().sort(exp.ordem === "valor" ? (a, b) => b[VALOR] - a[VALOR] : (a, b) => b[DATA].localeCompare(a[DATA]));
   const paginas = Math.max(1, Math.ceil(l.length / POR_PAGINA));
   exp.pag = Math.min(exp.pag, paginas - 1);
-  const nomesAlerta = { derrapagem: "custaram mais do que o contratado", unico: "com um só concorrente", repetidos: "ajustes diretos repetidos", limite113: "acima do limite de 3 anos (art. 113.º)", fracionamento: "possível fracionamento" };
+  const nomesAlerta = { derrapagem: "custaram mais do que o contratado", unico: "com um só concorrente", repetidos: "ajustes diretos repetidos", limite113: "acima do limite de 3 anos (art. 113.º)", fracionamento: "possível fracionamento", recem: "empresas acabadas de criar" };
   $("exp-resumo").innerHTML = `${num(l.length)} contratos, ${eur.format(l.reduce((s, c) => s + c[VALOR], 0))}` +
     (exp.alerta ? ` · filtro: <b>${nomesAlerta[exp.alerta]}</b>` : "");
   const pagina = l.slice(exp.pag * POR_PAGINA, (exp.pag + 1) * POR_PAGINA);
