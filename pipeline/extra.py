@@ -51,7 +51,7 @@ def obter(url, params=None, tentativas=3, **kw):
     so_ligacao = True
     for i in range(tentativas):
         try:
-            r = S.get(url, params=params, timeout=kw.get("timeout", (15, 90)))
+            r = S.get(url, params=params, headers=kw.get("headers"), timeout=kw.get("timeout", (15, 90)))
             if r.status_code < 500:
                 return r
             so_ligacao = False
@@ -293,6 +293,12 @@ def subvencoes_fonte(municipios: list[dict]) -> dict[str, dict]:
     return sv.subvencoes(municipios, obter, CACHE)
 
 
+def tcontas_fonte(municipios: list[dict]) -> dict[str, dict]:
+    import tcontas as tc
+    print("Tribunal de Contas", flush=True)
+    return tc.tcontas(municipios, obter)
+
+
 # ---------------- INE ----------------
 def ine_meta(cod: str) -> dict:
     try:
@@ -405,7 +411,7 @@ def main() -> int:
     print(f"versão anterior: {len(anteriores)} ficheiros")
     hoje = time.strftime("%Y-%m-%d")
     so = set(filter(None, os.environ.get("FONTES", "").split(",")))  # para testes: só estas fontes
-    for nome, f in (("prr", prr), ("cfp", cfp), ("anuario", anuario_fonte), ("subvencoes", subvencoes_fonte), ("ine", ine)):
+    for nome, f in (("prr", prr), ("cfp", cfp), ("anuario", anuario_fonte), ("subvencoes", subvencoes_fonte), ("tcontas", tcontas_fonte), ("ine", ine)):
         if so and nome not in so:
             continue
         try:
