@@ -276,7 +276,7 @@ function desenhar() {
   if (!cs.length) $("estado").textContent = "Sem contratos neste período.";
   for (const id of ["kpis", "bloco-anos", "bloco-proc", "bloco-forn", "bloco-area", "bloco-alertas", "bloco-ad", "bloco-exp"]) $(id).hidden = !cs.length;
   if (!cs.length) $("bloco-mapa").hidden = true;
-  if (extra) desenharExtra(); else { $("bloco-prr").hidden = true; $("bloco-contas").hidden = true; }
+  if (extra) desenharExtra(); else { $("bloco-prr").hidden = true; $("bloco-contas").hidden = true; $("bloco-anuario").hidden = true; $("bloco-apoios").hidden = true; $("bloco-tc").hidden = true; }
   if (!cs.length) return;
 
   const total = cs.reduce((s, c) => s + c[VALOR], 0);
@@ -299,7 +299,7 @@ function desenhar() {
 
 // Lista de barras horizontais em HTML: legível a qualquer largura e navegável por teclado.
 function listaBarras(alvo, itens, rotuloAria) {
-  const max = itens[0]?.v || 1;
+  const max = Math.max(...itens.map(i => i.v), 0) || 1;
   const ol = document.createElement("ol");
   ol.className = "barras";
   ol.setAttribute("aria-label", rotuloAria);
@@ -436,6 +436,108 @@ function valorMetrica(m) {
 function desenharExtra() {
   desenharPRR(extra?.prr);
   desenharContas(extra?.ine, extra?.cfp);
+  desenharAnuario(extra?.anuario);
+  desenharApoios(extra?.subvencoes);
+  desenharTC(extra?.tcontas);
+}
+
+// Tribunal de Contas: relatórios de auditoria e acórdãos que nomeiam a câmara.
+const TIPO_TC = { auditoria: "Relatório de auditoria", acordao_1s: "Acórdão da 1.ª Secção", acordao_1s_recurso: "Acórdão de recurso (1.ª Secção)" };
+function desenharTC(tc) {
+  const itens = tc?.itens || [];
+  $("bloco-tc").hidden = !extra?.datas?.tcontas;
+  if ($("bloco-tc").hidden) return;
+  const nAc = itens.filter(i => i[1] !== "auditoria").length;
+  $("tc-nota").textContent = itens.length
+    ? `${num(itens.length)} documento${itens.length > 1 ? "s" : ""} do Tribunal de Contas em que a câmara é nomeada${nAc ? `, dos quais ${num(nAc)} acórdão${nAc > 1 ? "s" : ""} da 1.ª Secção` : ""}.`
+    : "O Tribunal de Contas não publicou relatórios de auditoria nem acórdãos da 1.ª Secção que nomeiem esta câmara no resumo.";
+  const data = d => d ? new Date(d).toLocaleDateString("pt-PT") : "";
+  $("tc-lista").innerHTML = itens.slice(0, 40).map(([d, tipo, titulo, resumo, cat, url]) =>
+    `<li class="tc-item${tipo !== "auditoria" ? " tc-acordao" : ""}"><div class="tc-cab"><span class="etiqueta">${esc(TIPO_TC[tipo] || tipo)}${cat && cat !== "Auditoria" ? ` · ${esc(cat)}` : ""}</span><span class="tc-data">${data(d)}</span></div>
+      <a href="${esc(url)}" target="_blank" rel="noopener">${esc(resumo || titulo)}</a>${resumo ? `<div class="sub">${esc(titulo)}</div>` : ""}</li>`).join("");
+}
+
+// Apoios e subsídios (Lei 64/2013, listas anuais da IGF).
+function desenharApoios(sv) {
+  const anos = Object.keys(sv?.por_ano || {}).sort();
+  $("bloco-apoios").hidden = !anos.length;
+  if (!anos.length) return;
+  const total = anos.reduce((s, a) => s + sv.por_ano[a][0], 0), n = anos.reduce((s, a) => s + sv.por_ano[a][1], 0);
+  $("apoios-nota").textContent = `Apoios, subsídios e outros benefícios públicos que a câmara declarou ter dado entre ${anos[0]} e ${anos.at(-1)}: ${eur.format(total)} em ${num(n)} decisões. Inclui dinheiro a associações, coletividades, empresas municipais e empresas privadas. As pessoas singulares aparecem sem nome. Fonte: Inspeção-Geral de Finanças, listas da Lei 64/2013 publicadas em dados.gov.pt.`;
+  listaBarras($("apoios-anos"), anos.slice().reverse().map(a => ({ nome: a, v: sv.por_ano[a][0], valor: `${eurCompacto(sv.por_ano[a][0])} · ${num(sv.por_ano[a][1])} apoios`, dica: `<b>${a}</b><br>${eur.format(sv.por_ano[a][0])} em ${num(sv.por_ano[a][1])} apoios` })), "Apoios dados pela câmara por ano");
+  // Agrupar por beneficiário
+  const ix = Object.fromEntries((sv.colunas || []).map((c, i) => [c, i]));
+  const porBen = new Map();
+  for (const l of sv.linhas || []) {
+    const k = l[ix.nif] || l[ix.beneficiario];
+    const b = porBen.get(k) || { nif: l[ix.nif], nome: l[ix.beneficiario], v: 0, n: 0, anos: new Set(), fins: [] };
+    b.v += l[ix.montante]; b.n++; b.anos.add(l[ix.ano]);
+    if (l[ix.finalidade] && b.fins.length < 3) b.fins.push(l[ix.finalidade]);
+    porBen.set(k, b);
+  }
+  // Fornecedores com contratos (pessoas singulares ficam de fora deste cruzamento)
+  const forn = new Map();
+  for (const c of atual?.contratos || []) {
+    const f = c[NIF_F];
+    if (!f || f.startsWith("P")) continue;
+    const x = forn.get(f) || { v: 0, n: 0 }; x.v += c[VALOR]; x.n++; forn.set(f, x);
+  }
+  const lista = [...porBen.values()].sort((a, b) => b.v - a.v);
+  const ambos = lista.filter(b => b.nif && !b.nif.startsWith("P") && forn.has(b.nif));
+  const top = lista.slice(0, 15);
+  const linha = b => {
+    const f = forn.get(b.nif);
+    const marca = f && !b.nif.startsWith("P") ? `<span class="etiqueta">também fornecedor: ${num(f.n)} contrato${f.n > 1 ? "s" : ""}, ${eurCompacto(f.v)}</span>` : "";
+    return `<tr><td>${esc(b.nome)}${marca}<div class="sub">${esc(cortar(b.fins[0] || "", 140))}</div></td><td>${[...b.anos].sort().join(", ")}</td><td class="num">${num(b.n)}</td><td class="num">${eur.format(b.v)}</td></tr>`;
+  };
+  const cab = `<thead><tr><th>Beneficiário</th><th>Anos</th><th class="num">Apoios</th><th class="num">Montante</th></tr></thead>`;
+  $("tab-apoios").innerHTML = cab + `<tbody>${top.map(linha).join("")}</tbody>`;
+  $("apoios-ambos-titulo").textContent = ambos.length
+    ? `Recebem apoios e também têm contratos com a câmara (${ambos.length})`
+    : "Nenhum beneficiário dos maiores apoios aparece também como fornecedor";
+  $("apoios-ambos-nota").hidden = !ambos.length;
+  $("tab-apoios-ambos").innerHTML = ambos.length ? cab + `<tbody>${ambos.slice(0, 30).map(linha).join("")}</tbody>` : "";
+}
+
+// Anuário Financeiro dos Municípios Portugueses (Ordem dos Contabilistas Certificados).
+const DIMENSAO = { P: ["pequenas", "até 20 mil habitantes"], M: ["médias", "entre 20 mil e 100 mil habitantes"], G: ["grandes", "mais de 100 mil habitantes"] };
+const IND_ANUARIO = [
+  ["divida_hab", "Dívida por habitante", v => eur.format(v), "Dívidas a bancos e a fornecedores e outras, a dividir pelos habitantes."],
+  ["indice_divida", "Índice de dívida total", v => pct(v), "Dívida total em percentagem da média da receita corrente líquida dos três anos anteriores. O limite legal é 150%."],
+  ["trab_1000", "Trabalhadores por mil habitantes", v => v.toLocaleString("pt-PT", { maximumFractionDigits: 1 }), "Pessoas ao serviço da câmara por cada mil habitantes."],
+  ["resultado_hab", "Resultado líquido por habitante", v => eur.format(v), "Rendimentos menos gastos do ano, a dividir pelos habitantes. Negativo quer dizer prejuízo."],
+];
+function desenharAnuario(an) {
+  const g = an?.grupo, rk = an?.rankings || [];
+  $("bloco-anuario").hidden = !(g || rk.length);
+  if ($("bloco-anuario").hidden) return;
+  const [nomeDim, faixa] = DIMENSAO[g?.dimensao] || ["", ""];
+  const a = an.anexo || {};
+  $("anuario-nota").textContent = g
+    ? `O Anuário Financeiro dos Municípios Portugueses de ${an.ano} classifica ${atual.nome} entre as ${g.n} câmaras ${nomeDim} (${faixa}${a.habitantes ? `; ${num(a.habitantes)} habitantes` : ""}). Cada linha mostra onde fica, de quem tem mais para quem tem menos. Fonte: Ordem dos Contabilistas Certificados, contas de ${an.ano}.`
+    : `Fonte: Anuário Financeiro dos Municípios Portugueses de ${an.ano}, Ordem dos Contabilistas Certificados.`;
+  const caixa = $("anuario-comp");
+  caixa.innerHTML = "";
+  for (const [k, rot, fmt, expl] of IND_ANUARIO) {
+    const c = g?.comp?.[k], v = an.indicadores?.[k];
+    if (!c || v == null) continue;
+    const f = c.n > 1 ? (c.pos - 1) / (c.n - 1) : 0;
+    const alerta = k === "indice_divida" && v > 1.5;
+    const linha = document.createElement("div");
+    linha.className = "comp" + (alerta ? " comp-alerta" : "");
+    linha.innerHTML = `
+      <div class="comp-texto"><div class="comp-rot">${rot}</div><div class="comp-val">${fmt(v)}</div>
+        <div class="comp-det">Mediana das câmaras ${nomeDim}: ${fmt(c.mediana)}</div></div>
+      <div class="comp-pista" role="img" aria-label="${c.pos}.ª de ${c.n} câmaras ${nomeDim}, por ordem decrescente">
+        <div class="comp-linha"><i class="comp-med" style="left:50%"></i><b class="comp-ponto" style="left:${f * 100}%"></b></div>
+        <div class="comp-ext"><span>mais alto</span><span>${c.pos}.ª de ${c.n}</span><span>mais baixo</span></div>
+      </div>`;
+    ligarDica(linha, `<b>${rot}</b><br>${esc(expl)}`);
+    caixa.append(linha);
+  }
+  $("anuario-rank-titulo").textContent = rk.length ? `Rankings do Anuário em que aparece (${rk.length})` : "Não aparece em nenhum ranking do Anuário";
+  $("anuario-rankings").innerHTML = rk.slice().sort((x, y) => x.pos - y.pos || x.r - y.r).map(r =>
+    `<li><span class="pos">${r.pos}.º</span><span>${esc(r.titulo)}</span></li>`).join("");
 }
 
 function desenharPRR(prr) {

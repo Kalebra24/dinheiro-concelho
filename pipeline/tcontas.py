@@ -49,7 +49,7 @@ def padroes(municipios: list[dict]):
             dica = ""
             if len(ms) > 1:  # Calheta e Lagoa: exigir a região no texto
                 r = norm(m.get("regiao", "")) + " " + norm(m["nome"])
-                dica = "acores|s jorge|sao jorge|r a a" if "acores" in r else "madeira|r a m" if "madeira" in r else "algarve"
+                dica = "acores|s jorge|sao jorge|r a a|sratc" if "acores" in r else "madeira|r a m|srmtc" if "madeira" in r else "algarve"
             rx = re.compile(r"\b(?:municipio|camara municipal|municipalidade)s? (?:de |do |da |dos |das )?" + re.escape(n) + r"\b")
             bare = re.compile(r"\b" + re.escape(n) + r"\b")
             out.append((len(n), rx, m["nif"], dica, bare))
