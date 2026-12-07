@@ -1,6 +1,5 @@
-"""Sonda 10: o site publicado tem o link de doações?"""
+"""Sonda 11: o cabeçalho publicado tem o donativo e o ícone do tema?"""
 import requests
-b = "https://kalebra24.github.io/dinheiro-concelho/"
-js = requests.get(b + "app.js", timeout=30).text
-print("app.js LINK_DOAR:", [l for l in js.splitlines() if l.startswith("const LINK_DOAR")])
-print("index.html link-doar:", "link-doar" in requests.get(b, timeout=30).text)
+h = requests.get("https://kalebra24.github.io/dinheiro-concelho/", timeout=30).text
+cab = h[h.find("<header"):h.find("</header>")]
+print("cabecalho doar:", "botao-doar" in cab and "link-doar" in cab, "tema:", "botao-tema" in cab)
