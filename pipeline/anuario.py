@@ -95,11 +95,13 @@ def ler(conteudo: bytes, municipios: list[dict]) -> dict[str, dict]:
             except Exception:  # noqa: BLE001
                 continue
             texto = [" ".join(l) for l in linhas]
-            anexo1 = any("Designação" in t and "Particip" in t for t in texto)
+            anexo1 = any("Designação" in t for t in texto) and any("Particip" in t for t in texto)
+            if anexo1 and not any(l and l[0] == "CM" for l in linhas):
+                print("  anexo sem linhas CM, p", i + 1, texto[:6])
             for l, t in zip(linhas, texto):
                 m = RE_RANK.match(t)
                 if m:
-                    titulo = (f"R{m.group(1)}", re.sub(r"\s*\d+$", "", m.group(2)).strip())
+                    titulo = (f"R{m.group(1)}", re.sub(r"(?<=[a-zà-ú])\d+", "", m.group(2)).strip())
                     continue
                 if anexo1 and len(l) > 4 and l[0] == "CM" and l[1] in ("P", "M", "G"):
                     nif, n = achar(l[2:])
@@ -107,6 +109,8 @@ def ler(conteudo: bytes, municipios: list[dict]) -> dict[str, dict]:
                         continue
                     nums = [x for x in l[2 + n:] if x != "-" or True][1:]  # salta a coluna "Particip." ("-")
                     v = [para_num(x) for x in nums]
+                    if nif == "501073663" or len(v) < 9:
+                        print("  anexo", l[:3], nums, v)
                     if len(v) >= 9:
                         out.setdefault(nif, {})["anexo"] = {
                             "dimensao": l[1], "patrimonio_liquido": v[0], "resultado_liquido": v[1],
