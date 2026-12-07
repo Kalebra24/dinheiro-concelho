@@ -52,12 +52,15 @@ def linhas_com_palavras(page):
     """Agrupa as palavras de uma página em linhas e junta os grupos de milhares de cada número
     ("212 177 626" -> "212177626"), usando a distância entre palavras."""
     ws = page.extract_words(x_tolerance=1.2, y_tolerance=2, keep_blank_chars=False, use_text_flow=False)
-    linhas: dict[int, list] = {}
-    for w in ws:
-        linhas.setdefault(round(w["top"] / 3), []).append(w)
+    grupos: list[list] = []
+    for w in sorted(ws, key=lambda w: w["top"]):
+        if grupos and abs(w["top"] - grupos[-1][0]["top"]) <= 2.5:
+            grupos[-1].append(w)
+        else:
+            grupos.append([w])
     out = []
-    for k in sorted(linhas):
-        ws = sorted(linhas[k], key=lambda w: w["x0"])
+    for ws in grupos:
+        ws = sorted(ws, key=lambda w: w["x0"])
         toks = []
         for w in ws:
             t = w["text"]
@@ -107,15 +110,17 @@ def ler(conteudo: bytes, municipios: list[dict]) -> dict[str, dict]:
                     nif, n = achar(l[2:])
                     if not nif:
                         continue
-                    nums = [x for x in l[2 + n:] if x != "-" or True][1:]  # salta a coluna "Particip." ("-")
+                    nums = l[2 + n:]
+                    while nums and nums[0] in ("-", "–"):  # coluna "Particip." vazia nas câmaras
+                        nums = nums[1:]
                     v = [para_num(x) for x in nums]
-                    if nif == "501073663" or len(v) < 9:
-                        print("  anexo", l[:3], nums, v)
-                    if len(v) >= 9:
+                    if nif == "501073663" or len(v) != 8:
+                        print("  anexo", l[:5], nums)
+                    if len(v) == 8:
                         out.setdefault(nif, {})["anexo"] = {
                             "dimensao": l[1], "patrimonio_liquido": v[0], "resultado_liquido": v[1],
                             "divida_financiamentos": v[2], "divida_outras": v[3], "indice_divida_total": v[4],
-                            "dividas_receber": v[5], "trabalhadores": v[6], "habitantes": v[7] if len(v) == 9 else v[-1],
+                            "dividas_receber": v[5], "trabalhadores": v[6], "habitantes": v[7],
                         }
                     continue
                 # Linha de ranking: "23 Penafiel M 9 296 129 …"
