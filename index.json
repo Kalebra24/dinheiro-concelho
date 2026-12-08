@@ -1,0 +1,3689 @@
+{
+ "atualizado": "2026-12-08",
+ "municipios": [
+  {
+   "nif": "502661038",
+   "nome": "Abrantes",
+   "regiao": "Médio Tejo",
+   "n": 2233,
+   "v5": 76603771,
+   "ad5": 0.114,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501090436",
+   "nome": "Águeda",
+   "regiao": "Região de Aveiro",
+   "n": 2648,
+   "v5": 88393911,
+   "ad5": 0.189,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506809307",
+   "nome": "Aguiar da Beira",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1300,
+   "v5": 31630729,
+   "ad5": 0.155,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506772527",
+   "nome": "Alandroal",
+   "regiao": "Alentejo Central",
+   "n": 1112,
+   "v5": 17312191,
+   "ad5": 0.351,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506783146",
+   "nome": "Albergaria-a-Velha",
+   "regiao": "Região de Aveiro",
+   "n": 1630,
+   "v5": 41812017,
+   "ad5": 0.152,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "503539473",
+   "nome": "Albufeira",
+   "regiao": "Algarve",
+   "n": 3755,
+   "v5": 227513620,
+   "ad5": 0.165,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502150319",
+   "nome": "Alcácer do Sal",
+   "regiao": "Alentejo Litoral",
+   "n": 2274,
+   "v5": 47033509,
+   "ad5": 0.221,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500745773",
+   "nome": "Alcanena",
+   "regiao": "Médio Tejo",
+   "n": 982,
+   "v5": 74450061,
+   "ad5": 0.088,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506874249",
+   "nome": "Alcobaça",
+   "regiao": "Oeste",
+   "n": 2660,
+   "v5": 93071046,
+   "ad5": 0.096,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506788490",
+   "nome": "Alcochete",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2309,
+   "v5": 44688683,
+   "ad5": 0.166,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506772446",
+   "nome": "Alcoutim",
+   "regiao": "Algarve",
+   "n": 1007,
+   "v5": 21827926,
+   "ad5": 0.215,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501305734",
+   "nome": "Alenquer",
+   "regiao": "Oeste",
+   "n": 1401,
+   "v5": 42187401,
+   "ad5": 0.158,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506647498",
+   "nome": "Alfândega da Fé",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1030,
+   "v5": 17214655,
+   "ad5": 0.238,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506859487",
+   "nome": "Alijó",
+   "regiao": "Douro",
+   "n": 1211,
+   "v5": 31665472,
+   "ad5": 0.105,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505932512",
+   "nome": "Aljezur",
+   "regiao": "Algarve",
+   "n": 1266,
+   "v5": 24808931,
+   "ad5": 0.15,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501122486",
+   "nome": "Aljustrel",
+   "regiao": "Baixo Alentejo",
+   "n": 732,
+   "v5": 16278302,
+   "ad5": 0.15,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500051054",
+   "nome": "Almada",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 5437,
+   "v5": 226903486,
+   "ad5": 0.217,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506625419",
+   "nome": "Almeida",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1290,
+   "v5": 24758831,
+   "ad5": 0.142,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501273433",
+   "nome": "Almeirim",
+   "regiao": "Lezíria do Tejo",
+   "n": 1450,
+   "v5": 41581495,
+   "ad5": 0.122,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506816184",
+   "nome": "Almodôvar",
+   "regiao": "Baixo Alentejo",
+   "n": 1389,
+   "v5": 21185948,
+   "ad5": 0.204,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501133097",
+   "nome": "Alpiarça",
+   "regiao": "Lezíria do Tejo",
+   "n": 487,
+   "v5": 18726064,
+   "ad5": 0.208,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501132872",
+   "nome": "Alter do Chão",
+   "regiao": "Alto Alentejo",
+   "n": 813,
+   "v5": 18928635,
+   "ad5": 0.189,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506605949",
+   "nome": "Alvaiázere",
+   "regiao": "Região de Leiria",
+   "n": 869,
+   "v5": 25964945,
+   "ad5": 0.205,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501288120",
+   "nome": "Alvito",
+   "regiao": "Baixo Alentejo",
+   "n": 551,
+   "v5": 12281371,
+   "ad5": 0.233,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505456010",
+   "nome": "Amadora",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 3610,
+   "v5": 218837541,
+   "ad5": 0.106,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501102752",
+   "nome": "Amarante",
+   "regiao": "Tâmega e Sousa",
+   "n": 2847,
+   "v5": 125431577,
+   "ad5": 0.094,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506797627",
+   "nome": "Amares",
+   "regiao": "Cávado",
+   "n": 1050,
+   "v5": 45275854,
+   "ad5": 0.202,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501294163",
+   "nome": "Anadia",
+   "regiao": "Região de Aveiro",
+   "n": 2012,
+   "v5": 65900700,
+   "ad5": 0.065,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512044040",
+   "nome": "Angra do Heroísmo",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 931,
+   "v5": 83187359,
+   "ad5": 0.265,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506605930",
+   "nome": "Ansião",
+   "regiao": "Região de Leiria",
+   "n": 1131,
+   "v5": 24408091,
+   "ad5": 0.201,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505211696",
+   "nome": "Arcos de Valdevez",
+   "regiao": "Alto Minho",
+   "n": 1757,
+   "v5": 67089232,
+   "ad5": 0.054,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506833232",
+   "nome": "Arganil",
+   "regiao": "Região de Coimbra",
+   "n": 1088,
+   "v5": 42701896,
+   "ad5": 0.077,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506843190",
+   "nome": "Armamar",
+   "regiao": "Douro",
+   "n": 502,
+   "v5": 22142876,
+   "ad5": 0.073,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506808122",
+   "nome": "AROUCA",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1992,
+   "v5": 64341216,
+   "ad5": 0.072,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501258027",
+   "nome": "Arraiolos",
+   "regiao": "Alentejo Central",
+   "n": 1280,
+   "v5": 15880007,
+   "ad5": 0.286,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501155996",
+   "nome": "Arronches",
+   "regiao": "Alto Alentejo",
+   "n": 853,
+   "v5": 15689509,
+   "ad5": 0.287,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505307685",
+   "nome": "Arruda dos Vinhos",
+   "regiao": "Oeste",
+   "n": 917,
+   "v5": 22398697,
+   "ad5": 0.155,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505931192",
+   "nome": "Aveiro",
+   "regiao": "Região de Aveiro",
+   "n": 4141,
+   "v5": 190066412,
+   "ad5": 0.145,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502789824",
+   "nome": "Avis",
+   "regiao": "Alto Alentejo",
+   "n": 1212,
+   "v5": 19877492,
+   "ad5": 0.2,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506821480",
+   "nome": "Azambuja",
+   "regiao": "Lezíria do Tejo",
+   "n": 1545,
+   "v5": 46806014,
+   "ad5": 0.15,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506854299",
+   "nome": "Baião",
+   "regiao": "Tâmega e Sousa",
+   "n": 1568,
+   "v5": 43517946,
+   "ad5": 0.072,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505584760",
+   "nome": "Barcelos",
+   "regiao": "Cávado",
+   "n": 3328,
+   "v5": 197139346,
+   "ad5": 0.143,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501081216",
+   "nome": "Barrancos",
+   "regiao": "Baixo Alentejo",
+   "n": 236,
+   "v5": 8567261,
+   "ad5": 0.176,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506673626",
+   "nome": "Barreiro",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2681,
+   "v5": 145705648,
+   "ad5": 0.127,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501290206",
+   "nome": "Batalha",
+   "regiao": "Região de Leiria",
+   "n": 1080,
+   "v5": 35305022,
+   "ad5": 0.138,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "504884620",
+   "nome": "Beja",
+   "regiao": "Baixo Alentejo",
+   "n": 2125,
+   "v5": 71616672,
+   "ad5": 0.115,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506695956",
+   "nome": "Belmonte",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 719,
+   "v5": 19746943,
+   "ad5": 0.133,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506676056",
+   "nome": "Benavente",
+   "regiao": "Lezíria do Tejo",
+   "n": 1358,
+   "v5": 37305643,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506800580",
+   "nome": "Bombarral",
+   "regiao": "Oeste",
+   "n": 811,
+   "v5": 21854851,
+   "ad5": 0.164,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "503956546",
+   "nome": "Borba",
+   "regiao": "Alentejo Central",
+   "n": 543,
+   "v5": 9781681,
+   "ad5": 0.197,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506886964",
+   "nome": "Boticas",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 1163,
+   "v5": 25993659,
+   "ad5": 0.154,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506901173",
+   "nome": "Braga",
+   "regiao": "Cávado",
+   "n": 5427,
+   "v5": 251332518,
+   "ad5": 0.087,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506215547",
+   "nome": "Bragança",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 2480,
+   "v5": 90144606,
+   "ad5": 0.041,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505330334",
+   "nome": "Cabeceiras de Basto",
+   "regiao": "Ave",
+   "n": 2159,
+   "v5": 32597025,
+   "ad5": 0.13,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505763621",
+   "nome": "Cadaval",
+   "regiao": "Oeste",
+   "n": 973,
+   "v5": 22919495,
+   "ad5": 0.193,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501222634",
+   "nome": "Caldas da Rainha",
+   "regiao": "Oeste",
+   "n": 1688,
+   "v5": 64194092,
+   "ad5": 0.171,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511233639",
+   "nome": "Calheta",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 761,
+   "v5": 34757142,
+   "ad5": 0.139,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512074089",
+   "nome": "Calheta - São Jorge",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 309,
+   "v5": 11451501,
+   "ad5": 0.496,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511233620",
+   "nome": "Câmara de Lobos",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 874,
+   "v5": 39120202,
+   "ad5": 0.107,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500843139",
+   "nome": "Caminha",
+   "regiao": "Alto Minho",
+   "n": 1672,
+   "v5": 34224023,
+   "ad5": 0.19,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501175229",
+   "nome": "Campo Maior",
+   "regiao": "Alto Alentejo",
+   "n": 1534,
+   "v5": 31084830,
+   "ad5": 0.194,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506087000",
+   "nome": "CANTANHEDE",
+   "regiao": "Região de Coimbra",
+   "n": 1823,
+   "v5": 66990187,
+   "ad5": 0.078,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506666018",
+   "nome": "Carrazeda de Ansiães",
+   "regiao": "Douro",
+   "n": 1270,
+   "v5": 33578519,
+   "ad5": 0.126,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506684920",
+   "nome": "Carregal do Sal",
+   "regiao": "Viseu Dão Lafões",
+   "n": 779,
+   "v5": 45280390,
+   "ad5": 0.095,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506780902",
+   "nome": "Cartaxo",
+   "regiao": "Lezíria do Tejo",
+   "n": 987,
+   "v5": 57217636,
+   "ad5": 0.09,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505187531",
+   "nome": "Cascais",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 5605,
+   "v5": 828932132,
+   "ad5": 0.052,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506731324",
+   "nome": "Castanheira de Pera",
+   "regiao": "Região de Leiria",
+   "n": 429,
+   "v5": 19898399,
+   "ad5": 0.117,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501143530",
+   "nome": "Castelo Branco",
+   "regiao": "Beira Baixa",
+   "n": 3168,
+   "v5": 119359853,
+   "ad5": 0.149,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502678917",
+   "nome": "Castelo de Paiva",
+   "regiao": "Tâmega e Sousa",
+   "n": 1125,
+   "v5": 34731142,
+   "ad5": 0.098,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506796035",
+   "nome": "Castelo de Vide",
+   "regiao": "Alto Alentejo",
+   "n": 617,
+   "v5": 8689813,
+   "ad5": 0.314,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506716210",
+   "nome": "Castro Daire",
+   "regiao": "Viseu Dão Lafões",
+   "n": 692,
+   "v5": 29181899,
+   "ad5": 0.058,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506801969",
+   "nome": "Castro Marim",
+   "regiao": "Algarve",
+   "n": 1479,
+   "v5": 33058567,
+   "ad5": 0.154,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501135960",
+   "nome": "Castro Verde",
+   "regiao": "Baixo Alentejo",
+   "n": 1571,
+   "v5": 26224113,
+   "ad5": 0.16,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506849635",
+   "nome": "Celorico da Beira",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 400,
+   "v5": 14453836,
+   "ad5": 0.138,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506884929",
+   "nome": "Celorico de Basto",
+   "regiao": "Tâmega e Sousa",
+   "n": 1183,
+   "v5": 51240553,
+   "ad5": 0.157,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501305564",
+   "nome": "Chamusca",
+   "regiao": "Lezíria do Tejo",
+   "n": 1201,
+   "v5": 29208298,
+   "ad5": 0.254,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501205551",
+   "nome": "Chaves",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 2568,
+   "v5": 128314146,
+   "ad5": 0.05,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506693651",
+   "nome": "Cinfães",
+   "regiao": "Tâmega e Sousa",
+   "n": 1147,
+   "v5": 38849282,
+   "ad5": 0.115,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506415082",
+   "nome": "Coimbra",
+   "regiao": "Região de Coimbra",
+   "n": 4103,
+   "v5": 254119659,
+   "ad5": 0.083,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501275380",
+   "nome": "Condeixa-a-Nova",
+   "regiao": "Região de Coimbra",
+   "n": 1407,
+   "v5": 41158481,
+   "ad5": 0.33,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506826546",
+   "nome": "Constância",
+   "regiao": "Médio Tejo",
+   "n": 802,
+   "v5": 15721125,
+   "ad5": 0.194,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506722422",
+   "nome": "Coruche",
+   "regiao": "Lezíria do Tejo",
+   "n": 1866,
+   "v5": 54988520,
+   "ad5": 0.097,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512065837",
+   "nome": "Corvo",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 226,
+   "v5": 5085832,
+   "ad5": 0.189,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505330768",
+   "nome": "Covilhã",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2043,
+   "v5": 93423119,
+   "ad5": 0.108,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506659968",
+   "nome": "Crato",
+   "regiao": "Alto Alentejo",
+   "n": 998,
+   "v5": 16647312,
+   "ad5": 0.352,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500832935",
+   "nome": "Cuba",
+   "regiao": "Baixo Alentejo",
+   "n": 647,
+   "v5": 7852821,
+   "ad5": 0.298,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501272968",
+   "nome": "Elvas",
+   "regiao": "Alto Alentejo",
+   "n": 2573,
+   "v5": 62947475,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501120149",
+   "nome": "Entroncamento",
+   "regiao": "Médio Tejo",
+   "n": 960,
+   "v5": 44390573,
+   "ad5": 0.086,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501158740",
+   "nome": "Espinho",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1169,
+   "v5": 60458836,
+   "ad5": 0.141,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506617599",
+   "nome": "Esposende",
+   "regiao": "Cávado",
+   "n": 2299,
+   "v5": 107936702,
+   "ad5": 0.085,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501190082",
+   "nome": "Estarreja",
+   "regiao": "Região de Aveiro",
+   "n": 2010,
+   "v5": 50401432,
+   "ad5": 0.147,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506556590",
+   "nome": "Estremoz",
+   "regiao": "Alentejo Central",
+   "n": 1273,
+   "v5": 24189659,
+   "ad5": 0.177,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "504828576",
+   "nome": "Évora",
+   "regiao": "Alentejo Central",
+   "n": 2273,
+   "v5": 61536806,
+   "ad5": 0.247,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506841561",
+   "nome": "Fafe",
+   "regiao": "Ave",
+   "n": 2158,
+   "v5": 104637713,
+   "ad5": 0.098,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506579425",
+   "nome": "Faro",
+   "regiao": "Algarve",
+   "n": 2406,
+   "v5": 75704223,
+   "ad5": 0.14,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501091823",
+   "nome": "Felgueiras",
+   "regiao": "Tâmega e Sousa",
+   "n": 2816,
+   "v5": 108800584,
+   "ad5": 0.12,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501227490",
+   "nome": "Ferreira do Alentejo",
+   "regiao": "Baixo Alentejo",
+   "n": 1357,
+   "v5": 22949471,
+   "ad5": 0.18,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501216839",
+   "nome": "Ferreira do Zêzere",
+   "regiao": "Médio Tejo",
+   "n": 980,
+   "v5": 34742662,
+   "ad5": 0.118,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501305580",
+   "nome": "Figueira da Foz",
+   "regiao": "Região de Coimbra",
+   "n": 4575,
+   "v5": 165840892,
+   "ad5": 0.092,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505987449",
+   "nome": "Figueira de Castelo Rodrigo",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 851,
+   "v5": 23041124,
+   "ad5": 0.137,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506546381",
+   "nome": "Figueiró dos Vinhos",
+   "regiao": "Região de Leiria",
+   "n": 521,
+   "v5": 12349886,
+   "ad5": 0.271,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505592959",
+   "nome": "Fornos de Algodres",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 585,
+   "v5": 13155280,
+   "ad5": 0.369,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506884937",
+   "nome": "Freixo de Espada à Cinta",
+   "regiao": "Douro",
+   "n": 822,
+   "v5": 15633394,
+   "ad5": 0.332,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501162941",
+   "nome": "FRONTEIRA",
+   "regiao": "Alto Alentejo",
+   "n": 462,
+   "v5": 9992012,
+   "ad5": 0.27,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511217315",
+   "nome": "Funchal",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 2331,
+   "v5": 159972860,
+   "ad5": 0.046,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506215695",
+   "nome": "Fundão",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2078,
+   "v5": 64697428,
+   "ad5": 0.198,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506865517",
+   "nome": "Gavião",
+   "regiao": "Alto Alentejo",
+   "n": 984,
+   "v5": 11984390,
+   "ad5": 0.348,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506613399",
+   "nome": "Góis",
+   "regiao": "Região de Coimbra",
+   "n": 681,
+   "v5": 12847907,
+   "ad5": 0.217,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506563774",
+   "nome": "Golegã",
+   "regiao": "Lezíria do Tejo",
+   "n": 577,
+   "v5": 16953249,
+   "ad5": 0.248,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506848957",
+   "nome": "Gondomar",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 3747,
+   "v5": 219239633,
+   "ad5": 0.336,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506510476",
+   "nome": "Gouveia",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 826,
+   "v5": 17974904,
+   "ad5": 0.258,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506823318",
+   "nome": "Grândola",
+   "regiao": "Alentejo Litoral",
+   "n": 2843,
+   "v5": 78767446,
+   "ad5": 0.168,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501131140",
+   "nome": "Guarda",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2861,
+   "v5": 147503144,
+   "ad5": 0.103,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505948605",
+   "nome": "Guimarães",
+   "regiao": "Ave",
+   "n": 3588,
+   "v5": 252984384,
+   "ad5": 0.069,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512073821",
+   "nome": "Horta",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 587,
+   "v5": 26591556,
+   "ad5": 0.353,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501121030",
+   "nome": "Idanha-a-Nova",
+   "regiao": "Beira Baixa",
+   "n": 1438,
+   "v5": 31470908,
+   "ad5": 0.198,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506920887",
+   "nome": "Ílhavo",
+   "regiao": "Região de Aveiro",
+   "n": 1986,
+   "v5": 87316787,
+   "ad5": 0.103,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506804240",
+   "nome": "Lagoa",
+   "regiao": "Algarve",
+   "n": 4861,
+   "v5": 160945174,
+   "ad5": 0.155,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512074410",
+   "nome": "Lagoa (Açores)",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 1428,
+   "v5": 25160655,
+   "ad5": 0.566,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505170876",
+   "nome": "LAGOS",
+   "regiao": "Algarve",
+   "n": 4520,
+   "v5": 179547333,
+   "ad5": 0.078,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512074836",
+   "nome": "Lajes das Flores",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 182,
+   "v5": 3325329,
+   "ad5": 0.281,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512074143",
+   "nome": "Lajes do Pico",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 514,
+   "v5": 14767614,
+   "ad5": 0.129,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506572218",
+   "nome": "Lamego",
+   "regiao": "Douro",
+   "n": 1750,
+   "v5": 123434776,
+   "ad5": 0.066,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505181266",
+   "nome": "Leiria",
+   "regiao": "Região de Leiria",
+   "n": 4794,
+   "v5": 273782279,
+   "ad5": 0.174,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500051070",
+   "nome": "Lisboa",
+   "regiao": "Grande Lisboa",
+   "n": 18316,
+   "v5": 784936533,
+   "ad5": 0.19,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502098139",
+   "nome": "Loulé",
+   "regiao": "Algarve",
+   "n": 8056,
+   "v5": 295752521,
+   "ad5": 0.122,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501294996",
+   "nome": "Loures",
+   "regiao": "Grande Lisboa",
+   "n": 5412,
+   "v5": 383798767,
+   "ad5": 0.124,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502177101",
+   "nome": "Lourinhã",
+   "regiao": "Oeste",
+   "n": 1090,
+   "v5": 50175511,
+   "ad5": 0.085,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501121528",
+   "nome": "Lousã",
+   "regiao": "Região de Coimbra",
+   "n": 1810,
+   "v5": 45020950,
+   "ad5": 0.096,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505279460",
+   "nome": "Lousada",
+   "regiao": "Tâmega e Sousa",
+   "n": 2129,
+   "v5": 77134073,
+   "ad5": 0.067,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506814343",
+   "nome": "Mação",
+   "regiao": "Médio Tejo",
+   "n": 1384,
+   "v5": 31244866,
+   "ad5": 0.184,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506697339",
+   "nome": "Macedo de Cavaleiros",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1311,
+   "v5": 36614052,
+   "ad5": 0.135,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511239440",
+   "nome": "Machico",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 970,
+   "v5": 27557176,
+   "ad5": 0.241,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512070946",
+   "nome": "Madalena",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 441,
+   "v5": 7397653,
+   "ad5": 0.144,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502177080",
+   "nome": "Mafra",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 3675,
+   "v5": 240102628,
+   "ad5": 0.109,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505387131",
+   "nome": "Maia",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 4701,
+   "v5": 240337908,
+   "ad5": 0.114,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501262997",
+   "nome": "Mangualde",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1419,
+   "v5": 39509556,
+   "ad5": 0.151,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506632946",
+   "nome": "Manteigas",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 627,
+   "v5": 21284295,
+   "ad5": 0.17,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501073655",
+   "nome": "Marco de Canaveses",
+   "regiao": "Tâmega e Sousa",
+   "n": 1987,
+   "v5": 132977500,
+   "ad5": 0.036,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505776758",
+   "nome": "Marinha Grande",
+   "regiao": "Região de Leiria",
+   "n": 2686,
+   "v5": 116341206,
+   "ad5": 0.105,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501170162",
+   "nome": "Marvão",
+   "regiao": "Alto Alentejo",
+   "n": 621,
+   "v5": 11318567,
+   "ad5": 0.323,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501305912",
+   "nome": "Matosinhos",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 6234,
+   "v5": 348890041,
+   "ad5": 0.073,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506792382",
+   "nome": "Mealhada",
+   "regiao": "Região de Coimbra",
+   "n": 1498,
+   "v5": 49556341,
+   "ad5": 0.207,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505161974",
+   "nome": "Mêda",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 725,
+   "v5": 17968742,
+   "ad5": 0.207,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505592940",
+   "nome": "Melgaço",
+   "regiao": "Alto Minho",
+   "n": 1273,
+   "v5": 41176657,
+   "ad5": 0.133,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "503279765",
+   "nome": "Mértola",
+   "regiao": "Baixo Alentejo",
+   "n": 1541,
+   "v5": 56240583,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506840328",
+   "nome": "Mesão Frio",
+   "regiao": "Douro",
+   "n": 759,
+   "v5": 13622820,
+   "ad5": 0.199,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506724530",
+   "nome": "Mira",
+   "regiao": "Região de Coimbra",
+   "n": 1065,
+   "v5": 37138047,
+   "ad5": 0.101,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506624200",
+   "nome": "Miranda do Corvo",
+   "regiao": "Região de Coimbra",
+   "n": 952,
+   "v5": 23900320,
+   "ad5": 0.104,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506806898",
+   "nome": "Miranda do Douro",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 781,
+   "v5": 33578463,
+   "ad5": 0.069,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506881784",
+   "nome": "Mirandela",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1508,
+   "v5": 40503146,
+   "ad5": 0.112,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506851168",
+   "nome": "Mogadouro",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1200,
+   "v5": 46520707,
+   "ad5": 0.077,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506664686",
+   "nome": "Moimenta da Beira",
+   "regiao": "Douro",
+   "n": 726,
+   "v5": 39871339,
+   "ad5": 0.117,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506791220",
+   "nome": "Moita",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2875,
+   "v5": 73338092,
+   "ad5": 0.152,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501937471",
+   "nome": "Monção",
+   "regiao": "Alto Minho",
+   "n": 1222,
+   "v5": 55599123,
+   "ad5": 0.084,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506826961",
+   "nome": "Monchique",
+   "regiao": "Algarve",
+   "n": 755,
+   "v5": 30923826,
+   "ad5": 0.128,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506967107",
+   "nome": "Mondim de Basto",
+   "regiao": "Ave",
+   "n": 1117,
+   "v5": 30475757,
+   "ad5": 0.115,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506873412",
+   "nome": "Monforte",
+   "regiao": "Alto Alentejo",
+   "n": 456,
+   "v5": 8196796,
+   "ad5": 0.363,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506149811",
+   "nome": "Montalegre",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 2301,
+   "v5": 60640721,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506609553",
+   "nome": "Montemor-o-Novo",
+   "regiao": "Alentejo Central",
+   "n": 1305,
+   "v5": 28119153,
+   "ad5": 0.198,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501272976",
+   "nome": "Montemor-o-Velho",
+   "regiao": "Região de Coimbra",
+   "n": 1708,
+   "v5": 53502534,
+   "ad5": 0.173,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502834846",
+   "nome": "Montijo",
+   "regiao": "Península de Setúbal",
+   "n": 2658,
+   "v5": 97273369,
+   "ad5": 0.19,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501129103",
+   "nome": "Mora",
+   "regiao": "Alentejo Central",
+   "n": 524,
+   "v5": 9801579,
+   "ad5": 0.284,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506855368",
+   "nome": "Mortágua",
+   "regiao": "Região de Coimbra",
+   "n": 1273,
+   "v5": 21959485,
+   "ad5": 0.175,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502174153",
+   "nome": "Moura",
+   "regiao": "Baixo Alentejo",
+   "n": 1144,
+   "v5": 30184070,
+   "ad5": 0.154,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501206639",
+   "nome": "Mourão",
+   "regiao": "Alentejo Central",
+   "n": 613,
+   "v5": 10243900,
+   "ad5": 0.434,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506862763",
+   "nome": "Murça",
+   "regiao": "Douro",
+   "n": 749,
+   "v5": 19837432,
+   "ad5": 0.194,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506791238",
+   "nome": "Murtosa",
+   "regiao": "Região de Aveiro",
+   "n": 818,
+   "v5": 23225121,
+   "ad5": 0.156,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "507012100",
+   "nome": "Nazaré",
+   "regiao": "Oeste",
+   "n": 1415,
+   "v5": 35577686,
+   "ad5": 0.281,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506834166",
+   "nome": "Nelas",
+   "regiao": "Viseu Dão Lafões",
+   "n": 2056,
+   "v5": 31498143,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506612287",
+   "nome": "Nisa",
+   "regiao": "Alto Alentejo",
+   "n": 1747,
+   "v5": 49415308,
+   "ad5": 0.121,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512042659",
+   "nome": "Nordeste",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 490,
+   "v5": 14428591,
+   "ad5": 0.258,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506802698",
+   "nome": "Óbidos",
+   "regiao": "Oeste",
+   "n": 1334,
+   "v5": 41180004,
+   "ad5": 0.178,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505311313",
+   "nome": "Odemira",
+   "regiao": "PORTUGAL",
+   "n": 1711,
+   "v5": 62235996,
+   "ad5": 0.111,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "504293125",
+   "nome": "Odivelas",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 4559,
+   "v5": 248658436,
+   "ad5": 0.104,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500745943",
+   "nome": "Oeiras",
+   "regiao": "Grande Lisboa",
+   "n": 9454,
+   "v5": 557451916,
+   "ad5": 0.099,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506824152",
+   "nome": "Oleiros",
+   "regiao": "Beira Baixa",
+   "n": 1241,
+   "v5": 25340627,
+   "ad5": 0.165,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506321894",
+   "nome": "Olhão",
+   "regiao": "Algarve",
+   "n": 2739,
+   "v5": 92501953,
+   "ad5": 0.193,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506302970",
+   "nome": "Oliveira de Azeméis",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1828,
+   "v5": 104197282,
+   "ad5": 0.05,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501306234",
+   "nome": "Oliveira de Frades",
+   "regiao": "Viseu Dão Lafões",
+   "n": 862,
+   "v5": 24752275,
+   "ad5": 0.103,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501128840",
+   "nome": "Oliveira do Bairro",
+   "regiao": "Região de Aveiro",
+   "n": 2361,
+   "v5": 55721201,
+   "ad5": 0.077,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506818829",
+   "nome": "Oliveira do Hospital",
+   "regiao": "Norte",
+   "n": 1005,
+   "v5": 34702976,
+   "ad5": 0.137,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501280740",
+   "nome": "Ourém",
+   "regiao": "Médio Tejo",
+   "n": 2348,
+   "v5": 102221219,
+   "ad5": 0.164,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506876330",
+   "nome": "Ourique",
+   "regiao": "Baixo Alentejo",
+   "n": 737,
+   "v5": 16115195,
+   "ad5": 0.161,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501306269",
+   "nome": "Ovar",
+   "regiao": "Região de Aveiro",
+   "n": 4467,
+   "v5": 133885133,
+   "ad5": 0.097,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502173297",
+   "nome": "Paços de Ferreira",
+   "regiao": "Tâmega e Sousa",
+   "n": 1638,
+   "v5": 103459539,
+   "ad5": 0.097,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506187543",
+   "nome": "PALMELA",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 2600,
+   "v5": 85206870,
+   "ad5": 0.179,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506811883",
+   "nome": "Pampilhosa da Serra",
+   "regiao": "Região de Coimbra",
+   "n": 753,
+   "v5": 24042506,
+   "ad5": 0.18,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506656128",
+   "nome": "Paredes",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 2612,
+   "v5": 104354959,
+   "ad5": 0.098,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506632938",
+   "nome": "Paredes de Coura",
+   "regiao": "Alto Minho",
+   "n": 1464,
+   "v5": 31884122,
+   "ad5": 0.108,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "507011937",
+   "nome": "Pedrógão Grande",
+   "regiao": "Região de Leiria",
+   "n": 671,
+   "v5": 11111597,
+   "ad5": 0.191,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506657957",
+   "nome": "Penacova",
+   "regiao": "PORTUGAL",
+   "n": 1518,
+   "v5": 34452557,
+   "ad5": 0.206,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501073663",
+   "nome": "Penafiel",
+   "regiao": "Tâmega e Sousa",
+   "n": 3655,
+   "v5": 129877302,
+   "ad5": 0.1,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506792404",
+   "nome": "Penalva do Castelo",
+   "regiao": "Viseu Dão Lafões",
+   "n": 780,
+   "v5": 13568417,
+   "ad5": 0.109,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506192164",
+   "nome": "Penamacor",
+   "regiao": "Beira Baixa",
+   "n": 625,
+   "v5": 17145227,
+   "ad5": 0.207,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506651541",
+   "nome": "Penedono",
+   "regiao": "Douro",
+   "n": 656,
+   "v5": 19255217,
+   "ad5": 0.116,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506778037",
+   "nome": "Penela",
+   "regiao": "Região de Coimbra",
+   "n": 559,
+   "v5": 17991858,
+   "ad5": 0.121,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506812820",
+   "nome": "Peniche",
+   "regiao": "Oeste",
+   "n": 1521,
+   "v5": 29055736,
+   "ad5": 0.149,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506829260",
+   "nome": "Peso da Régua",
+   "regiao": "Douro",
+   "n": 1329,
+   "v5": 39761880,
+   "ad5": 0.165,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506787249",
+   "nome": "Pinhel",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1640,
+   "v5": 33003890,
+   "ad5": 0.21,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506334562",
+   "nome": "Pombal",
+   "regiao": "Região de Leiria",
+   "n": 2889,
+   "v5": 105081099,
+   "ad5": 0.086,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512012814",
+   "nome": "Ponta Delgada",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 1529,
+   "v5": 69910087,
+   "ad5": 0.314,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511235461",
+   "nome": "Ponta do Sol",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 755,
+   "v5": 16842737,
+   "ad5": 0.289,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505676770",
+   "nome": "Ponte da Barca",
+   "regiao": "Alto Minho",
+   "n": 1119,
+   "v5": 31774368,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506811913",
+   "nome": "Ponte de Lima",
+   "regiao": "Alto Minho",
+   "n": 2916,
+   "v5": 60991524,
+   "ad5": 0.17,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506806456",
+   "nome": "Ponte de Sor",
+   "regiao": "Alto Alentejo",
+   "n": 1517,
+   "v5": 62366778,
+   "ad5": 0.103,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501143718",
+   "nome": "Portalegre",
+   "regiao": "Alto Alentejo",
+   "n": 1343,
+   "v5": 36982845,
+   "ad5": 0.11,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506196445",
+   "nome": "Portel",
+   "regiao": "Alentejo Central",
+   "n": 1899,
+   "v5": 13956757,
+   "ad5": 0.253,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505309939",
+   "nome": "Portimão",
+   "regiao": "Algarve",
+   "n": 3714,
+   "v5": 156107589,
+   "ad5": 0.164,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501306099",
+   "nome": "Porto",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 6858,
+   "v5": 283529857,
+   "ad5": 0.164,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505586401",
+   "nome": "Porto de Mós",
+   "regiao": "Região de Leiria",
+   "n": 1773,
+   "v5": 58999699,
+   "ad5": 0.127,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511239068",
+   "nome": "Porto Moniz",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 625,
+   "v5": 9786599,
+   "ad5": 0.367,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511236425",
+   "nome": "Porto Santo",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 299,
+   "v5": 10597013,
+   "ad5": 0.212,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506632920",
+   "nome": "Póvoa de Lanhoso",
+   "regiao": "Ave",
+   "n": 2518,
+   "v5": 54132653,
+   "ad5": 0.164,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506741400",
+   "nome": "Póvoa de Varzim",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 3434,
+   "v5": 126998708,
+   "ad5": 0.117,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512065047",
+   "nome": "Povoação",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 235,
+   "v5": 6145798,
+   "ad5": 0.169,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512044023",
+   "nome": "Praia da Vitória",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 473,
+   "v5": 10876596,
+   "ad5": 0.629,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505377802",
+   "nome": "Proença-a-Nova",
+   "regiao": "Beira Baixa",
+   "n": 1211,
+   "v5": 26972937,
+   "ad5": 0.104,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501834117",
+   "nome": "Redondo",
+   "regiao": "PORTUGAL",
+   "n": 904,
+   "v5": 7684097,
+   "ad5": 0.29,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "507040589",
+   "nome": "Reguengos de Monsaraz",
+   "regiao": "Alentejo Central",
+   "n": 1366,
+   "v5": 19876110,
+   "ad5": 0.172,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506349381",
+   "nome": "Resende",
+   "regiao": "Tâmega e Sousa",
+   "n": 989,
+   "v5": 16869205,
+   "ad5": 0.235,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511236417",
+   "nome": "Ribeira Brava",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 749,
+   "v5": 30108318,
+   "ad5": 0.151,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506818098",
+   "nome": "Ribeira de Pena",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 1195,
+   "v5": 35342027,
+   "ad5": 0.15,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512013241",
+   "nome": "Ribeira Grande",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 1319,
+   "v5": 29180574,
+   "ad5": 0.383,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505656000",
+   "nome": "Rio Maior",
+   "regiao": "Lezíria do Tejo",
+   "n": 1720,
+   "v5": 66143542,
+   "ad5": 0.126,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506824942",
+   "nome": "Sabrosa",
+   "regiao": "Douro",
+   "n": 1305,
+   "v5": 29280839,
+   "ad5": 0.178,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506811662",
+   "nome": "Sabugal",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 2013,
+   "v5": 39298551,
+   "ad5": 0.186,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506755150",
+   "nome": "Salvaterra de Magos",
+   "regiao": "Lezíria do Tejo",
+   "n": 1014,
+   "v5": 30279702,
+   "ad5": 0.104,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506637441",
+   "nome": "Santa Comba Dão",
+   "regiao": "Viseu Dão Lafões",
+   "n": 392,
+   "v5": 9441492,
+   "ad5": 0.192,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511244681",
+   "nome": "Santa Cruz",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 1613,
+   "v5": 46586902,
+   "ad5": 0.14,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512069760",
+   "nome": "Santa Cruz da Graciosa",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 234,
+   "v5": 5040927,
+   "ad5": 0.181,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512079110",
+   "nome": "Santa Cruz das Flores",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 234,
+   "v5": 3696850,
+   "ad5": 0.466,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501157280",
+   "nome": "Santa Maria da Feira",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 2766,
+   "v5": 185167812,
+   "ad5": 0.076,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506829138",
+   "nome": "Santa Marta de Penaguião",
+   "regiao": "Douro",
+   "n": 792,
+   "v5": 21431831,
+   "ad5": 0.142,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511239980",
+   "nome": "Santana",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 515,
+   "v5": 15007544,
+   "ad5": 0.217,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505941350",
+   "nome": "Santarém",
+   "regiao": "Lezíria do Tejo",
+   "n": 1563,
+   "v5": 92558560,
+   "ad5": 0.148,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502130040",
+   "nome": "Santiago do Cacém",
+   "regiao": "Alentejo Litoral",
+   "n": 1881,
+   "v5": 46153285,
+   "ad5": 0.146,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501306870",
+   "nome": "Santo Tirso",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 2850,
+   "v5": 139477815,
+   "ad5": 0.09,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "503219924",
+   "nome": "São Brás de Alportel",
+   "regiao": "Algarve",
+   "n": 1894,
+   "v5": 28473567,
+   "ad5": 0.098,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506538575",
+   "nome": "São João da Madeira",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1578,
+   "v5": 65534273,
+   "ad5": 0.161,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506892646",
+   "nome": "São João da Pesqueira",
+   "regiao": "Douro",
+   "n": 1485,
+   "v5": 28414897,
+   "ad5": 0.206,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506785815",
+   "nome": "São Pedro do Sul",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1322,
+   "v5": 39700191,
+   "ad5": 0.098,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512074771",
+   "nome": "São Roque do Pico",
+   "regiao": "PORTUGAL",
+   "n": 329,
+   "v5": 9306930,
+   "ad5": 0.2,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "511240112",
+   "nome": "São Vicente",
+   "regiao": "Região Autónoma da Madeira",
+   "n": 404,
+   "v5": 19431820,
+   "ad5": 0.102,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501181857",
+   "nome": "Sardoal",
+   "regiao": "Médio Tejo",
+   "n": 534,
+   "v5": 12130385,
+   "ad5": 0.276,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506882713",
+   "nome": "Sátão",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1151,
+   "v5": 22655248,
+   "ad5": 0.175,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506676170",
+   "nome": "Seia",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1340,
+   "v5": 47907971,
+   "ad5": 0.104,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506173968",
+   "nome": "Seixal",
+   "regiao": "Grande Lisboa",
+   "n": 5291,
+   "v5": 198955830,
+   "ad5": 0.196,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506852032",
+   "nome": "Sernancelhe",
+   "regiao": "Douro",
+   "n": 1569,
+   "v5": 28131983,
+   "ad5": 0.222,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501112049",
+   "nome": "Serpa",
+   "regiao": "Alentejo",
+   "n": 1706,
+   "v5": 25371279,
+   "ad5": 0.24,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506963837",
+   "nome": "Sertã",
+   "regiao": "Beira Baixa",
+   "n": 2054,
+   "v5": 44817144,
+   "ad5": 0.177,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501144218",
+   "nome": "Sesimbra",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 3103,
+   "v5": 96977785,
+   "ad5": 0.212,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501294104",
+   "nome": "Setúbal",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 6303,
+   "v5": 249265160,
+   "ad5": 0.141,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502704977",
+   "nome": "Sever do Vouga",
+   "regiao": "Região de Aveiro",
+   "n": 1050,
+   "v5": 22249484,
+   "ad5": 0.143,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506818837",
+   "nome": "Silves",
+   "regiao": "Algarve",
+   "n": 3271,
+   "v5": 92946157,
+   "ad5": 0.165,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502563010",
+   "nome": "Sines",
+   "regiao": "Alentejo Litoral",
+   "n": 2993,
+   "v5": 55200124,
+   "ad5": 0.251,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "500051062",
+   "nome": "Sintra",
+   "regiao": "Área Metropolitana de Lisboa",
+   "n": 8915,
+   "v5": 440540371,
+   "ad5": 0.061,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505410850",
+   "nome": "Sobral de Monte Agraço",
+   "regiao": "Oeste",
+   "n": 867,
+   "v5": 15371944,
+   "ad5": 0.254,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "507103742",
+   "nome": "Soure",
+   "regiao": "Região de Coimbra",
+   "n": 1211,
+   "v5": 26452996,
+   "ad5": 0.158,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506809560",
+   "nome": "Sousel",
+   "regiao": "Alto Alentejo",
+   "n": 1495,
+   "v5": 19616138,
+   "ad5": 0.187,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506806944",
+   "nome": "Tábua",
+   "regiao": "Região de Coimbra",
+   "n": 865,
+   "v5": 29746349,
+   "ad5": 0.125,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506601455",
+   "nome": "Tabuaço",
+   "regiao": "Douro",
+   "n": 998,
+   "v5": 12307574,
+   "ad5": 0.397,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506753905",
+   "nome": "Tarouca",
+   "regiao": "Douro",
+   "n": 1025,
+   "v5": 16688814,
+   "ad5": 0.228,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501067191",
+   "nome": "Tavira",
+   "regiao": "Algarve",
+   "n": 1615,
+   "v5": 76615822,
+   "ad5": 0.09,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506907619",
+   "nome": "Terras de Bouro",
+   "regiao": "Cávado",
+   "n": 1054,
+   "v5": 26612432,
+   "ad5": 0.282,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506738914",
+   "nome": "Tomar",
+   "regiao": "Médio Tejo",
+   "n": 1554,
+   "v5": 54758699,
+   "ad5": 0.139,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506822680",
+   "nome": "Tondela",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1311,
+   "v5": 36058357,
+   "ad5": 0.147,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501121536",
+   "nome": "Torre de Moncorvo",
+   "regiao": "Douro",
+   "n": 1625,
+   "v5": 24868341,
+   "ad5": 0.25,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506608972",
+   "nome": "Torres Novas",
+   "regiao": "Médio Tejo",
+   "n": 2298,
+   "v5": 72593947,
+   "ad5": 0.09,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "502173653",
+   "nome": "Torres Vedras",
+   "regiao": "Oeste",
+   "n": 4837,
+   "v5": 127155909,
+   "ad5": 0.151,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501143726",
+   "nome": "Trancoso",
+   "regiao": "Beiras e Serra da Estrela",
+   "n": 1045,
+   "v5": 27365253,
+   "ad5": 0.17,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "504296434",
+   "nome": "Trofa",
+   "regiao": "Ave",
+   "n": 2157,
+   "v5": 89462984,
+   "ad5": 0.117,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506912833",
+   "nome": "Vagos",
+   "regiao": "Centro (PT)",
+   "n": 1408,
+   "v5": 21939403,
+   "ad5": 0.268,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506735524",
+   "nome": "Vale de Cambra",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 1311,
+   "v5": 46232316,
+   "ad5": 0.11,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506728897",
+   "nome": "Valença",
+   "regiao": "Alto Minho",
+   "n": 1407,
+   "v5": 46635185,
+   "ad5": 0.159,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501138960",
+   "nome": "Valongo",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 4834,
+   "v5": 157851250,
+   "ad5": 0.131,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506874320",
+   "nome": "Valpaços",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 3788,
+   "v5": 43865970,
+   "ad5": 0.134,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512075506",
+   "nome": "Velas",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 227,
+   "v5": 7608542,
+   "ad5": 0.496,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501177256",
+   "nome": "VENDAS NOVAS",
+   "regiao": "Alentejo Central",
+   "n": 1100,
+   "v5": 20619862,
+   "ad5": 0.226,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506151174",
+   "nome": "Viana do Alentejo",
+   "regiao": "Alentejo Central",
+   "n": 834,
+   "v5": 13077719,
+   "ad5": 0.266,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506037258",
+   "nome": "Viana do Castelo",
+   "regiao": "Alto Minho",
+   "n": 3718,
+   "v5": 204264733,
+   "ad5": 0.065,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501143734",
+   "nome": "Vidigueira",
+   "regiao": "Baixo Alentejo",
+   "n": 673,
+   "v5": 13140377,
+   "ad5": 0.293,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506659682",
+   "nome": "Vieira do Minho",
+   "regiao": "Alto Minho",
+   "n": 1385,
+   "v5": 26419500,
+   "ad5": 0.176,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506932273",
+   "nome": "Vila de Rei",
+   "regiao": "Beira Baixa",
+   "n": 914,
+   "v5": 21625715,
+   "ad5": 0.122,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506730573",
+   "nome": "Vila do Bispo",
+   "regiao": "Algarve",
+   "n": 805,
+   "v5": 30910315,
+   "ad5": 0.091,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505804786",
+   "nome": "Vila do Conde",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 5258,
+   "v5": 174512297,
+   "ad5": 0.169,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506696464",
+   "nome": "Vila Flor",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 724,
+   "v5": 33462658,
+   "ad5": 0.068,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506614913",
+   "nome": "Vila Franca de Xira",
+   "regiao": "Grande Lisboa",
+   "n": 4681,
+   "v5": 197167162,
+   "ad5": 0.136,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "512043701",
+   "nome": "Vila Franca do Campo",
+   "regiao": "Região Autónoma dos Açores",
+   "n": 415,
+   "v5": 14721189,
+   "ad5": 0.53,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506899250",
+   "nome": "Vila Nova da Barquinha",
+   "regiao": "Médio Tejo",
+   "n": 450,
+   "v5": 11359177,
+   "ad5": 0.213,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506896625",
+   "nome": "Vila Nova de Cerveira",
+   "regiao": "Alto Minho",
+   "n": 1235,
+   "v5": 31676786,
+   "ad5": 0.139,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506663264",
+   "nome": "Vila Nova de Famalicão",
+   "regiao": "Ave",
+   "n": 6984,
+   "v5": 312681359,
+   "ad5": 0.127,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506829197",
+   "nome": "Vila Nova de Foz Côa",
+   "regiao": "Douro",
+   "n": 1063,
+   "v5": 32079516,
+   "ad5": 0.136,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505335018",
+   "nome": "Vila Nova de Gaia",
+   "regiao": "Área Metropolitana do Porto",
+   "n": 4691,
+   "v5": 277569400,
+   "ad5": 0.082,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506809323",
+   "nome": "Vila Nova de Paiva",
+   "regiao": "Viseu Dão Lafões",
+   "n": 461,
+   "v5": 21863004,
+   "ad5": 0.216,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505371600",
+   "nome": "Vila Nova de Poiares",
+   "regiao": "Região de Coimbra",
+   "n": 782,
+   "v5": 18276448,
+   "ad5": 0.152,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506810267",
+   "nome": "Vila Pouca de Aguiar",
+   "regiao": "Alto Tâmega e Barroso",
+   "n": 1586,
+   "v5": 37475515,
+   "ad5": 0.142,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506359670",
+   "nome": "Vila Real",
+   "regiao": "Douro",
+   "n": 2822,
+   "v5": 132398204,
+   "ad5": 0.068,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506833224",
+   "nome": "Vila Real de Santo António",
+   "regiao": "Algarve",
+   "n": 1969,
+   "v5": 123852261,
+   "ad5": 0.088,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506642798",
+   "nome": "Vila Velha de Ródão",
+   "regiao": "Beira Baixa",
+   "n": 1909,
+   "v5": 30816190,
+   "ad5": 0.199,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506641376",
+   "nome": "Vila Verde",
+   "regiao": "Cávado",
+   "n": 2004,
+   "v5": 84385417,
+   "ad5": 0.058,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506613461",
+   "nome": "Vila Viçosa",
+   "regiao": "Alentejo Central",
+   "n": 1815,
+   "v5": 22880835,
+   "ad5": 0.29,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506627888",
+   "nome": "Vimioso",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 574,
+   "v5": 23714389,
+   "ad5": 0.068,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "501156003",
+   "nome": "Vinhais",
+   "regiao": "Terras de Trás-os-Montes",
+   "n": 1276,
+   "v5": 27572258,
+   "ad5": 0.141,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506697320",
+   "nome": "Viseu",
+   "regiao": "Viseu Dão Lafões",
+   "n": 4017,
+   "v5": 153838770,
+   "ad5": 0.122,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "505985217",
+   "nome": "Vizela",
+   "regiao": "Ave",
+   "n": 3467,
+   "v5": 38262397,
+   "ad5": 0.194,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "nif": "506770664",
+   "nome": "Vouzela",
+   "regiao": "Viseu Dão Lafões",
+   "n": 1209,
+   "v5": 25975720,
+   "ad5": 0.1,
+   "anos5": [
+    "2022",
+    "2026"
+   ]
+  }
+ ]
+}
