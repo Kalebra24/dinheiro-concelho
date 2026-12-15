@@ -56,6 +56,8 @@ jobs:
         env:
           FONTES: anuncios,pt2030
         run: python -u pipeline/extra.py
+      - name: Páginas por concelho (Google e partilha), imagens, feeds e sitemap
+        run: python pipeline/paginas.py
       - name: Guardar ficheiros descarregados para a próxima vez
         if: always()
         uses: actions/cache/save@v4

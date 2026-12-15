@@ -8,6 +8,9 @@ const POR_PAGINA = 50;
 const PROCS = ["Ajuste direto", "Consulta prévia", "Concurso", "Outros"];
 const COR_PROC = { "Ajuste direto": "var(--s1)", "Consulta prévia": "var(--s2)", "Concurso": "var(--s3)", "Outros": "var(--outros)" };
 const LINK_DOAR = "https://ko-fi.com/kalebra";
+// Raiz do site: nas páginas de cada concelho (c/<slug>/) os dados ficam dois níveis acima.
+const BASE = new URL(window.RAIZ || "./", location.href);
+const url = caminho => new URL(caminho, BASE).href;
 
 const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const eurCompacto = v => {
@@ -198,7 +201,7 @@ async function iniciar() {
   else $("link-doar").hidden = true;
 
   try {
-    const r = await fetch("data/index.json", { cache: "no-cache" });
+    const r = await fetch(url("data/index.json"), { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
     indice = await r.json();
   } catch {
@@ -208,7 +211,9 @@ async function iniciar() {
   const campo = $("campo-concelho");
   $("lista-concelhos").innerHTML = indice.municipios.map(m => `<option value="${esc(m.nome)}"></option>`).join("");
   const porNome = new Map(indice.municipios.map(m => [normalizar(m.nome), m]));
-  const pedido = new URLSearchParams(location.search).get("c");
+  const pedido = window.CONCELHO || new URLSearchParams(location.search).get("c");
+  document.querySelector(".marca a").href = BASE.href;
+  prepararPartilha();
   const inicial = indice.municipios.find(m => m.nif === pedido) || indice.municipios.find(m => m.nif === "501073663") || indice.municipios[0];
   campo.value = inicial.nome;
   let escolhido = inicial.nif;
@@ -258,7 +263,7 @@ async function carregarConcelho(nif) {
   $("conteudo").classList.add("a-carregar");
   $("conteudo").setAttribute("aria-busy", "true");
   try {
-    const r = await fetch(`data/${nif}.json`, { cache: "no-cache" });
+    const r = await fetch(url(`data/${nif}.json`), { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
     atual = await r.json();
   } catch {
@@ -269,9 +274,13 @@ async function carregarConcelho(nif) {
   }
   $("conteudo").classList.remove("a-carregar");
   extra = null;
-  fetch(`data/extra/${nif}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
+  fetch(url(`data/extra/${nif}.json`), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
     .then(x => { if (x && x.nif === atual.nif) { extra = x; desenharExtra(); } });
-  history.replaceState(null, "", `?c=${nif}`);
+  const m = indice.municipios.find(x => x.nif === nif);
+  // Com páginas próprias (geradas por pipeline/paginas.py), o endereço é o da página do concelho.
+  history.replaceState(null, "", indice.paginas && m?.slug ? url(`c/${m.slug}/`) : `?c=${nif}`);
+  $("p-feed").hidden = !(indice.paginas && m?.slug);
+  if (indice.paginas && m?.slug) $("p-feed").href = url(`c/${m.slug}/feed.xml`);
   document.title = `${atual.nome}: O Dinheiro Público no Meu Concelho`;
   $("atualizado").textContent = `Dados atualizados a ${new Date(atual.atualizado).toLocaleDateString("pt-PT")}.`;
 
@@ -406,7 +415,7 @@ async function desenharMapa() {
   const bloco = $("bloco-mapa");
   if (!indice?.municipios?.some(m => m.v5 != null)) { bloco.hidden = true; return; }
   if (!mapaGeo) {
-    try { mapaGeo = await (await fetch("mapa.json")).json(); } catch { bloco.hidden = true; return; }
+    try { mapaGeo = await (await fetch(url("mapa.json"))).json(); } catch { bloco.hidden = true; return; }
     $("mapa").innerHTML = `<svg viewBox="0 0 ${mapaGeo.w} ${mapaGeo.h}" role="presentation">${mapaGeo.c.map(c => `<path d="${c.d}" data-nif="${c.n}"></path>`).join("")}</svg>`;
     const porNif = new Map(indice.municipios.map(m => [m.nif, m]));
     for (const p of $("mapa").querySelectorAll("path")) {
@@ -856,7 +865,10 @@ function alternarDetalhe(tr, c) {
   const det = document.createElement("tr");
   det.className = "detalhe";
   det.innerHTML = `<td colspan="5"><dl>${campos.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
-    (c[ID] ? `<a href="https://www.base.gov.pt/Base4/pt/detalhe/?type=contratos&id=${encodeURIComponent(c[ID])}" target="_blank" rel="noopener">Ver contrato no Portal BASE</a>` : "") + `</td>`;
+    `<p class="detalhe-acoes">` +
+    (c[ID] ? `<a href="https://www.base.gov.pt/Base4/pt/detalhe/?type=contratos&id=${encodeURIComponent(c[ID])}" target="_blank" rel="noopener">Ver contrato no Portal BASE</a>` : "") +
+    `<button type="button" class="ligacao" data-pedir>Pedir documentos à câmara</button></p></td>`;
+  det.querySelector("[data-pedir]").addEventListener("click", ev => mostrarPedido(ev.currentTarget, c));
   tr.after(det);
 }
 
@@ -988,3 +1000,89 @@ function desenharAjustes(cs) {
 }
 
 iniciar();
+
+// ---------- pedir documentos à câmara (Lei n.º 26/2016) ----------
+function textoPedido(c) {
+  const camara = atual.nome.replace(/\s*\(.*\)$/, "");
+  const data = new Date(c[DATA]).toLocaleDateString("pt-PT");
+  return `Exmo.(a) Senhor(a) Presidente da Câmara Municipal de ${camara},
+
+Ao abrigo do artigo 5.º da Lei n.º 26/2016, de 22 de agosto (regime de acesso aos documentos administrativos), venho pedir acesso, por via eletrónica, aos seguintes documentos relativos ao contrato abaixo identificado:
+
+- Contrato: ${c[OBJ] || "sem descrição"}
+- Adjudicatário: ${c[FORN]}${/^\d{9}$/.test(c[NIF_F]) ? ` (NIF ${c[NIF_F]})` : ""}
+- Data de celebração: ${data}
+- Preço contratual: ${eur.format(c[VALOR])} (sem IVA)
+- Procedimento: ${c[PROC_ORIG] || c[PROC]}${c[ID] ? `
+- Referência no Portal BASE: ${c[ID]}` : ""}
+
+1. Decisão de contratar e de escolha do procedimento, com a respetiva fundamentação;
+2. Convite(s) e propostas recebidas;
+3. Relatório(s) de análise das propostas e decisão de adjudicação;
+4. Contrato assinado e eventuais adendas ou trabalhos complementares;
+5. Faturas, autos de medição ou outros documentos que comprovem a execução e os pagamentos.
+
+Nos termos do artigo 15.º da mesma lei, agradeço resposta no prazo de 10 dias. Se algum documento não existir ou não puder ser facultado, peço que o indiquem e fundamentem.
+
+Com os melhores cumprimentos,
+[Nome]
+[Contacto]`;
+}
+
+function mostrarPedido(botao, c) {
+  const td = botao.closest("td");
+  const aberto = td.querySelector(".pedido");
+  if (aberto) { aberto.remove(); return; }
+  const texto = textoPedido(c);
+  const caixa = document.createElement("div");
+  caixa.className = "pedido";
+  const assunto = `Pedido de acesso a documentos administrativos: contrato com ${c[FORN]}`;
+  caixa.innerHTML = `<p>Envie este texto para o email geral da câmara (está no site da câmara) ou entregue-o no balcão de atendimento. Substitua o nome e o contacto. Sem resposta em 10 dias úteis, ou com recusa, pode apresentar queixa à <a href="https://www.cada.pt/" target="_blank" rel="noopener">CADA</a> nos 20 dias seguintes.</p>
+    <textarea rows="12" aria-label="Texto do pedido">${esc(texto)}</textarea>
+    <p class="pedido-acoes"><button type="button" class="botao" data-copiar>Copiar texto</button>
+    <a class="botao" href="mailto:?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}">Abrir no email</a></p>`;
+  caixa.querySelector("[data-copiar]").addEventListener("click", ev => copiar(caixa.querySelector("textarea").value, ev.currentTarget));
+  td.append(caixa);
+}
+
+async function copiar(texto, botao) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch { const t = document.createElement("textarea"); t.value = texto; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  const antes = botao.textContent;
+  botao.textContent = "Copiado";
+  setTimeout(() => { botao.textContent = antes; }, 1800);
+}
+
+// ---------- partilhar ----------
+function fraseResumo() {
+  const cs = filtrados(), total = cs.reduce((s, c) => s + c[VALOR], 0);
+  const ad = cs.filter(c => c[PROC] === "Ajuste direto").reduce((s, c) => s + c[VALOR], 0);
+  const per = periodoTexto();
+  return `${/ a /.test(per) ? `De ${per}` : `Em ${per}`}, a Câmara de ${atual.nome.replace(/\s*\(.*\)$/, "")} assinou ${num(cs.length)} contratos no valor de ${eurCompacto(total)}, ${pct(total ? ad / total : 0)} por ajuste direto. Veja a quem paga:`;
+}
+
+function prepararPartilha() {
+  const menu = $("partilhar-menu"), botao = $("botao-partilhar");
+  botao.setAttribute("aria-expanded", "false");
+  botao.setAttribute("aria-controls", "partilhar-menu");
+  const fechar = () => { menu.hidden = true; botao.setAttribute("aria-expanded", "false"); };
+  botao.addEventListener("click", async () => {
+    const ligacao = location.href, texto = fraseResumo();
+    // No telemóvel, a folha de partilha do sistema; no computador, o menu.
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: document.title, text: texto, url: ligacao }); } catch { /* cancelado */ }
+      return;
+    }
+    const t = encodeURIComponent(texto), u = encodeURIComponent(ligacao);
+    $("p-whatsapp").href = `https://wa.me/?text=${t}%20${u}`;
+    $("p-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+    $("p-x").href = `https://x.com/intent/post?text=${t}&url=${u}`;
+    $("p-email").href = `mailto:?subject=${encodeURIComponent(document.title)}&body=${t}%0A%0A${u}`;
+    menu.hidden = !menu.hidden;
+    botao.setAttribute("aria-expanded", String(!menu.hidden));
+  });
+  $("p-copiar").addEventListener("click", ev => copiar(location.href, ev.currentTarget));
+  for (const a of menu.querySelectorAll("a")) a.addEventListener("click", fechar);
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !menu.hidden) { fechar(); botao.focus(); } });
+  document.addEventListener("click", ev => { if (!$("partilhar").contains(ev.target)) fechar(); });
+}
