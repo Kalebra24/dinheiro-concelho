@@ -352,3 +352,38 @@ button.barra-item:hover { background: var(--realce-fundo); }
 .tc-item .sub { font-size: 0.8rem; color: var(--texto-2); }
 .etiqueta-alerta { background: var(--lacre); color: #fff; }
 #tab-anuncios, #tab-pt2030 { min-width: 620px; }
+
+/* ---------- partilhar, seguir e pedir documentos ---------- */
+.partilhar { position: relative; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; margin-top: 4px; }
+.botao-partilhar {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 18px;
+  font: inherit; font-weight: 700; font-size: 0.95rem; color: #fff; background: var(--cobalto);
+  border: 0; border-radius: var(--raio); cursor: pointer;
+}
+:root[data-tema="escuro"] .botao-partilhar { color: #0d1020; }
+.botao-partilhar:hover { background: var(--cobalto-escuro); }
+.botao-partilhar svg { width: 18px; height: 18px; flex: none; }
+.partilhar-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 200px;
+  display: flex; flex-direction: column; padding: 6px; background: var(--superficie);
+  border: 1px solid var(--grelha); border-radius: var(--raio); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.partilhar-menu a, .partilhar-menu button {
+  display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 4px;
+  font: inherit; font-size: 0.95rem; color: var(--texto); text-decoration: none; text-align: left;
+  background: none; border: 0; cursor: pointer;
+}
+.partilhar-menu a:hover, .partilhar-menu button:hover { background: var(--realce-fundo); }
+.seguir { font-size: 0.88rem; color: var(--texto-2); }
+.perguntar { margin-top: 18px; background: var(--superficie); border-radius: var(--raio); padding: 0 18px; }
+.perguntar summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; }
+.perguntar p { margin: 0 0 14px; font-size: 0.92rem; color: var(--texto-2); max-width: 72ch; }
+.detalhe-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin: 6px 0 0; }
+.pedido { margin: 6px 0 10px; max-width: 760px; }
+.pedido p { margin: 0 0 8px; }
+.pedido textarea {
+  width: 100%; font: inherit; font-size: 0.85rem; line-height: 1.45; color: var(--texto);
+  background: var(--superficie); border: 1px solid var(--eixo); border-radius: var(--raio); padding: 10px 12px; resize: vertical;
+}
+.pedido-acoes { display: flex; gap: 8px; margin-top: 8px; }
+.pedido-acoes .botao { text-decoration: none; display: inline-flex; align-items: center; }

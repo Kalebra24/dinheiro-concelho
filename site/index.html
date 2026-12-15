@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O Dinheiro Público no Meu Concelho</title>
 <meta name="description" content="A quem paga a sua câmara municipal e como contrata. Dados abertos do Portal BASE.">
+<!--partilha-->
 <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // Tema: a escolha guardada ou, sem escolha, o do sistema. Aplicado antes de desenhar.
@@ -48,6 +49,17 @@
       <h1 id="heroi-nome"></h1>
       <p class="heroi-frase" id="heroi-frase"></p>
       <ul class="heroi-factos" id="heroi-factos"></ul>
+      <div class="partilhar" id="partilhar">
+        <button type="button" class="botao-partilhar" id="botao-partilhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Partilhar este concelho</button>
+        <div class="partilhar-menu" id="partilhar-menu" hidden>
+          <a id="p-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="p-facebook" target="_blank" rel="noopener">Facebook</a>
+          <a id="p-x" target="_blank" rel="noopener">X</a>
+          <a id="p-email">Email</a>
+          <button type="button" id="p-copiar">Copiar ligação</button>
+        </div>
+        <a class="seguir" id="p-feed" hidden>Seguir os novos contratos (RSS)</a>
+      </div>
     </div>
     <figure class="talao" id="talao" aria-labelledby="talao-titulo">
       <figcaption id="talao-titulo"></figcaption>
@@ -66,6 +78,11 @@
     <h2>Sinais a investigar</h2>
     <p class="nota">Padrões que merecem uma pergunta, não provas de irregularidade. Muitos têm explicação legítima; confirme sempre no contrato original.</p>
     <div class="alertas" id="alertas"></div>
+    <details class="perguntar">
+      <summary>Como perguntar à câmara sobre um contrato</summary>
+      <p>Qualquer pessoa pode pedir à câmara os documentos de um contrato, sem ter de dizer porquê (Lei n.º 26/2016, de acesso aos documentos administrativos). A câmara tem 10 dias úteis para responder. Se não responder ou recusar, pode apresentar queixa à <a href="https://www.cada.pt/" target="_blank" rel="noopener">Comissão de Acesso aos Documentos Administrativos (CADA)</a>, de graça.</p>
+      <p>Em <a href="#bloco-exp">Todos os contratos</a>, abra um contrato e use <b>Pedir documentos à câmara</b>: o pedido fica escrito, pronto a copiar ou a enviar por email para o endereço geral da câmara.</p>
+    </details>
   </section>
   <section class="seccao" id="bloco-area" hidden>
     <h2>Em que gasta</h2>
@@ -204,6 +221,7 @@
 </footer>
 
 <div id="dica" class="dica" role="tooltip" hidden></div>
+<!--raiz-->
 <script src="app.js"></script>
 </body>
 </html>
