@@ -74,6 +74,7 @@ async function inicio() {
         <small>Compra ${eur(e.v_compra)} · ${e.n_compra} contratos<br>Ganha ${eur(e.v_vende)} · ${e.n_vende} contratos</small>
         <div class="barra" title="Ajuste direto: ${pct(e.ad)} do valor comprado"><i style="width:${pct(e.ad)}"></i></div>
         <small>${pct(e.ad)} por ajuste direto · ${esc(e.anos[0])}–${esc(e.anos[1])}</small>
+        <small class="nsinais" data-s="${esc(e.slug)}"></small>
       </a>`).join("") || '<p class="vazio">Nenhuma entidade encontrada.</p>';
   };
   document.querySelectorAll(".filtros button").forEach((b) => b.addEventListener("click", () => {
@@ -83,6 +84,14 @@ async function inicio() {
   }));
   document.querySelector(".filtros input").addEventListener("input", (ev) => { q = ev.target.value.toLowerCase(); desenhar(); });
   desenhar();
+  // Sinais por entidade: calculados no navegador, a partir do ficheiro de cada entidade.
+  for (const e of ents) {
+    fetch(`data/${encodeURIComponent(e.slug)}.json`).then((r) => r.json()).then((d) => {
+      e.sinais = totalSinais(calcularSinais(d.compra, "compra")) + totalSinais(calcularSinais(d.vende, "vende"));
+      const el = document.querySelector(`.nsinais[data-s="${CSS.escape(e.slug)}"]`);
+      if (el) el.textContent = e.sinais ? `⚑ ${e.sinais} com sinais a investigar` : "";
+    }).catch(() => {});
+  }
 }
 
 async function entidade(slug) {
@@ -101,6 +110,22 @@ async function entidade(slug) {
     const proc = agrupar(cs, (c) => c[2], (c) => c[2]);
     const areas = agrupar(cs, (c) => c[7], (c) => c[7]);
     const ordenados = [...cs].sort((a, b) => (a[ordem[0]] > b[ordem[0]] ? 1 : -1) * ordem[1]);
+    const sn = calcularSinais(cs, papel);
+    const marcados = new Set([...sn.limite113.map((x) => x.c), ...sn.fracionamento.flatMap((x) => x.contratos), ...sn.derrapagem, ...sn.unico]);
+    const li = (c, extra) => `<li>${esc(c[4])}: ${eur(c[1])} em ${esc(c[0].slice(0, 4))}${extra ? ", " + extra : ""} ${baseUrl(c[6]) ? `<a href="${baseUrl(c[6])}" target="_blank" rel="noopener">BASE</a>` : ""}</li>`;
+    const cartao = (t, desc, n, itens) => n ? `<details class="sinal"><summary><b>${n}</b> ${t}</summary><p>${desc}</p><ul>${itens}</ul></details>` : "";
+    const painelSinais = totalSinais(sn) ? `<section class="painel sinais"><h2>Sinais a investigar</h2>
+      <p class="aviso">Um sinal não prova irregularidade. Em I&amp;D há fornecedores únicos de equipamento e exceções legais; serve para dar uma segunda leitura a estes contratos.</p>
+      ${cartao("acima do limite de 3 anos (art. 113.º CCP)", "Ajustes diretos ou consultas prévias a fornecedores que já tinham recebido, no ano e nos dois anteriores, contratos que somavam o limite do procedimento.", sn.limite113.length,
+        sn.limite113.slice(0, 6).map((x) => li(x.c, `quando já tinha ${eur(x.acumulado)} (limite ${eur(x.limite)})`)).join(""))}
+      ${cartao("possíveis fracionamentos", "Dois ou mais ajustes diretos ao mesmo fornecedor, na mesma classe de produtos, em 60 dias, cada um abaixo do limite mas que juntos o ultrapassam.", sn.fracionamento.length,
+        sn.fracionamento.slice(0, 6).map((f) => `<li>${esc(f.nome)}: ${f.contratos.length} contratos, ${eur(f.soma)} no total (limite ${eur(f.limite)})</li>`).join(""))}
+      ${cartao("custaram mais do que o contratado", "Preço efetivo mais de 10% (e 5 000 €) acima do contratado.", sn.derrapagem.length,
+        sn.derrapagem.slice(0, 6).map((c) => li(c, `+${eur(c[11] - c[1])}`)).join(""))}
+      ${cartao("com um só concorrente, sem ser ajuste direto", "Concursos ou consultas de 20 000 € ou mais em que só uma proposta foi registada.", sn.unico.length,
+        sn.unico.slice(0, 6).map((c) => li(c, esc(c[2]))).join(""))}
+      ${sn.concentracao ? `<details class="sinal" open><summary><b>1</b> fornecedor concentra ${pct(sn.concentracao.parte)} do valor</summary><p>${esc(sn.concentracao.nome)}: ${sn.concentracao.n} contratos, ${eur(sn.concentracao.v)}.</p></details>` : ""}
+    </section>` : "";
     document.getElementById("corpo").innerHTML = !cs.length ? '<p class="vazio">Sem contratos neste papel.</p>' : `
       <div class="kpis">
         <div class="kpi"><b>${eur(total)}</b><span>${cs.length} contratos</span></div>
@@ -114,10 +139,11 @@ async function entidade(slug) {
         <section class="painel"><h2>Tipo de procedimento</h2>${ranking(proc)}</section>
         <section class="painel"><h2>Áreas (CPV)</h2>${ranking(areas)}</section>
       </div>
+      ${painelSinais}
       <h2>Contratos</h2>
       <div class="tabela-wrap"><table><thead><tr>
         <th data-c="0">Data</th><th data-c="1">Valor</th><th data-c="2">Procedimento</th><th data-c="4">${papel === "compra" ? "Fornecedor" : "Entidade"}</th><th>Objeto</th><th></th></tr></thead><tbody>
-        ${ordenados.slice(0, limite).map((c) => `<tr><td>${esc(c[0])}</td><td class="n">${eur(c[1])}</td>
+        ${ordenados.slice(0, limite).map((c) => `<tr class="${marcados.has(c) ? "marcado" : ""}"><td>${esc(c[0])}${marcados.has(c) ? ' <span title="Tem sinais a investigar">⚑</span>' : ""}</td><td class="n">${eur(c[1])}</td>
           <td class="${c[2] === "Ajuste direto" ? "ad" : ""}">${esc(c[2])}</td><td>${esc(c[4])}</td><td>${esc(c[5])}</td>
           <td>${baseUrl(c[6]) ? `<a href="${baseUrl(c[6])}" rel="noopener" target="_blank">BASE</a>` : ""}</td></tr>`).join("")}
       </tbody></table></div>

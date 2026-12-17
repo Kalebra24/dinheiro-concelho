@@ -27,8 +27,10 @@ SAIDA = RAIZ / "colabs" / "site" / "data"
 CFG = Path(__file__).resolve().parent / "entidades.json"
 RE_COLAB = re.compile(r"laboratorio colaborativo|\bcolab\b")
 MIN_CONTRATOS = 1
+# Mesma disposição de colunas do site dos concelhos (as regras do CCP em sinais.js dependem dela).
 COLUNAS = ["data", "valor", "procedimento", "nif_outra_parte", "outra_parte", "objeto", "id_base",
-           "area", "cpv", "cpv_desc", "preco_base", "preco_efetivo", "n_concorrentes", "base_legal"]
+           "area", "cpv", "cpv_desc", "preco_base", "preco_efetivo", "n_concorrentes", "tipo_contrato",
+           "fundamento", "causas_preco", "prazo", "local", "base_legal", "procedimento_original"]
 
 
 def slug(txt: str) -> str:
@@ -97,7 +99,8 @@ def processar(caminhos: list[Path], reg: Registo) -> dict[str, dict]:
                 linha_ct = [data, round(valor, 2), b.procedimento(g("procedimento")), nif2 or "", nome2 or "Desconhecido",
                             b.texto(g("objeto"), 200), b.texto(g("id"), 20), area, cod, desc,
                             round(base, 2) if base else None, round(efetivo, 2) if efetivo else None,
-                            b.contar_concorrentes(g("concorrentes")), b.texto(g("base_legal"), 160)]
+                            b.contar_concorrentes(g("concorrentes")), b.texto(g("tipo"), 60),
+                            "", "", "", "", b.texto(g("base_legal"), 160), b.texto(g("procedimento"), 80)]
                 d = ents.setdefault(e["slug"], {"meta": e, "nifs": collections.Counter(), "compra": {}, "vende": {}})
                 if nif:
                     d["nifs"][nif] += 1
@@ -129,6 +132,8 @@ def escrever(ents: dict[str, dict]) -> None:
                        "n_vende": len(vende), "v_vende": round(vv),
                        "anos": [min(x[0][:4] for x in compra + vende), max(x[0][:4] for x in compra + vende)]})
     (SAIDA / "index.json").write_text(json.dumps({"atualizado": hoje, "entidades": indice}, ensure_ascii=False, indent=1))
+    for e in sorted(indice, key=lambda e: -(e["v_compra"] + e["v_vende"])):
+        print(f'  {e["tipo"]:6} {e["nome"][:60]:60} nif={e["nif"] or "?":9} compra={e["n_compra"]}/{e["v_compra"]} vende={e["n_vende"]}/{e["v_vende"]}')
     print(f"{len(indice)} entidades escritas")
 
 
