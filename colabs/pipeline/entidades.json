@@ -1,0 +1,21 @@
+{
+  "_nota": "Lista editável. 'nif' é opcional: se faltar, a entidade é reconhecida pelos padrões de nome (regex sobre o nome sem acentos e em minúsculas). Os CoLABs são ainda descobertos automaticamente por nomes com 'Laboratório Colaborativo' ou 'CoLAB'. Confirmar cada entidade em https://www.base.gov.pt antes de a fixar com NIF.",
+  "enesii": [
+    {"slug": "inesc-tec", "nome": "INESC TEC", "padroes": ["\\binesc tec\\b", "inesc tecnologia e ciencia"]},
+    {"slug": "inesc-id", "nome": "INESC-ID", "padroes": ["\\binesc[ -]id\\b", "inesc investigacao e desenvolvimento em lisboa"]},
+    {"slug": "ist-id", "nome": "IST-ID", "padroes": ["\\bist[ -]id\\b", "associacao do instituto superior tecnico para a investigacao"]},
+    {"slug": "inegi", "nome": "INEGI", "padroes": ["\\binegi\\b", "instituto de ciencia e inovacao em engenharia mecanica"]},
+    {"slug": "ceiia", "nome": "CEiiA", "padroes": ["\\bceiia\\b", "centro de engenharia e desenvolvimento de produto"]},
+    {"slug": "inl", "nome": "INL", "padroes": ["laboratorio iberico internacional de nanotecnologia", "\\binl\\b.*nanotecnologia"]},
+    {"slug": "i3s", "nome": "i3S", "padroes": ["\\bi3s\\b", "instituto de investigacao e inovacao em saude"]},
+    {"slug": "imm", "nome": "iMM", "padroes": ["instituto de medicina molecular"]},
+    {"slug": "itqb", "nome": "ITQB NOVA", "padroes": ["instituto de tecnologia quimica e biologica"]},
+    {"slug": "fraunhofer-portugal", "nome": "Fraunhofer Portugal", "padroes": ["fraunhofer portugal"]},
+    {"slug": "isq", "nome": "ISQ", "padroes": ["instituto de soldadura e qualidade"]},
+    {"slug": "lip", "nome": "LIP", "padroes": ["laboratorio de instrumentacao e fisica experimental de particulas"]},
+    {"slug": "citeve", "nome": "CITEVE", "padroes": ["\\bciteve\\b", "centro tecnologico das industrias textil e do vestuario"]},
+    {"slug": "ctcv", "nome": "CTCV", "padroes": ["\\bctcv\\b", "centro tecnologico da ceramica e do vidro"]},
+    {"slug": "ipn", "nome": "IPN", "padroes": ["instituto pedro nunes"]},
+    {"slug": "inov", "nome": "INOV INESC Inovação", "padroes": ["inov inesc inovacao", "instituto de novas tecnologias"]}
+  ]
+}

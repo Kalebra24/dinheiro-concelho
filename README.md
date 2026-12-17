@@ -24,3 +24,11 @@ Abrir http://localhost:8000/?c=501073663 (Penafiel).
 - Os nomes de adjudicatários que são pessoas singulares (NIF começado por 1, 2 ou 3) são substituídos por "Pessoa singular".
 - Os valores são o preço contratual registado no BASE, sem IVA. Podem não coincidir com o valor final pago.
 - Para ativar donativos, preencher `LINK_DOAR` em `site/app.js`.
+
+## Versão para CoLABs e ENESII
+
+`colabs/` é um site à parte (publicado em `/colabs/`) sobre os Laboratórios Colaborativos e as Entidades Não Empresariais do Sistema de I&I: o que compram, a quem, e que contratos públicos ganham.
+
+- `colabs/pipeline/entidades.json`: lista editável de ENESII (nome e padrões; `nif` opcional). Os CoLABs são descobertos automaticamente pelo nome ("Laboratório Colaborativo" ou "CoLAB").
+- `python colabs/pipeline/colabs.py` gera `colabs/site/data/`; o workflow semanal faz isto e copia o site para `site/colabs/`.
+- Os padrões de nome das ENESII devem ser confirmados contra os nomes reais no BASE (acrescentar `nif` quando confirmado).
