@@ -129,6 +129,8 @@ def escrever(ents: dict[str, dict]) -> None:
                        "n_vende": len(vende), "v_vende": round(vv),
                        "anos": [min(x[0][:4] for x in compra + vende), max(x[0][:4] for x in compra + vende)]})
     (SAIDA / "index.json").write_text(json.dumps({"atualizado": hoje, "entidades": indice}, ensure_ascii=False, indent=1))
+    for e in sorted(indice, key=lambda e: -(e["v_compra"] + e["v_vende"])):
+        print(f'  {e["tipo"]:6} {e["nome"][:60]:60} nif={e["nif"] or "?":9} compra={e["n_compra"]}/{e["v_compra"]} vende={e["n_vende"]}/{e["v_vende"]}')
     print(f"{len(indice)} entidades escritas")
 
 
