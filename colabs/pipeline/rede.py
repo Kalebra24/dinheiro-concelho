@@ -99,6 +99,53 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"ERRO em PRR: {type(e).__name__}: {e}", file=sys.stderr)
 
+    # ---- Portugal 2030: operações em co-promoção (várias entidades beneficiárias na mesma operação) ----
+    try:
+        import pt2030 as pt
+        j = ex.obter(f"https://dados.gov.pt/api/1/datasets/{pt.SLUG}/").json()
+        rec = next(r for r in j.get("resources", []) if (r.get("format") or "").lower() in ("xlsx", "xls"))
+        ex.CACHE.mkdir(parents=True, exist_ok=True)
+        destino = ex.CACHE / "pt2030-operacoes.xlsx"
+        if not destino.exists() or destino.stat().st_size != (rec.get("filesize") or -1):
+            destino.write_bytes(ex.obter(rec["url"], timeout=(15, 600)).content)
+        df = pd.read_excel(destino, dtype=str)
+        print("  PT2030 colunas:", list(df.columns), flush=True)
+        c_nif = "Nif Beneficiário"
+        c_cod = next((c for c in df.columns if re.search(r"c[óo]digo.*opera|opera.*c[óo]digo|n[ºo°]? ?da opera", c, re.I)), None)
+        c_nome_op = next((c for c in df.columns if re.search(r"nome da opera", c, re.I)), None)
+        c_benef = next((c for c in df.columns if re.search(r"(designa|nome).*benefici|benefici.*(designa|nome)|^benefici[aá]rio$", c, re.I) and "nif" not in c.lower()), None)
+        c_fundo = next((c for c in df.columns if re.search(r"fundo aprovado", c, re.I)), None)
+        chave_op = c_cod or c_nome_op
+        df["_op"] = df[chave_op].fillna("").astype(str).str.strip() if chave_op else ""
+        df["_nif"] = df[c_nif].fillna("").astype(str).str.replace(r"\D", "", regex=True)
+        com = set(df.loc[df["_nif"].isin(nucleo) & (df["_op"] != ""), "_op"])
+        sub = df[df["_op"].isin(com)]
+        # Co-promoção: operações com 2 ou mais beneficiários distintos.
+        n_benef = sub.groupby("_op")["_nif"].nunique()
+        coprom = set(n_benef[n_benef >= 2].index)
+        pidx = {}
+        for op in coprom:
+            g = sub[sub["_op"] == op].iloc[0]
+            pidx[op] = len(projetos)
+            projetos.append(["PT2030 co-promoção", "", ex.limpo(g.get(c_nome_op) or op)[:140], str(g.get("Data") or "")[:4], op])
+        for r in sub[sub["_op"].isin(coprom)].to_dict("records"):
+            nif = r["_nif"]
+            if len(nif) != 9:
+                continue
+            nome = ex.limpo(r.get(c_benef)) if c_benef else ""
+            i = org(nif, nome or f"NIF {nif}", "PT", "")
+            linhas.append([pidx[r["_op"]], i, round(ex.num(r.get(c_fundo))) if c_fundo else 0, "p"])
+        print(f"  PT2030: {len(pidx)} operações em co-promoção com CTIs/CoLABs (chave: {chave_op}; benef.: {c_benef}; fundo: {c_fundo})", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"ERRO em PT2030: {type(e).__name__}: {e}", file=sys.stderr)
+
+    # ---- PT2020: procurar o conjunto de operações no dados.gov.pt (só diagnóstico por agora) ----
+    try:
+        j = ex.obter("https://dados.gov.pt/api/1/datasets/", params={"q": "PT2020 operações aprovadas", "page_size": 8}).json()
+        print("  PT2020 candidatos:", [(d["slug"], d["title"][:70]) for d in j.get("data", [])], flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"  PT2020: sem pesquisa ({type(e).__name__})", flush=True)
+
     # Organizações portuguesas do PRR sem nome ficam com o nome conhecido pelo CORDIS ou pelo núcleo.
     lista = sorted(orgs.values(), key=lambda o: o["i"])
     doc = {"atualizado": time.strftime("%Y-%m-%d"), "atividades": ATIVIDADES,
