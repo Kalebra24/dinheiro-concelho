@@ -128,6 +128,7 @@ def main() -> int:
 
         # 1.º pelo código da operação; 2.º (cada co-promotor costuma ter a sua operação) pelo nome da
         # operação dentro do mesmo aviso.
+        rotulo_pt = "PT2030 co-promoção"
         sub, coprom = agrupar(df[c_cod]) if c_cod else (df.iloc[0:0].assign(_op=""), set())
         print(f"  PT2030: {len(coprom)} operações com 2+ beneficiários pelo código", flush=True)
         if not coprom and c_nome_op:
@@ -136,6 +137,9 @@ def main() -> int:
                 nome_chave = nome_chave + "|" + df[c_aviso].fillna("").astype(str)
             sub, coprom = agrupar(nome_chave)
             chave_op = f"{c_nome_op} + {c_aviso}"
+            rotulo_pt = "PT2030 provável co-promoção"  # mesmo nome e aviso: pode juntar operações sem relação
+            nb = sub.groupby("_op")["_nif"].nunique()
+            coprom = {o for o in coprom if 15 <= len(o) and nb[o] <= 15}
             print(f"  PT2030: {len(coprom)} grupos com 2+ beneficiários pelo nome da operação", flush=True)
             for op in list(coprom)[:5]:
                 print("    ex.:", op[:100], sub[sub["_op"] == op]["_nif"].tolist()[:6], flush=True)
@@ -143,7 +147,7 @@ def main() -> int:
         for op in coprom:
             g = sub[sub["_op"] == op].iloc[0]
             pidx[op] = len(projetos)
-            projetos.append(["PT2030 co-promoção", "", ex.limpo(g.get(c_nome_op) or op)[:140],
+            projetos.append([rotulo_pt, "", ex.limpo(g.get(c_nome_op) or op)[:140],
                              str(g.get("Data de Inicio Prevista") or g.get("Data") or "")[:4], op[:60]])
         for r in sub[sub["_op"].isin(coprom)].drop_duplicates(["_op", "_nif"]).to_dict("records"):
             nif = r["_nif"]
