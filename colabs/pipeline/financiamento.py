@@ -32,8 +32,12 @@ CORDIS = {
 
 def prr(nifs: set[str]) -> dict[str, list]:
     proj = ex.recurso_xlsx(ex.PRR_DATASETS["projetos"]).drop_duplicates("cd_projeto").set_index("cd_projeto")
-    ent = ex.recurso_xlsx(ex.PRR_DATASETS["entidades"])
-    ent = ent[ent["nif_entidade"].isin(nifs)]
+    ent_todas = ex.recurso_xlsx(ex.PRR_DATASETS["entidades"])
+    # Por projeto: quantos beneficiários finais há e quanto está contratado no total com eles.
+    final = ent_todas[ent_todas["papel_entidade"].fillna("").str.contains("Final")].copy()
+    final["v"] = final["valor_contratado"].map(ex.num)
+    por_proj = final.groupby("cd_projeto").agg(n=("nif_entidade", "nunique"), total=("v", "sum"))
+    ent = ent_todas[ent_todas["nif_entidade"].isin(nifs)]
     out: dict[str, list] = {}
     for r in ent.itertuples(index=False):
         p = proj.loc[r.cd_projeto] if r.cd_projeto in proj.index else None
@@ -41,6 +45,8 @@ def prr(nifs: set[str]) -> dict[str, list]:
             "codigo": r.cd_projeto,
             "projeto": ex.limpo(p["ds_projeto"])[:160] if p is not None else "",
             "papel": ex.limpo(r.papel_entidade),
+            "n_benef": int(por_proj.loc[r.cd_projeto, "n"]) if r.cd_projeto in por_proj.index else 1,
+            "total_projeto": round(float(por_proj.loc[r.cd_projeto, "total"]), 2) if r.cd_projeto in por_proj.index else 0.0,
             "contratado": ex.num(r.valor_contratado), "pago": ex.num(r.valor_pago),
             "inicio": ex.limpo(p["dt_inicio"])[:10] if p is not None else "",
             "conclusao": (ex.limpo(p["dt_efetiva_conclusao"]) or ex.limpo(p["dt_prevista_conclusao"]))[:10] if p is not None else "",
