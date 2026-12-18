@@ -116,19 +116,36 @@ def main() -> int:
         c_benef = next((c for c in df.columns if re.search(r"(designa|nome).*benefici|benefici.*(designa|nome)|^benefici[aá]rio$", c, re.I) and "nif" not in c.lower()), None)
         c_fundo = next((c for c in df.columns if re.search(r"fundo aprovado", c, re.I)), None)
         chave_op = c_cod or c_nome_op
-        df["_op"] = df[chave_op].fillna("").astype(str).str.strip() if chave_op else ""
+        c_aviso = next((c for c in df.columns if re.search(r"c[óo]digo do aviso", c, re.I)), None)
         df["_nif"] = df[c_nif].fillna("").astype(str).str.replace(r"\D", "", regex=True)
-        com = set(df.loc[df["_nif"].isin(nucleo) & (df["_op"] != ""), "_op"])
-        sub = df[df["_op"].isin(com)]
-        # Co-promoção: operações com 2 ou mais beneficiários distintos.
-        n_benef = sub.groupby("_op")["_nif"].nunique()
-        coprom = set(n_benef[n_benef >= 2].index)
+
+        def agrupar(chave: pd.Series) -> tuple[pd.DataFrame, set]:
+            d = df.assign(_op=chave.fillna("").astype(str).str.strip())
+            com_ = set(d.loc[d["_nif"].isin(nucleo) & (d["_op"] != ""), "_op"])
+            sub_ = d[d["_op"].isin(com_)]
+            nb = sub_.groupby("_op")["_nif"].nunique()
+            return sub_, set(nb[nb >= 2].index)
+
+        # 1.º pelo código da operação; 2.º (cada co-promotor costuma ter a sua operação) pelo nome da
+        # operação dentro do mesmo aviso.
+        sub, coprom = agrupar(df[c_cod]) if c_cod else (df.iloc[0:0].assign(_op=""), set())
+        print(f"  PT2030: {len(coprom)} operações com 2+ beneficiários pelo código", flush=True)
+        if not coprom and c_nome_op:
+            nome_chave = df[c_nome_op].fillna("").astype(str).str.strip().str.lower()
+            if c_aviso:
+                nome_chave = nome_chave + "|" + df[c_aviso].fillna("").astype(str)
+            sub, coprom = agrupar(nome_chave)
+            chave_op = f"{c_nome_op} + {c_aviso}"
+            print(f"  PT2030: {len(coprom)} grupos com 2+ beneficiários pelo nome da operação", flush=True)
+            for op in list(coprom)[:5]:
+                print("    ex.:", op[:100], sub[sub["_op"] == op]["_nif"].tolist()[:6], flush=True)
         pidx = {}
         for op in coprom:
             g = sub[sub["_op"] == op].iloc[0]
             pidx[op] = len(projetos)
-            projetos.append(["PT2030 co-promoção", "", ex.limpo(g.get(c_nome_op) or op)[:140], str(g.get("Data") or "")[:4], op])
-        for r in sub[sub["_op"].isin(coprom)].to_dict("records"):
+            projetos.append(["PT2030 co-promoção", "", ex.limpo(g.get(c_nome_op) or op)[:140],
+                             str(g.get("Data de Inicio Prevista") or g.get("Data") or "")[:4], op[:60]])
+        for r in sub[sub["_op"].isin(coprom)].drop_duplicates(["_op", "_nif"]).to_dict("records"):
             nif = r["_nif"]
             if len(nif) != 9:
                 continue
@@ -141,8 +158,9 @@ def main() -> int:
 
     # ---- PT2020: procurar o conjunto de operações no dados.gov.pt (só diagnóstico por agora) ----
     try:
-        j = ex.obter("https://dados.gov.pt/api/1/datasets/", params={"q": "PT2020 operações aprovadas", "page_size": 8}).json()
-        print("  PT2020 candidatos:", [(d["slug"], d["title"][:70]) for d in j.get("data", [])], flush=True)
+        for q in ("PT2020", "Portugal 2020 operações", "operações aprovadas Portugal 2020", "lista de operações PT2020"):
+            j = ex.obter("https://dados.gov.pt/api/1/datasets/", params={"q": q, "page_size": 8}).json()
+            print(f"  PT2020 candidatos ({q}):", [(d["slug"], d["title"][:70]) for d in j.get("data", [])], flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"  PT2020: sem pesquisa ({type(e).__name__})", flush=True)
 
