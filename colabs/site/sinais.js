@@ -79,8 +79,8 @@ function calcularSinais(contratos, papel) {
     s.limite113 = limite113(contratos);
     s.fracionamento = fracionamento(contratos);
     s.derrapagem = contratos.filter((c) => c[C.P_EFET] != null && c[C.P_EFET] > c[C.VALOR] * 1.1 && c[C.P_EFET] - c[C.VALOR] > 5000);
-    // Concorrência de um só: só interessa quando houve concurso/consulta e mesmo assim concorreu um (ajuste direto tem sempre um).
-    s.unico = contratos.filter((c) => c[C.N_CONC] === 1 && c[C.PROC] !== "Ajuste direto" && c[C.VALOR] >= 20000);
+    // Só concursos: no ajuste direto e na consulta prévia uma só proposta é normal.
+    s.unico = contratos.filter((c) => c[C.N_CONC] === 1 && c[C.PROC] === "Concurso" && c[C.VALOR] >= 20000);
   }
   const por = new Map();
   for (const c of contratos) {
