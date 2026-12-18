@@ -84,8 +84,12 @@ def _csv_zip(url: str, nome: str, colunas: list[str]) -> pd.DataFrame:
             for c, i in pos.items():
                 if c == "title" and i == 3:
                     linha[c] = ";".join(row[3:len(row) - (n - 4)])
+                elif len(row) == n or i <= 3 or c == "name":
+                    linha[c] = row[i]
+                elif c == "activityType":
+                    linha[c] = ""  # numa linha torta não se sabe onde fica
                 else:
-                    linha[c] = row[i] if i <= 3 or len(row) == n else row[i - n]
+                    linha[c] = row[i - n]
             linhas.append(linha)
     print(f"  {nome}: {len(linhas)} linhas, {tortas} com ';' a mais; colunas: {cab[:12]}", flush=True)
     return pd.DataFrame(linhas, columns=colunas)

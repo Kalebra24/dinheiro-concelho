@@ -47,6 +47,10 @@ jobs:
         timeout-minutes: 30
         continue-on-error: true
         run: python -u colabs/pipeline/financiamento.py
+      - name: Rede de parceiros de CoLABs e CTIs (CORDIS e PRR)
+        timeout-minutes: 20
+        continue-on-error: true
+        run: python -u colabs/pipeline/rede.py
       - name: Ir buscar a última versão publicada (para quando uma fonte não responde)
         continue-on-error: true
         run: |
