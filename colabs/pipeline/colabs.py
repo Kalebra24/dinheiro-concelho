@@ -1,4 +1,4 @@
-"""Contratos públicos de CoLABs e ENESII (Portal BASE, via dados.gov.pt).
+"""Contratos públicos de CoLABs e CTIs (Portal BASE, via dados.gov.pt).
 
 Para cada entidade, separa os contratos em dois papéis:
   - "compra": a entidade é adjudicante (o que compra e a quem);
@@ -41,8 +41,8 @@ class Registo:
     def __init__(self) -> None:
         cfg = json.loads(CFG.read_text())
         self.fixas = []
-        for e in cfg["enesii"]:
-            self.fixas.append({**e, "tipo": "ENESII", "rx": [re.compile(p) for p in e["padroes"]]})
+        for e in cfg["cti"]:
+            self.fixas.append({**e, "tipo": "CTI", "rx": [re.compile(p) for p in e["padroes"]]})
         self.por_nif: dict[str, dict] = {e["nif"]: e for e in self.fixas if e.get("nif")}
         self.descobertas: dict[str, dict] = {}   # CoLABs descobertos por NIF
 

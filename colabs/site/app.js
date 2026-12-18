@@ -52,7 +52,7 @@ async function inicio() {
   const totC = soma(ents, (e) => e.v_compra), totV = soma(ents, (e) => e.v_vende);
   $app.innerHTML = `
     <h1>Para onde vai o dinheiro da ciência aplicada?</h1>
-    <p class="lead">Quanto compram, a quem e como contratam os Laboratórios Colaborativos (CoLABs) e as Entidades Não Empresariais do Sistema de I&amp;I (ENESII), e que contratos públicos ganham.</p>
+    <p class="lead">Quanto compram, a quem e como contratam os Laboratórios Colaborativos (CoLABs) e os Centros de Tecnologia e Inovação (CTIs), e que contratos públicos ganham.</p>
     <div class="kpis">
       <div class="kpi"><b>${ents.length}</b><span>entidades com contratos no BASE</span></div>
       <div class="kpi"><b>${eur(totC)}</b><span>comprado (como adjudicante)</span></div>
@@ -60,7 +60,7 @@ async function inicio() {
       <div class="kpi"><b>${pct(totC ? soma(ents, (e) => e.ad * e.v_compra) / totC : 0)}</b><span>das compras por ajuste direto</span></div>
     </div>
     <div class="filtros" role="group" aria-label="Filtros">
-      <button data-t="" aria-pressed="true">Todas</button><button data-t="CoLAB" aria-pressed="false">CoLABs</button><button data-t="ENESII" aria-pressed="false">ENESII</button>
+      <button data-t="" aria-pressed="true">Todas</button><button data-t="CoLAB" aria-pressed="false">CoLABs</button><button data-t="CTI" aria-pressed="false">CTIs</button>
       <input type="search" placeholder="Procurar entidade…" aria-label="Procurar entidade">
     </div>
     <div class="grelha" id="grelha"></div>`;
@@ -69,7 +69,7 @@ async function inicio() {
       .sort((a, b) => (b.v_compra + b.v_vende) - (a.v_compra + a.v_vende));
     document.getElementById("grelha").innerHTML = lista.map((e) => `
       <a class="ent" href="?e=${encodeURIComponent(e.slug)}">
-        <span class="etq ${e.tipo === "ENESII" ? "enesii" : ""}">${esc(e.tipo)}</span>
+        <span class="etq ${e.tipo === "CTI" ? "cti" : ""}">${esc(e.tipo)}</span>
         <h3>${esc(e.nome)}</h3>
         <small>Compra ${eur(e.v_compra)} · ${e.n_compra} contratos<br>Ganha ${eur(e.v_vende)} · ${e.n_vende} contratos</small>
         <div class="barra" title="Ajuste direto: ${pct(e.ad)} do valor comprado"><i style="width:${pct(e.ad)}"></i></div>
@@ -164,7 +164,7 @@ async function entidade(slug) {
   };
   $app.innerHTML = `
     <a class="voltar" href="./">← Todas as entidades</a>
-    <span class="etq ${d.tipo === "ENESII" ? "enesii" : ""}">${esc(d.tipo)}</span>
+    <span class="etq ${d.tipo === "CTI" ? "cti" : ""}">${esc(d.tipo)}</span>
     <h1>${esc(d.nome)}</h1>
     <p class="lead">${d.nif ? "NIF " + esc(d.nif) + ". " : ""}Contratos públicos registados no Portal BASE, em dois papéis.</p>
     <div class="abas" role="tablist">

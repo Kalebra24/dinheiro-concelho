@@ -1,21 +1,142 @@
 {
-  "_nota": "Lista editável. 'nif' é opcional: se faltar, a entidade é reconhecida pelos padrões de nome (regex sobre o nome sem acentos e em minúsculas). Os CoLABs são ainda descobertos automaticamente por nomes com 'Laboratório Colaborativo' ou 'CoLAB'. Confirmar cada entidade em https://www.base.gov.pt antes de a fixar com NIF.",
-  "enesii": [
-    {"slug": "inesc-tec", "nome": "INESC TEC", "padroes": ["\\binesc tec\\b", "inesc tecnologia e ciencia"]},
-    {"slug": "inesc-id", "nome": "INESC-ID", "padroes": ["\\binesc[ -]id\\b", "inesc investigacao e desenvolvimento em lisboa"]},
-    {"slug": "ist-id", "nome": "IST-ID", "padroes": ["\\bist[ -]id\\b", "associacao do instituto superior tecnico para a investigacao"]},
-    {"slug": "inegi", "nome": "INEGI", "padroes": ["\\binegi\\b", "instituto de ciencia e inovacao em engenharia mecanica"]},
-    {"slug": "ceiia", "nome": "CEiiA", "padroes": ["\\bceiia\\b", "centro de engenharia e desenvolvimento de produto"]},
-    {"slug": "inl", "nome": "INL", "padroes": ["laboratorio iberico internacional de nanotecnologia", "\\binl\\b.*nanotecnologia"]},
-    {"slug": "i3s", "nome": "i3S", "padroes": ["\\bi3s\\b", "instituto de investigacao e inovacao em saude"]},
-    {"slug": "imm", "nome": "iMM", "padroes": ["instituto de medicina molecular"]},
-    {"slug": "itqb", "nome": "ITQB NOVA", "padroes": ["instituto de tecnologia quimica e biologica"]},
-    {"slug": "fraunhofer-portugal", "nome": "Fraunhofer Portugal", "padroes": ["fraunhofer portugal"]},
-    {"slug": "isq", "nome": "ISQ", "padroes": ["instituto de soldadura e qualidade"]},
-    {"slug": "lip", "nome": "LIP", "padroes": ["laboratorio de instrumentacao e fisica experimental de particulas"]},
-    {"slug": "citeve", "nome": "CITEVE", "padroes": ["\\bciteve\\b", "centro tecnologico das industrias textil e do vestuario"]},
-    {"slug": "ctcv", "nome": "CTCV", "padroes": ["\\bctcv\\b", "centro tecnologico da ceramica e do vidro"]},
-    {"slug": "ipn", "nome": "IPN", "padroes": ["instituto pedro nunes"]},
-    {"slug": "inov", "nome": "INOV INESC Inovação", "padroes": ["inov inesc inovacao", "instituto de novas tecnologias"]}
+  "_nota": "Lista provisória de CTIs, a substituir pela lista da ANI (https://ani.pt/pesquisa-cti/). 'nif' tem prioridade; sem NIF, reconhece-se pelos padrões de nome. Os CoLABs são descobertos pelo nome (Laboratório Colaborativo / CoLAB) e devem ser cruzados com https://ani.pt/pesquisa-colab/.",
+  "cti": [
+    {
+      "slug": "inesc-tec",
+      "nome": "INESC TEC",
+      "padroes": [
+        "\\binesc tec\\b",
+        "inesc tecnologia e ciencia"
+      ],
+      "nif": "504441361"
+    },
+    {
+      "slug": "inesc-id",
+      "nome": "INESC-ID",
+      "padroes": [
+        "\\binesc[ -]id\\b",
+        "inesc investigacao e desenvolvimento em lisboa"
+      ],
+      "nif": "504547593"
+    },
+    {
+      "slug": "ist-id",
+      "nome": "IST-ID",
+      "padroes": [
+        "\\bist[ -]id\\b",
+        "associacao do instituto superior tecnico para a investigacao"
+      ],
+      "nif": "509830072"
+    },
+    {
+      "slug": "inegi",
+      "nome": "INEGI",
+      "padroes": [
+        "\\binegi\\b",
+        "instituto de ciencia e inovacao em engenharia mecanica"
+      ],
+      "nif": "501814957"
+    },
+    {
+      "slug": "ceiia",
+      "nome": "CEiiA",
+      "padroes": [
+        "\\bceiia\\b",
+        "centro de engenharia e desenvolvimento de produto"
+      ],
+      "nif": "504689878"
+    },
+    {
+      "slug": "inl",
+      "nome": "INL",
+      "padroes": [
+        "laboratorio iberico internacional de nanotecnologia",
+        "\\binl\\b.*nanotecnologia"
+      ]
+    },
+    {
+      "slug": "i3s",
+      "nome": "i3S",
+      "padroes": [
+        "\\bi3s\\b",
+        "instituto de investigacao e inovacao em saude"
+      ],
+      "nif": "515769053"
+    },
+    {
+      "slug": "imm",
+      "nome": "iMM",
+      "padroes": [
+        "instituto de medicina molecular"
+      ],
+      "nif": "506134466"
+    },
+    {
+      "slug": "itqb",
+      "nome": "ITQB NOVA",
+      "padroes": [
+        "instituto de tecnologia quimica e biologica"
+      ],
+      "nif": "503093190"
+    },
+    {
+      "slug": "fraunhofer-portugal",
+      "nome": "Fraunhofer Portugal",
+      "padroes": [
+        "fraunhofer portugal"
+      ],
+      "nif": "508782252"
+    },
+    {
+      "slug": "isq",
+      "nome": "ISQ",
+      "padroes": [
+        "instituto de soldadura e qualidade"
+      ],
+      "nif": "500140022"
+    },
+    {
+      "slug": "lip",
+      "nome": "LIP",
+      "padroes": [
+        "laboratorio de instrumentacao e fisica experimental de particulas"
+      ],
+      "nif": "501694650"
+    },
+    {
+      "slug": "citeve",
+      "nome": "CITEVE",
+      "padroes": [
+        "\\bciteve\\b",
+        "centro tecnologico das industrias textil e do vestuario"
+      ],
+      "nif": "502201886"
+    },
+    {
+      "slug": "ctcv",
+      "nome": "CTCV",
+      "padroes": [
+        "\\bctcv\\b",
+        "centro tecnologico da ceramica e do vidro"
+      ],
+      "nif": "501632174"
+    },
+    {
+      "slug": "ipn",
+      "nome": "IPN",
+      "padroes": [
+        "instituto pedro nunes"
+      ],
+      "nif": "510345271"
+    },
+    {
+      "slug": "inov",
+      "nome": "INOV INESC Inovação",
+      "padroes": [
+        "inov inesc inovacao",
+        "instituto de novas tecnologias"
+      ],
+      "nif": "505002892"
+    }
   ]
 }

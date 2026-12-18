@@ -39,11 +39,11 @@ jobs:
           restore-keys: base-
       - name: Gerar dados por concelho
         run: python pipeline/base_contratos.py --todos
-      - name: Dados de CoLABs e ENESII (site em /colabs/)
+      - name: Dados de CoLABs e CTIs (site em /colabs/)
         timeout-minutes: 40
         continue-on-error: true
         run: python -u colabs/pipeline/colabs.py
-      - name: Financiamento de CoLABs e ENESII (PRR, Portugal 2030, Horizonte)
+      - name: Financiamento de CoLABs e CTIs (PRR, Portugal 2030, Horizonte)
         timeout-minutes: 30
         continue-on-error: true
         run: python -u colabs/pipeline/financiamento.py
@@ -66,7 +66,7 @@ jobs:
         run: python -u pipeline/extra.py
       - name: Páginas por concelho (Google e partilha), imagens, feeds e sitemap
         run: python pipeline/paginas.py
-      - name: Juntar o site de CoLABs e ENESII
+      - name: Juntar o site de CoLABs e CTIs
         run: mkdir -p site/colabs && cp -r colabs/site/. site/colabs/
       - name: Guardar ficheiros descarregados para a próxima vez
         if: always()

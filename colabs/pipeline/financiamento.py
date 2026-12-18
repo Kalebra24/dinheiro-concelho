@@ -1,4 +1,4 @@
-"""Financiamento público de CoLABs e ENESII, cruzado pelo NIF com dados abertos:
+"""Financiamento público de CoLABs e CTIs, cruzado pelo NIF com dados abertos:
   - PRR (Estrutura de Missão Recuperar Portugal, dados.gov.pt);
   - Portugal 2030 (AD&C, dados.gov.pt);
   - Horizonte Europa e Horizonte 2020 (CORDIS, Comissão Europeia).

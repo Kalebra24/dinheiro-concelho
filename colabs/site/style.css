@@ -25,7 +25,7 @@ h2{font-size:1.2rem;margin:2rem 0 .75rem}
 .ent h3{margin:.3rem 0;font-size:1.05rem;line-height:1.25}
 .ent small{color:var(--suave)}
 .etq{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.1rem .5rem;border-radius:4px;background:var(--lima);color:#1d2b00}
-.etq.enesii{background:var(--azul);color:#fff}
+.etq.cti{background:var(--azul);color:#fff}
 .barra{height:6px;background:var(--linha);border-radius:3px;margin:.6rem 0 .2rem;overflow:hidden}
 .barra i{display:block;height:100%;background:var(--ambar)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem}
