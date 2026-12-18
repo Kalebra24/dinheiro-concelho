@@ -65,11 +65,11 @@ async function inicio() {
     </div>
     <div class="grelha" id="grelha"></div>`;
   const desenhar = () => {
-    const lista = ents.filter((e) => (!tipo || e.tipo === tipo) && (!q || e.nome.toLowerCase().includes(q)))
+    const lista = ents.filter((e) => (!tipo || e.tipos.includes(tipo)) && (!q || e.nome.toLowerCase().includes(q)))
       .sort((a, b) => (b.v_compra + b.v_vende) - (a.v_compra + a.v_vende));
     document.getElementById("grelha").innerHTML = lista.map((e) => `
       <a class="ent" href="?e=${encodeURIComponent(e.slug)}">
-        <span class="etq ${e.tipo === "CTI" ? "cti" : ""}">${esc(e.tipo)}</span>
+        <span class="etq ${e.tipos[0] === "CTI" ? "cti" : ""}">${esc(e.tipo)}</span>
         <h3>${esc(e.nome)}</h3>
         <small>Compra ${eur(e.v_compra)} · ${e.n_compra} contratos<br>Ganha ${eur(e.v_vende)} · ${e.n_vende} contratos</small>
         <div class="barra" title="Ajuste direto: ${pct(e.ad)} do valor comprado"><i style="width:${pct(e.ad)}"></i></div>
@@ -164,9 +164,9 @@ async function entidade(slug) {
   };
   $app.innerHTML = `
     <a class="voltar" href="./">← Todas as entidades</a>
-    <span class="etq ${d.tipo === "CTI" ? "cti" : ""}">${esc(d.tipo)}</span>
+    <span class="etq ${d.tipos[0] === "CTI" ? "cti" : ""}">${esc(d.tipo)}</span>
     <h1>${esc(d.nome)}</h1>
-    <p class="lead">${d.nif ? "NIF " + esc(d.nif) + ". " : ""}Contratos públicos registados no Portal BASE, em dois papéis.</p>
+    <p class="lead">${d.nome_legal && d.nome_legal.toLowerCase() !== d.nome.toLowerCase() ? esc(d.nome_legal) + ". " : ""}${d.nif ? "NIF " + esc(d.nif) + ". " : ""}${d.ani ? `<a href="${esc(d.ani)}" target="_blank" rel="noopener">Ficha na ANI</a>. ` : ""}Contratos públicos registados no Portal BASE, em dois papéis.</p>
     <div class="abas" role="tablist">
       <button role="tab" data-p="compra" aria-selected="${papel === "compra"}">O que compra (${d.compra.length})</button>
       <button role="tab" data-p="vende" aria-selected="${papel === "vende"}">O que ganha (${d.vende.length})</button>

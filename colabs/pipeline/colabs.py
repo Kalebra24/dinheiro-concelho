@@ -25,7 +25,6 @@ import base_contratos as b  # noqa: E402  (reutiliza leitura e normalização do
 
 SAIDA = RAIZ / "colabs" / "site" / "data"
 CFG = Path(__file__).resolve().parent / "entidades.json"
-RE_COLAB = re.compile(r"laboratorio colaborativo|\bcolab\b")
 MIN_CONTRATOS = 1
 # Mesma disposição de colunas do site dos concelhos (as regras do CCP em sinais.js dependem dela).
 COLUNAS = ["data", "valor", "procedimento", "nif_outra_parte", "outra_parte", "objeto", "id_base",
@@ -38,32 +37,18 @@ def slug(txt: str) -> str:
 
 
 class Registo:
+    """Entidades das listas da ANI (CTIs e CoLABs), reconhecidas pelo NIF; sem NIF, pelo padrão de nome."""
+
     def __init__(self) -> None:
-        cfg = json.loads(CFG.read_text())
-        self.fixas = []
-        for e in cfg["cti"]:
-            self.fixas.append({**e, "tipo": "CTI", "rx": [re.compile(p) for p in e["padroes"]]})
-        self.por_nif: dict[str, dict] = {e["nif"]: e for e in self.fixas if e.get("nif")}
-        self.descobertas: dict[str, dict] = {}   # CoLABs descobertos por NIF
+        cfg = json.loads(CFG.read_text())["entidades"]
+        self.por_nif = {e["nif"]: e for e in cfg if e.get("nif")}
+        self.por_nome = [(re.compile("|".join(e["padroes"])), e) for e in cfg if not e.get("nif") and e.get("padroes")]
 
     def identificar(self, nif: str, nome: str) -> dict | None:
-        if nif and nif in self.por_nif:
+        if nif in self.por_nif:
             return self.por_nif[nif]
-        if nif and nif in self.descobertas:
-            return self.descobertas[nif]
         n = b.norm(nome)
-        if not n:
-            return None
-        for e in self.fixas:
-            if any(r.search(n) for r in e["rx"]):
-                if nif:
-                    self.por_nif[nif] = e
-                return e
-        if nif.startswith(("5", "6", "9")) and RE_COLAB.search(n):
-            e = {"slug": slug(nome), "nome": nome.strip(), "tipo": "CoLAB"}
-            self.descobertas[nif] = e
-            return e
-        return None
+        return next((e for rx, e in self.por_nome if rx.search(n)), None) if n else None
 
 
 def processar(caminhos: list[Path], reg: Registo) -> dict[str, dict]:
@@ -101,9 +86,11 @@ def processar(caminhos: list[Path], reg: Registo) -> dict[str, dict]:
                             round(base, 2) if base else None, round(efetivo, 2) if efetivo else None,
                             b.contar_concorrentes(g("concorrentes")), b.texto(g("tipo"), 60),
                             "", "", "", "", b.texto(g("base_legal"), 160), b.texto(g("procedimento"), 80)]
-                d = ents.setdefault(e["slug"], {"meta": e, "nifs": collections.Counter(), "compra": {}, "vende": {}})
+                d = ents.setdefault(e["slug"], {"meta": e, "nifs": collections.Counter(), "nomes": collections.Counter(), "compra": {}, "vende": {}})
                 if nif:
                     d["nifs"][nif] += 1
+                if nome:
+                    d["nomes"][nome.strip()] += 1
                 chave = linha_ct[6] or f"{data}|{valor}|{nif2}|{linha_ct[5][:40]}"
                 d[papel][chave] = linha_ct
     return ents
@@ -120,20 +107,21 @@ def escrever(ents: dict[str, dict]) -> None:
         vende = sorted(d["vende"].values(), key=lambda x: x[0])
         if len(compra) + len(vende) < MIN_CONTRATOS:
             continue
-        doc = {"slug": s, "nome": d["meta"]["nome"], "tipo": d["meta"]["tipo"],
+        doc = {"slug": s, "nome": d["meta"]["nome"], "tipos": d["meta"]["tipos"], "tipo": " e ".join(d["meta"]["tipos"]),
+               "nome_legal": d["nomes"].most_common(1)[0][0] if d["nomes"] else "", "ani": d["meta"].get("ani", ""),
                "nif": d["nifs"].most_common(1)[0][0] if d["nifs"] else "",
                "atualizado": hoje, "fonte": "Portal BASE (IMPIC), via dados.gov.pt",
                "colunas": COLUNAS, "compra": compra, "vende": vende}
         (SAIDA / f"{s}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
         vc, vv = sum(x[1] for x in compra), sum(x[1] for x in vende)
         ad = sum(x[1] for x in compra if x[2] == "Ajuste direto")
-        indice.append({"slug": s, "nome": doc["nome"], "tipo": doc["tipo"], "nif": doc["nif"],
+        indice.append({"slug": s, "nome": doc["nome"], "tipo": doc["tipo"], "tipos": doc["tipos"], "nif": doc["nif"],
                        "n_compra": len(compra), "v_compra": round(vc), "ad": round(ad / vc, 3) if vc else 0,
                        "n_vende": len(vende), "v_vende": round(vv),
                        "anos": [min(x[0][:4] for x in compra + vende), max(x[0][:4] for x in compra + vende)]})
     (SAIDA / "index.json").write_text(json.dumps({"atualizado": hoje, "entidades": indice}, ensure_ascii=False, indent=1))
     for e in sorted(indice, key=lambda e: -(e["v_compra"] + e["v_vende"])):
-        print(f'  {e["tipo"]:6} {e["nome"][:60]:60} nif={e["nif"] or "?":9} compra={e["n_compra"]}/{e["v_compra"]} vende={e["n_vende"]}/{e["v_vende"]}')
+        print(f'  {e["tipo"]:10} {e["nome"][:50]:50} nif={e["nif"] or "?":9} compra={e["n_compra"]}/{e["v_compra"]} vende={e["n_vende"]}/{e["v_vende"]}')
     print(f"{len(indice)} entidades escritas")
 
 
