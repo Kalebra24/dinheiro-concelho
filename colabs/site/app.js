@@ -101,8 +101,11 @@ async function entidade(slug) {
   document.title = `${d.nome}: contratos públicos`;
   document.getElementById("atualizado").textContent = d.atualizado;
   let papel = d.compra.length >= d.vende.length ? "compra" : "vende", limite = 25, ordem = [0, -1];
+  const anos = [...new Set([...d.compra, ...d.vende].map((c) => c[0].slice(0, 4)))].sort();
+  let de = anos[0], ate = anos[anos.length - 1];
+  const noPeriodo = (c) => c[0].slice(0, 4) >= de && c[0].slice(0, 4) <= ate;
   const desenhar = () => {
-    const cs = d[papel], outra = papel === "compra" ? "Fornecedores" : "Entidades públicas que contrataram";
+    const todos = d[papel], cs = todos.filter(noPeriodo), outra = papel === "compra" ? "Fornecedores" : "Entidades públicas que contrataram";
     const total = soma(cs, (c) => c[1]), ad = soma(cs.filter((c) => c[2] === "Ajuste direto"), (c) => c[1]);
     const unico = cs.filter((c) => c[12] === 1).length;
     const porOutra = agrupar(cs, (c) => c[3] || c[4], (c) => c[4]);
@@ -110,7 +113,13 @@ async function entidade(slug) {
     const proc = agrupar(cs, (c) => c[2], (c) => c[2]);
     const areas = agrupar(cs, (c) => c[7], (c) => c[7]);
     const ordenados = [...cs].sort((a, b) => (a[ordem[0]] > b[ordem[0]] ? 1 : -1) * ordem[1]);
-    const sn = calcularSinais(cs, papel);
+    // Os sinais olham para trás (limite de 3 anos): calculam-se sobre todos os contratos e mostram-se os do período.
+    const sn = calcularSinais(todos, papel);
+    sn.limite113 = sn.limite113.filter((x) => noPeriodo(x.c));
+    sn.fracionamento = sn.fracionamento.filter((f) => noPeriodo(f.contratos[0]));
+    sn.derrapagem = sn.derrapagem.filter(noPeriodo);
+    sn.unico = sn.unico.filter(noPeriodo);
+    sn.concentracao = calcularSinais(cs, papel).concentracao;
     const marcados = new Set([...sn.limite113.map((x) => x.c), ...sn.fracionamento.flatMap((x) => x.contratos), ...sn.derrapagem, ...sn.unico]);
     const li = (c, extra) => `<li>${esc(c[4])}: ${eur(c[1])} em ${esc(c[0].slice(0, 4))}${extra ? ", " + extra : ""} ${baseUrl(c[6]) ? `<a href="${baseUrl(c[6])}" target="_blank" rel="noopener">BASE</a>` : ""}</li>`;
     const cartao = (t, desc, n, itens) => n ? `<details class="sinal"><summary><b>${n}</b> ${t}</summary><p>${desc}</p><ul>${itens}</ul></details>` : "";
@@ -161,7 +170,13 @@ async function entidade(slug) {
     <div class="abas" role="tablist">
       <button role="tab" data-p="compra" aria-selected="${papel === "compra"}">O que compra (${d.compra.length})</button>
       <button role="tab" data-p="vende" aria-selected="${papel === "vende"}">O que ganha (${d.vende.length})</button>
-    </div><div id="corpo"></div>`;
+    </div>
+    <div class="filtros periodo"><label>De <select id="de"></select></label><label>até <select id="ate"></select></label></div>
+    <div id="corpo"></div>`;
+  const opts = (sel, v) => { sel.innerHTML = anos.map((a) => `<option ${a === v ? "selected" : ""}>${a}</option>`).join(""); };
+  opts(document.getElementById("de"), de); opts(document.getElementById("ate"), ate);
+  document.getElementById("de").addEventListener("change", (ev) => { de = ev.target.value; if (de > ate) { ate = de; opts(document.getElementById("ate"), ate); } limite = 25; desenhar(); });
+  document.getElementById("ate").addEventListener("change", (ev) => { ate = ev.target.value; if (ate < de) { de = ate; opts(document.getElementById("de"), de); } limite = 25; desenhar(); });
   document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => {
     papel = b.dataset.p; limite = 25;
     document.querySelectorAll(".abas button").forEach((x) => x.setAttribute("aria-selected", x === b));
