@@ -190,18 +190,21 @@ function blocoFinanciamento(f) {
   if (!f || !(f.prr?.length || f.pt2030?.operacoes?.length || f.horizonte?.length)) {
     return '<section class="painel fin"><h2>Financiamento público</h2><p class="vazio">Sem projetos PRR, Portugal 2030 ou Horizonte registados para este NIF.</p></section>';
   }
-  const prr = f.prr || [], pt = f.pt2030?.operacoes || [], hz = f.horizonte || [];
+  const prrTodos = f.prr || [], prr = prrTodos.filter((x) => !/fornecedor/i.test(x.papel)), pt = f.pt2030?.operacoes || [], hz = f.horizonte || [];
   const sp = (a, i) => a.reduce((t, x) => t + (Array.isArray(x) ? x[i] : 0), 0);
   const kp = (valor, rot) => `<div class="kpi"><b>${valor}</b><span>${rot}</span></div>`;
   const tabela = (cab, linhas) => `<div class="tabela-wrap"><table><thead><tr>${cab.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`;
   let h = `<section class="painel fin"><h2>Financiamento público</h2>
-    <p class="aviso">Cruzado pelo NIF com dados abertos. Valores aprovados ou contratados, não necessariamente pagos; não se somam aos contratos do BASE.</p><div class="kpis">`;
-  if (prr.length) h += kp(eur(prr.reduce((t, x) => t + x.contratado, 0)), `PRR contratado (${prr.length} projetos, ${eur(prr.reduce((t, x) => t + x.pago, 0))} pagos)`);
+    <p class="aviso">Cruzado pelo NIF com dados abertos. Valores aprovados ou contratados, não necessariamente pagos; não se somam aos contratos do BASE. Nos projetos em consórcio (por exemplo agendas mobilizadoras) cada beneficiário final tem o seu valor; o total do projeto é a soma de todos.</p><div class="kpis">`;
+  const prrCons = prr.filter((x) => (x.n_benef || 1) > 1);
+  const nForn = prrTodos.length - prr.length;
+  if (prr.length) h += kp(eur(prr.reduce((t, x) => t + x.contratado, 0)), `PRR contratado como beneficiário final (${prr.length} projetos${nForn ? `; fora ${nForn} em que é só fornecedor` : ""}, ${eur(prr.reduce((t, x) => t + x.pago, 0))} pagos)`);
+  if (prrCons.length) h += kp(eur(prrCons.reduce((t, x) => t + x.contratado, 0)), `dos quais em consórcio: ${prrCons.length} projetos com 2 ou mais beneficiários finais`);
   if (pt.length) h += kp(eur(sp(pt, 4)), `Portugal 2030, fundo aprovado (${pt.length} operações, ${eur(sp(pt, 5))} pagos)`);
   if (hz.length) h += kp(eur(hz.reduce((t, x) => t + x.contribuicao, 0)), `Horizonte, contribuição da UE (${hz.length} projetos)`);
   h += "</div>";
-  if (prr.length) h += `<h3>PRR</h3>` + tabela(["Projeto", "Papel", "Contratado", "Pago", "Conclusão"], prr.slice(0, 10).map((x) =>
-    `<tr><td>${esc(x.projeto || x.codigo)}</td><td>${esc(x.papel)}</td><td class="n">${eur(x.contratado)}</td><td class="n">${eur(x.pago)}</td><td>${esc(x.conclusao)}</td></tr>`));
+  if (prr.length) h += `<h3>PRR</h3>` + tabela(["Projeto", "Papel", "Beneficiários", "Contratado", "Pago", "Conclusão"], prr.slice(0, 10).map((x) =>
+    `<tr><td>${esc(x.projeto || x.codigo)}</td><td>${esc(x.papel)}</td><td>${x.n_benef > 1 ? `${x.n_benef} (projeto: ${eur(x.total_projeto)})` : "1"}</td><td class="n">${eur(x.contratado)}</td><td class="n">${eur(x.pago)}</td><td>${esc(x.conclusao)}</td></tr>`));
   if (pt.length) h += `<h3>Portugal 2030</h3>` + tabela(["Operação", "Programa", "Fundo aprovado", "Fundo pago", "Estado"], pt.slice(0, 10).map((x) =>
     `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="n">${eur(x[4])}</td><td class="n">${eur(x[5])}</td><td>${esc(x[6])}</td></tr>`));
   if (hz.length) h += `<h3>Horizonte Europa e Horizonte 2020</h3>` + tabela(["Projeto", "Programa", "Papel", "Contribuição UE", "Período"], hz.slice(0, 10).map((x) =>
