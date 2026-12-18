@@ -42,7 +42,7 @@ class Registo:
         cfg = json.loads(CFG.read_text())
         self.fixas = []
         for e in cfg["enesii"]:
-            self.fixas.append({**e, "tipo": "ENESII", "rx": [re.compile(p) for p in e["padroes"]]})
+            self.fixas.append({**e, "tipo": "ENESII", "rx": [re.compile(p) for p in e.get("padroes", [])]})
         self.por_nif: dict[str, dict] = {e["nif"]: e for e in self.fixas if e.get("nif")}
         self.descobertas: dict[str, dict] = {}   # CoLABs descobertos por NIF
 

@@ -1,21 +1,254 @@
 {
-  "_nota": "Lista editável. 'nif' é opcional: se faltar, a entidade é reconhecida pelos padrões de nome (regex sobre o nome sem acentos e em minúsculas). Os CoLABs são ainda descobertos automaticamente por nomes com 'Laboratório Colaborativo' ou 'CoLAB'. Confirmar cada entidade em https://www.base.gov.pt antes de a fixar com NIF.",
+  "_nota": "Lista editável. 'nif' (confirmado nos dados do BASE ou na lista oficial de entidades reconhecidas em I&D, 23/09/2024) tem prioridade; sem NIF, a entidade é reconhecida pelos padrões de nome. Os CoLABs são descobertos automaticamente por nomes com 'Laboratório Colaborativo' ou 'CoLAB'. Laboratórios Associados, CoLABs e centros tecnológicos do SCTN não constam dessa lista oficial porque são reconhecidos automaticamente.",
   "enesii": [
-    {"slug": "inesc-tec", "nome": "INESC TEC", "padroes": ["\\binesc tec\\b", "inesc tecnologia e ciencia"]},
-    {"slug": "inesc-id", "nome": "INESC-ID", "padroes": ["\\binesc[ -]id\\b", "inesc investigacao e desenvolvimento em lisboa"]},
-    {"slug": "ist-id", "nome": "IST-ID", "padroes": ["\\bist[ -]id\\b", "associacao do instituto superior tecnico para a investigacao"]},
-    {"slug": "inegi", "nome": "INEGI", "padroes": ["\\binegi\\b", "instituto de ciencia e inovacao em engenharia mecanica"]},
-    {"slug": "ceiia", "nome": "CEiiA", "padroes": ["\\bceiia\\b", "centro de engenharia e desenvolvimento de produto"]},
-    {"slug": "inl", "nome": "INL", "padroes": ["laboratorio iberico internacional de nanotecnologia", "\\binl\\b.*nanotecnologia"]},
-    {"slug": "i3s", "nome": "i3S", "padroes": ["\\bi3s\\b", "instituto de investigacao e inovacao em saude"]},
-    {"slug": "imm", "nome": "iMM", "padroes": ["instituto de medicina molecular"]},
-    {"slug": "itqb", "nome": "ITQB NOVA", "padroes": ["instituto de tecnologia quimica e biologica"]},
-    {"slug": "fraunhofer-portugal", "nome": "Fraunhofer Portugal", "padroes": ["fraunhofer portugal"]},
-    {"slug": "isq", "nome": "ISQ", "padroes": ["instituto de soldadura e qualidade"]},
-    {"slug": "lip", "nome": "LIP", "padroes": ["laboratorio de instrumentacao e fisica experimental de particulas"]},
-    {"slug": "citeve", "nome": "CITEVE", "padroes": ["\\bciteve\\b", "centro tecnologico das industrias textil e do vestuario"]},
-    {"slug": "ctcv", "nome": "CTCV", "padroes": ["\\bctcv\\b", "centro tecnologico da ceramica e do vidro"]},
-    {"slug": "ipn", "nome": "IPN", "padroes": ["instituto pedro nunes"]},
-    {"slug": "inov", "nome": "INOV INESC Inovação", "padroes": ["inov inesc inovacao", "instituto de novas tecnologias"]}
+    {
+      "slug": "inesc-tec",
+      "nome": "INESC TEC",
+      "padroes": [
+        "\\binesc tec\\b",
+        "inesc tecnologia e ciencia"
+      ],
+      "nif": "504441361"
+    },
+    {
+      "slug": "inesc-id",
+      "nome": "INESC-ID",
+      "padroes": [
+        "\\binesc[ -]id\\b",
+        "inesc investigacao e desenvolvimento em lisboa"
+      ],
+      "nif": "504547593"
+    },
+    {
+      "slug": "ist-id",
+      "nome": "IST-ID",
+      "padroes": [
+        "\\bist[ -]id\\b",
+        "associacao do instituto superior tecnico para a investigacao"
+      ],
+      "nif": "509830072"
+    },
+    {
+      "slug": "inegi",
+      "nome": "INEGI",
+      "padroes": [
+        "\\binegi\\b",
+        "instituto de ciencia e inovacao em engenharia mecanica"
+      ],
+      "nif": "501814957"
+    },
+    {
+      "slug": "ceiia",
+      "nome": "CEiiA",
+      "padroes": [
+        "\\bceiia\\b",
+        "centro de engenharia e desenvolvimento de produto"
+      ],
+      "nif": "504689878"
+    },
+    {
+      "slug": "inl",
+      "nome": "INL",
+      "padroes": [
+        "laboratorio iberico internacional de nanotecnologia",
+        "\\binl\\b.*nanotecnologia"
+      ]
+    },
+    {
+      "slug": "i3s",
+      "nome": "i3S",
+      "padroes": [
+        "\\bi3s\\b",
+        "instituto de investigacao e inovacao em saude"
+      ],
+      "nif": "515769053"
+    },
+    {
+      "slug": "imm",
+      "nome": "iMM",
+      "padroes": [
+        "instituto de medicina molecular"
+      ],
+      "nif": "506134466"
+    },
+    {
+      "slug": "itqb",
+      "nome": "ITQB NOVA",
+      "padroes": [
+        "instituto de tecnologia quimica e biologica"
+      ],
+      "nif": "503093190"
+    },
+    {
+      "slug": "fraunhofer-portugal",
+      "nome": "Fraunhofer Portugal",
+      "padroes": [
+        "fraunhofer portugal"
+      ],
+      "nif": "508782252"
+    },
+    {
+      "slug": "isq",
+      "nome": "ISQ",
+      "padroes": [
+        "instituto de soldadura e qualidade"
+      ],
+      "nif": "500140022"
+    },
+    {
+      "slug": "lip",
+      "nome": "LIP",
+      "padroes": [
+        "laboratorio de instrumentacao e fisica experimental de particulas"
+      ],
+      "nif": "501694650"
+    },
+    {
+      "slug": "citeve",
+      "nome": "CITEVE",
+      "padroes": [
+        "\\bciteve\\b",
+        "centro tecnologico das industrias textil e do vestuario"
+      ],
+      "nif": "502201886"
+    },
+    {
+      "slug": "ctcv",
+      "nome": "CTCV",
+      "padroes": [
+        "\\bctcv\\b",
+        "centro tecnologico da ceramica e do vidro"
+      ],
+      "nif": "501632174"
+    },
+    {
+      "slug": "ipn",
+      "nome": "IPN",
+      "padroes": [
+        "instituto pedro nunes"
+      ],
+      "nif": "510345271"
+    },
+    {
+      "slug": "inov",
+      "nome": "INOV INESC Inovação",
+      "padroes": [
+        "inov inesc inovacao",
+        "instituto de novas tecnologias"
+      ],
+      "nif": "505002892"
+    },
+    {
+      "slug": "adisa",
+      "nome": "ADISA",
+      "nif": "502810149",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "advid",
+      "nome": "ADVID",
+      "nif": "501263055",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "aidfm",
+      "nome": "AIDFM",
+      "nif": "503218111",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "arcp",
+      "nome": "ARCP",
+      "nif": "507958713",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "blc3",
+      "nome": "Associação BLC3",
+      "nif": "509402267",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "centro-medicina-p5",
+      "nome": "Associação Centro de Medicina P5",
+      "nif": "515229296",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "cebal",
+      "nome": "CEBAL",
+      "nif": "509833195",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "centi",
+      "nome": "CeNTI",
+      "nif": "507682734",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "ccti",
+      "nome": "Centro de Competências para o Tomate Industrial",
+      "nif": "513470697",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "cvr",
+      "nome": "CVR",
+      "nif": "505812657",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "fciencias-id",
+      "nome": "FCiências.ID",
+      "nif": "514187808",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "idad",
+      "nome": "IDAD",
+      "nif": "502975202",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "raiz",
+      "nome": "RAÍZ",
+      "nif": "503536890",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "ispg",
+      "nome": "ISPG",
+      "nif": "510615759",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "piep",
+      "nome": "PIEP",
+      "nif": "504943782",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    },
+    {
+      "slug": "prodeq",
+      "nome": "PRODEQ",
+      "nif": "505413485",
+      "padroes": [],
+      "origem": "Lista de entidades reconhecidas em I&D (23/09/2024)"
+    }
   ]
 }
