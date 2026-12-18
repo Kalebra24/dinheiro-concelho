@@ -55,26 +55,45 @@ def pt2030(nifs: set[str]) -> dict[str, dict]:
     return pt.pt2030([{"nif": n} for n in nifs], ex.obter, ex.CACHE)
 
 
-def _csv_zip(url: str, nome: str) -> pd.DataFrame:
+def _csv_zip(url: str, nome: str, colunas: list[str]) -> pd.DataFrame:
+    """Lê um CSV do zip do CORDIS. Alguns campos de texto trazem ';' sem aspas, o que desalinha a linha
+    (o pandas falha com "Expected 23 fields"). As primeiras 4 colunas leem-se do início da linha, as
+    restantes do fim, e o título (no project.csv) fica com o que sobra no meio."""
+    import csv
     ex.CACHE.mkdir(parents=True, exist_ok=True)
     destino = ex.CACHE / (re.sub(r"\W", "_", url.rsplit("/", 1)[1]))
     if not destino.exists() or time.time() - destino.stat().st_mtime > 7 * 864e3:
         destino.write_bytes(ex.obter(url, timeout=(15, 900)).content)
-    with zipfile.ZipFile(destino) as z:
-        with z.open(nome) as f:
-            return pd.read_csv(io.BytesIO(f.read()), sep=";", dtype=str)
+    with zipfile.ZipFile(destino) as z, z.open(nome) as f:
+        leitor = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""), delimiter=";")
+        cab = next(leitor)
+        n = len(cab)
+        pos = {c: cab.index(c) for c in colunas}
+        linhas, tortas = [], 0
+        for row in leitor:
+            if len(row) < n:
+                continue
+            tortas += len(row) > n
+            linha = {}
+            for c, i in pos.items():
+                if c == "title" and i == 3:
+                    linha[c] = ";".join(row[3:len(row) - (n - 4)])
+                else:
+                    linha[c] = row[i] if i <= 3 or len(row) == n else row[i - n]
+            linhas.append(linha)
+    print(f"  {nome}: {len(linhas)} linhas, {tortas} com ';' a mais; colunas: {cab[:12]}", flush=True)
+    return pd.DataFrame(linhas, columns=colunas)
 
 
 def horizonte(nifs: set[str]) -> dict[str, list]:
     out: dict[str, list] = {}
     for programa, url in CORDIS.items():
         try:
-            org = _csv_zip(url, "organization.csv")
-            proj = _csv_zip(url, "project.csv")
+            org = _csv_zip(url, "organization.csv", ["projectID", "projectAcronym", "vatNumber", "country", "role", "ecContribution"])
+            proj = _csv_zip(url, "project.csv", ["id", "title", "startDate", "endDate"])
         except Exception as e:  # noqa: BLE001
             print(f"  {programa}: ERRO {type(e).__name__}: {e}", file=sys.stderr)
             continue
-        print(f"  {programa}: organization {org.shape}, project {proj.shape}; colunas org: {list(org.columns)[:14]}")
         org["nif"] = org["vatNumber"].fillna("").str.replace(r"\D", "", regex=True)
         org = org[(org["country"] == "PT") & org["nif"].isin(nifs)]
         proj = proj.drop_duplicates("id").set_index("id")
