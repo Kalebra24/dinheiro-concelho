@@ -122,7 +122,7 @@ async function entidade(slug) {
         sn.fracionamento.slice(0, 6).map((f) => `<li>${esc(f.nome)}: ${f.contratos.length} contratos, ${eur(f.soma)} no total (limite ${eur(f.limite)})</li>`).join(""))}
       ${cartao("custaram mais do que o contratado", "Preço efetivo mais de 10% (e 5 000 €) acima do contratado.", sn.derrapagem.length,
         sn.derrapagem.slice(0, 6).map((c) => li(c, `+${eur(c[11] - c[1])}`)).join(""))}
-      ${cartao("com um só concorrente, sem ser ajuste direto", "Concursos ou consultas de 20 000 € ou mais em que só uma proposta foi registada.", sn.unico.length,
+      ${cartao("concursos com um só concorrente", "Concursos de 20 000 € ou mais em que só uma proposta foi registada.", sn.unico.length,
         sn.unico.slice(0, 6).map((c) => li(c, esc(c[2]))).join(""))}
       ${sn.concentracao ? `<details class="sinal" open><summary><b>1</b> fornecedor concentra ${pct(sn.concentracao.parte)} do valor</summary><p>${esc(sn.concentracao.nome)}: ${sn.concentracao.n} contratos, ${eur(sn.concentracao.v)}.</p></details>` : ""}
     </section>` : "";
