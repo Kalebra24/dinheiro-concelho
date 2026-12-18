@@ -1,21 +1,648 @@
 {
-  "_nota": "Lista editável. 'nif' é opcional: se faltar, a entidade é reconhecida pelos padrões de nome (regex sobre o nome sem acentos e em minúsculas). Os CoLABs são ainda descobertos automaticamente por nomes com 'Laboratório Colaborativo' ou 'CoLAB'. Confirmar cada entidade em https://www.base.gov.pt antes de a fixar com NIF.",
-  "enesii": [
-    {"slug": "inesc-tec", "nome": "INESC TEC", "padroes": ["\\binesc tec\\b", "inesc tecnologia e ciencia"]},
-    {"slug": "inesc-id", "nome": "INESC-ID", "padroes": ["\\binesc[ -]id\\b", "inesc investigacao e desenvolvimento em lisboa"]},
-    {"slug": "ist-id", "nome": "IST-ID", "padroes": ["\\bist[ -]id\\b", "associacao do instituto superior tecnico para a investigacao"]},
-    {"slug": "inegi", "nome": "INEGI", "padroes": ["\\binegi\\b", "instituto de ciencia e inovacao em engenharia mecanica"]},
-    {"slug": "ceiia", "nome": "CEiiA", "padroes": ["\\bceiia\\b", "centro de engenharia e desenvolvimento de produto"]},
-    {"slug": "inl", "nome": "INL", "padroes": ["laboratorio iberico internacional de nanotecnologia", "\\binl\\b.*nanotecnologia"]},
-    {"slug": "i3s", "nome": "i3S", "padroes": ["\\bi3s\\b", "instituto de investigacao e inovacao em saude"]},
-    {"slug": "imm", "nome": "iMM", "padroes": ["instituto de medicina molecular"]},
-    {"slug": "itqb", "nome": "ITQB NOVA", "padroes": ["instituto de tecnologia quimica e biologica"]},
-    {"slug": "fraunhofer-portugal", "nome": "Fraunhofer Portugal", "padroes": ["fraunhofer portugal"]},
-    {"slug": "isq", "nome": "ISQ", "padroes": ["instituto de soldadura e qualidade"]},
-    {"slug": "lip", "nome": "LIP", "padroes": ["laboratorio de instrumentacao e fisica experimental de particulas"]},
-    {"slug": "citeve", "nome": "CITEVE", "padroes": ["\\bciteve\\b", "centro tecnologico das industrias textil e do vestuario"]},
-    {"slug": "ctcv", "nome": "CTCV", "padroes": ["\\bctcv\\b", "centro tecnologico da ceramica e do vidro"]},
-    {"slug": "ipn", "nome": "IPN", "padroes": ["instituto pedro nunes"]},
-    {"slug": "inov", "nome": "INOV INESC Inovação", "padroes": ["inov inesc inovacao", "instituto de novas tecnologias"]}
-  ]
+ "_fonte": "ANI: https://ani.pt/pesquisa-cti/ e https://ani.pt/pesquisa-colab/ (python colabs/pipeline/ani_lista.py)",
+ "entidades": [
+  {
+   "slug": "atlantic",
+   "nome": "+ATLANTIC",
+   "nif": "514925922",
+   "ani": "https://ani.pt/colab/atlantic/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "4lifelab",
+   "nome": "4LifeLAB",
+   "nif": "516557637",
+   "ani": "https://ani.pt/colab/4lifelab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "abc-colab",
+   "nome": "ABC coLAB",
+   "nif": "517039451",
+   "ani": "https://ani.pt/colab/abc-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "accelbio",
+   "nome": "AccelBio",
+   "nif": "516548123",
+   "ani": "https://ani.pt/colab/accelbio/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "advid",
+   "nome": "ADVID",
+   "nif": "501263055",
+   "ani": "https://ani.pt/colab/advid/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "aibili",
+   "nome": "AIBILI",
+   "nif": "502288957",
+   "ani": "https://ani.pt/cti/aibili/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "aquavalor",
+   "nome": "AquaValor",
+   "nif": "515134465",
+   "ani": "https://ani.pt/colab/aquavalor/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "arcp",
+   "nome": "ARCP",
+   "nif": "507958713",
+   "ani": "https://ani.pt/colab/arcp/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "asc",
+   "nome": "ASc",
+   "nif": "515432156",
+   "ani": "https://ani.pt/colab/asc/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "b2e",
+   "nome": "B2E",
+   "nif": "515194280",
+   "ani": "https://ani.pt/colab/b2e/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "bikinnov",
+   "nome": "BIKINNOV",
+   "nif": "516839268",
+   "ani": "https://ani.pt/cti/bikinnov/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "blc3",
+   "nome": "BLC3",
+   "nif": "509402267",
+   "ani": "https://ani.pt/cti/blc3/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "built-colab",
+   "nome": "BUILT CoLAB",
+   "nif": "515674036",
+   "ani": "https://ani.pt/colab/built-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "c5lab",
+   "nome": "c5Lab",
+   "nif": "",
+   "ani": "https://ani.pt/colab/c5lab/",
+   "tipos": [
+    "CoLAB"
+   ],
+   "padroes": [
+    "c5lab"
+   ]
+  },
+  {
+   "slug": "catim",
+   "nome": "CATIM",
+   "nif": "501630473",
+   "ani": "https://ani.pt/cti/catim/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "ccg-zgdv-institute",
+   "nome": "CCG/ZGDV Institute",
+   "nif": "503092584",
+   "ani": "https://ani.pt/cti/ccg/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "cecolab",
+   "nome": "CECOLAB",
+   "nif": "515544884",
+   "ani": "https://ani.pt/colab/cecolab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "ceiia-by-colab-s2ul",
+   "nome": "CEiiA by Colab (S2uL)",
+   "nif": "504689878",
+   "ani": "https://ani.pt/colab/ceiia-by-colab-s2ul/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "ceiia-oceano-e-espa-o",
+   "nome": "CEIIA OCEANO E ESPAÇO",
+   "nif": "516844156",
+   "ani": "https://ani.pt/cti/ceiia-oceano-e-espaco/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "centimfe",
+   "nome": "CENTIMFE",
+   "nif": "502593822",
+   "ani": "https://ani.pt/cti/centimfe/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "centitvc",
+   "nome": "CENTITVC",
+   "nif": "507682734",
+   "ani": "https://ani.pt/cti/centitvc/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "citeve",
+   "nome": "CITEVE",
+   "nif": "502201886",
+   "ani": "https://ani.pt/cti/citeve/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "citin",
+   "nome": "CITIN",
+   "nif": "516265350",
+   "ani": "https://ani.pt/cti/citin/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "colab-bioref",
+   "nome": "CoLAB BIOREF",
+   "nif": "515316881",
+   "ani": "https://ani.pt/colab/colab-bioref/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "colab-trials",
+   "nome": "CoLAB TRIALS",
+   "nif": "516532537",
+   "ani": "https://ani.pt/colab/colab-trials/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "colab4ageing",
+   "nome": "Colab4Ageing",
+   "nif": "516576518",
+   "ani": "https://ani.pt/colab/colab4ageing/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "colab4food",
+   "nome": "Colab4Food",
+   "nif": "515410462",
+   "ani": "https://ani.pt/colab/colab4food/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "colabor",
+   "nome": "CoLABOR",
+   "nif": "514937033",
+   "ani": "https://ani.pt/colab/colabor/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "ctcor",
+   "nome": "CTCOR",
+   "nif": "501804609",
+   "ani": "https://ani.pt/cti/ctcor/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "ctcp",
+   "nome": "CTCP",
+   "nif": "501846654",
+   "ani": "https://ani.pt/cti/ctcp/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "ctcv",
+   "nome": "CTCV",
+   "nif": "501632174",
+   "ani": "https://ani.pt/cti/ctcv/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "ctic",
+   "nome": "CTIC",
+   "nif": "502838892",
+   "ani": "https://ani.pt/cti/ctic/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "cvr",
+   "nome": "CVR",
+   "nif": "505812657",
+   "ani": "https://ani.pt/cti/cvr/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "data-colab",
+   "nome": "Data CoLAB",
+   "nif": "516540068",
+   "ani": "https://ani.pt/colab/data-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "dtx",
+   "nome": "DTx",
+   "nif": "514914980",
+   "ani": "https://ani.pt/colab/dtx/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "feedinov-colab",
+   "nome": "FeedInov CoLAB",
+   "nif": "515747955",
+   "ani": "https://ani.pt/colab/feedinov-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "fibrenamics",
+   "nome": "FIBRENAMICS",
+   "nif": "516549952",
+   "ani": "https://ani.pt/cti/fibrenamics/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "food4sustainability",
+   "nome": "Food4Sustainability",
+   "nif": "515657441",
+   "ani": "https://ani.pt/colab/food4sustainability/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "forestwise",
+   "nome": "ForestWISE",
+   "nif": "515095664",
+   "ani": "https://ani.pt/colab/forestwise/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "greencolab",
+   "nome": "GreenCoLab",
+   "nif": "514823020",
+   "ani": "https://ani.pt/colab/greencolab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "hylab",
+   "nome": "HyLab",
+   "nif": "516531719",
+   "ani": "https://ani.pt/colab/hylab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "ibet",
+   "nome": "IBET",
+   "nif": "502112255",
+   "ani": "https://ani.pt/cti/ibet/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "imm",
+   "nome": "IMM",
+   "nif": "506134466",
+   "ani": "https://ani.pt/cti/imm/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "inegi",
+   "nome": "INEGI",
+   "nif": "501814957",
+   "ani": "https://ani.pt/cti/inegi/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "inesc-mn",
+   "nome": "INESC MN",
+   "nif": "505432978",
+   "ani": "https://ani.pt/cti/inesc-mn/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "inesc-tec",
+   "nome": "INESC TEC",
+   "nif": "504441361",
+   "ani": "https://ani.pt/cti/inesc-tec/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "inov",
+   "nome": "INOV",
+   "nif": "505002892",
+   "ani": "https://ani.pt/cti/inov/",
+   "tipos": [
+    "CTI",
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "inpp",
+   "nome": "InPP",
+   "nif": "515244244",
+   "ani": "https://ani.pt/colab/inpp/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "ipn",
+   "nome": "IPN",
+   "nif": "502790610",
+   "ani": "https://ani.pt/cti/ipn/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "isq",
+   "nome": "ISQ",
+   "nif": "500140022",
+   "ani": "https://ani.pt/cti/isq/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "it",
+   "nome": "IT",
+   "nif": "502854200",
+   "ani": "https://ani.pt/cti/it/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "itecons",
+   "nome": "ITECONS",
+   "nif": "507487648",
+   "ani": "https://ani.pt/cti/itecons/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "kipt",
+   "nome": "KIPT",
+   "nif": "516434020",
+   "ani": "https://ani.pt/colab/kipt/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "login",
+   "nome": "LogIN",
+   "nif": "517270285",
+   "ani": "https://ani.pt/colab/login/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "more-colab",
+   "nome": "MORE Colab",
+   "nif": "514840960",
+   "ani": "https://ani.pt/colab/more-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "net4co2",
+   "nome": "Net4CO2",
+   "nif": "515304239",
+   "ani": "https://ani.pt/colab/net4co2/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "piep",
+   "nome": "PIEP",
+   "nif": "504943782",
+   "ani": "https://ani.pt/cti/piep/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "prochild-colab",
+   "nome": "ProChild CoLAB",
+   "nif": "515173070",
+   "ani": "https://ani.pt/colab/prochild-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "rail-colab",
+   "nome": "RAIL CoLAB",
+   "nif": "517189224",
+   "ani": "https://ani.pt/colab/rail-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "raiz",
+   "nome": "RAIZ",
+   "nif": "503536890",
+   "ani": "https://ani.pt/cti/raiz/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "s2aquacolab",
+   "nome": "S2AQUAcoLAB",
+   "nif": "516301845",
+   "ani": "https://ani.pt/colab/s2aquacolab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "seapower",
+   "nome": "SEAPOWER",
+   "nif": "516857274",
+   "ani": "https://ani.pt/cti/seapower/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "sel",
+   "nome": "SEL",
+   "nif": "515654906",
+   "ani": "https://ani.pt/colab/sel/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "sfcolab",
+   "nome": "SFCOLAB",
+   "nif": "515423556",
+   "ani": "https://ani.pt/colab/sfcolab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "star-institute",
+   "nome": "STAR INSTITUTE",
+   "nif": "516732846",
+   "ani": "https://ani.pt/cti/star-institute/",
+   "tipos": [
+    "CTI"
+   ]
+  },
+  {
+   "slug": "vectorb2b",
+   "nome": "VectorB2B",
+   "nif": "515232319",
+   "ani": "https://ani.pt/colab/vectorb2b/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "vg-colab",
+   "nome": "VG CoLAB",
+   "nif": "515754544",
+   "ani": "https://ani.pt/colab/vg-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "voh",
+   "nome": "VOH",
+   "nif": "515223956",
+   "ani": "https://ani.pt/colab/voh/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "vortex-colab",
+   "nome": "VORTEX-CoLab",
+   "nif": "515343641",
+   "ani": "https://ani.pt/colab/vortex-colab/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "water-core",
+   "nome": "WATER-CoRe",
+   "nif": "517182297",
+   "ani": "https://ani.pt/colab/water-core/",
+   "tipos": [
+    "CoLAB"
+   ]
+  },
+  {
+   "slug": "wavec-offshore-renewables",
+   "nome": "WAVEC Offshore Renewables",
+   "nif": "506358267",
+   "ani": "https://ani.pt/cti/wavec-offshore-renewables/",
+   "tipos": [
+    "CTI"
+   ]
+  }
+ ]
 }

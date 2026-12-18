@@ -52,7 +52,7 @@ async function inicio() {
   const totC = soma(ents, (e) => e.v_compra), totV = soma(ents, (e) => e.v_vende);
   $app.innerHTML = `
     <h1>Para onde vai o dinheiro da ciência aplicada?</h1>
-    <p class="lead">Quanto compram, a quem e como contratam os Laboratórios Colaborativos (CoLABs) e as Entidades Não Empresariais do Sistema de I&amp;I (ENESII), e que contratos públicos ganham.</p>
+    <p class="lead">Quanto compram, a quem e como contratam os Laboratórios Colaborativos (CoLABs) e os Centros de Tecnologia e Inovação (CTIs), e que contratos públicos ganham.</p>
     <div class="kpis">
       <div class="kpi"><b>${ents.length}</b><span>entidades com contratos no BASE</span></div>
       <div class="kpi"><b>${eur(totC)}</b><span>comprado (como adjudicante)</span></div>
@@ -60,16 +60,16 @@ async function inicio() {
       <div class="kpi"><b>${pct(totC ? soma(ents, (e) => e.ad * e.v_compra) / totC : 0)}</b><span>das compras por ajuste direto</span></div>
     </div>
     <div class="filtros" role="group" aria-label="Filtros">
-      <button data-t="" aria-pressed="true">Todas</button><button data-t="CoLAB" aria-pressed="false">CoLABs</button><button data-t="ENESII" aria-pressed="false">ENESII</button>
+      <button data-t="" aria-pressed="true">Todas</button><button data-t="CoLAB" aria-pressed="false">CoLABs</button><button data-t="CTI" aria-pressed="false">CTIs</button>
       <input type="search" placeholder="Procurar entidade…" aria-label="Procurar entidade">
     </div>
     <div class="grelha" id="grelha"></div>`;
   const desenhar = () => {
-    const lista = ents.filter((e) => (!tipo || e.tipo === tipo) && (!q || e.nome.toLowerCase().includes(q)))
+    const lista = ents.filter((e) => (!tipo || e.tipos.includes(tipo)) && (!q || e.nome.toLowerCase().includes(q)))
       .sort((a, b) => (b.v_compra + b.v_vende) - (a.v_compra + a.v_vende));
     document.getElementById("grelha").innerHTML = lista.map((e) => `
       <a class="ent" href="?e=${encodeURIComponent(e.slug)}">
-        <span class="etq ${e.tipo === "ENESII" ? "enesii" : ""}">${esc(e.tipo)}</span>
+        <span class="etq ${e.tipos[0] === "CTI" ? "cti" : ""}">${esc(e.tipo)}</span>
         <h3>${esc(e.nome)}</h3>
         <small>Compra ${eur(e.v_compra)} · ${e.n_compra} contratos<br>Ganha ${eur(e.v_vende)} · ${e.n_vende} contratos</small>
         <div class="barra" title="Ajuste direto: ${pct(e.ad)} do valor comprado"><i style="width:${pct(e.ad)}"></i></div>
@@ -164,15 +164,16 @@ async function entidade(slug) {
   };
   $app.innerHTML = `
     <a class="voltar" href="./">← Todas as entidades</a>
-    <span class="etq ${d.tipo === "ENESII" ? "enesii" : ""}">${esc(d.tipo)}</span>
+    <span class="etq ${d.tipos[0] === "CTI" ? "cti" : ""}">${esc(d.tipo)}</span>
     <h1>${esc(d.nome)}</h1>
-    <p class="lead">${d.nif ? "NIF " + esc(d.nif) + ". " : ""}Contratos públicos registados no Portal BASE, em dois papéis.</p>
+    <p class="lead">${d.nome_legal && d.nome_legal.toLowerCase() !== d.nome.toLowerCase() ? esc(d.nome_legal) + ". " : ""}${d.nif ? "NIF " + esc(d.nif) + ". " : ""}${d.ani ? `<a href="${esc(d.ani)}" target="_blank" rel="noopener">Ficha na ANI</a>. ` : ""}Contratos públicos registados no Portal BASE, em dois papéis.</p>
     <div class="abas" role="tablist">
       <button role="tab" data-p="compra" aria-selected="${papel === "compra"}">O que compra (${d.compra.length})</button>
       <button role="tab" data-p="vende" aria-selected="${papel === "vende"}">O que ganha (${d.vende.length})</button>
     </div>
     <div class="filtros periodo"><label>De <select id="de"></select></label><label>até <select id="ate"></select></label></div>
-    <div id="corpo"></div>`;
+    <div id="corpo"></div>
+    <div id="financiamento">${blocoFinanciamento(d.financiamento)}</div>`;
   const opts = (sel, v) => { sel.innerHTML = anos.map((a) => `<option ${a === v ? "selected" : ""}>${a}</option>`).join(""); };
   opts(document.getElementById("de"), de); opts(document.getElementById("ate"), ate);
   document.getElementById("de").addEventListener("change", (ev) => { de = ev.target.value; if (de > ate) { ate = de; opts(document.getElementById("ate"), ate); } limite = 25; desenhar(); });
@@ -183,6 +184,30 @@ async function entidade(slug) {
     desenhar();
   }));
   desenhar();
+}
+
+function blocoFinanciamento(f) {
+  if (!f || !(f.prr?.length || f.pt2030?.operacoes?.length || f.horizonte?.length)) {
+    return '<section class="painel fin"><h2>Financiamento público</h2><p class="vazio">Sem projetos PRR, Portugal 2030 ou Horizonte registados para este NIF.</p></section>';
+  }
+  const prr = f.prr || [], pt = f.pt2030?.operacoes || [], hz = f.horizonte || [];
+  const sp = (a, i) => a.reduce((t, x) => t + (Array.isArray(x) ? x[i] : 0), 0);
+  const kp = (valor, rot) => `<div class="kpi"><b>${valor}</b><span>${rot}</span></div>`;
+  const tabela = (cab, linhas) => `<div class="tabela-wrap"><table><thead><tr>${cab.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`;
+  let h = `<section class="painel fin"><h2>Financiamento público</h2>
+    <p class="aviso">Cruzado pelo NIF com dados abertos. Valores aprovados ou contratados, não necessariamente pagos; não se somam aos contratos do BASE.</p><div class="kpis">`;
+  if (prr.length) h += kp(eur(prr.reduce((t, x) => t + x.contratado, 0)), `PRR contratado (${prr.length} projetos, ${eur(prr.reduce((t, x) => t + x.pago, 0))} pagos)`);
+  if (pt.length) h += kp(eur(sp(pt, 4)), `Portugal 2030, fundo aprovado (${pt.length} operações, ${eur(sp(pt, 5))} pagos)`);
+  if (hz.length) h += kp(eur(hz.reduce((t, x) => t + x.contribuicao, 0)), `Horizonte, contribuição da UE (${hz.length} projetos)`);
+  h += "</div>";
+  if (prr.length) h += `<h3>PRR</h3>` + tabela(["Projeto", "Papel", "Contratado", "Pago", "Conclusão"], prr.slice(0, 10).map((x) =>
+    `<tr><td>${esc(x.projeto || x.codigo)}</td><td>${esc(x.papel)}</td><td class="n">${eur(x.contratado)}</td><td class="n">${eur(x.pago)}</td><td>${esc(x.conclusao)}</td></tr>`));
+  if (pt.length) h += `<h3>Portugal 2030</h3>` + tabela(["Operação", "Programa", "Fundo aprovado", "Fundo pago", "Estado"], pt.slice(0, 10).map((x) =>
+    `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="n">${eur(x[4])}</td><td class="n">${eur(x[5])}</td><td>${esc(x[6])}</td></tr>`));
+  if (hz.length) h += `<h3>Horizonte Europa e Horizonte 2020</h3>` + tabela(["Projeto", "Programa", "Papel", "Contribuição UE", "Período"], hz.slice(0, 10).map((x) =>
+    `<tr><td>${esc(x.projeto)}: ${esc(x.titulo)}</td><td>${esc(x.programa)}</td><td>${esc(x.papel)}</td><td class="n">${eur(x.contribuicao)}</td><td>${esc(x.inicio.slice(0, 4))}–${esc(x.fim.slice(0, 4))}</td></tr>`));
+  const mais = Math.max(prr.length, pt.length, hz.length) > 10 ? "<small>Mostram-se os 10 maiores de cada fonte.</small>" : "";
+  return h + mais + "</section>";
 }
 
 const slug = new URLSearchParams(location.search).get("e");
