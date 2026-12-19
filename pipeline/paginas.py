@@ -133,13 +133,14 @@ def caber(d: ImageDraw.ImageDraw, texto: str, maximo: int, largura_max: int, pes
     return fonte(t, peso)
 
 
-def imagem(destino: Path, titulo: str, subtitulo: str, numeros: list[tuple[str, str, str]], chamada: str) -> None:
+def imagem(destino: Path, titulo: str, subtitulo: str, numeros: list[tuple[str, str, str]], chamada: str,
+           etiqueta: str = "DINHEIRO PÚBLICO NO MEU CONCELHO") -> None:
     W, H, M = 1200, 630, 72
     img = Image.new("RGB", (W, H), BARRA)
     d = ImageDraw.Draw(img)
     # faixa cobalto à esquerda, como a borda dos KPI no site
     d.rectangle([0, 0, 14, H], fill="#2350d8")
-    d.text((M, 54), "DINHEIRO PÚBLICO NO MEU CONCELHO", font=fonte(26, 700, 100), fill=TEXTO_2)
+    d.text((M, 54), etiqueta, font=fonte(26, 700, 100), fill=TEXTO_2)
     f = caber(d, titulo, 132, W - 2 * M)
     d.text((M, 96), titulo, font=f, fill="#ffffff")
     y = 96 + f.size + 18

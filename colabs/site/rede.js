@@ -147,6 +147,9 @@ async function inicio() {
   document.getElementById("atualizado").textContent = D.atualizado;
   const anos = D.projetos.map((p) => +p[3]).filter(Boolean), min = Math.min(...anos), max = Math.max(...anos);
   F.de = min; F.ate = max;
+  // Ligação vinda da página de uma entidade: ?e=<slug> abre a vista "Por entidade" nessa entidade.
+  const pedida = new URLSearchParams(location.search).get("e");
+  if (pedida) { const i = D.organizacoes.findIndex((o) => o[4] === pedida); if (i >= 0) { ent = i; aba = "entidade"; } }
   const progs = [...new Set(D.projetos.map((p) => p[0]))];
   $app.innerHTML = `<h1>Com quem trabalham os CTIs e os CoLABs?</h1>
     <p class="lead">Rede de organizações que estiveram nos mesmos projetos europeus (Horizonte) e do PRR. Filtra por programa, tipo de parceiro e período.</p>

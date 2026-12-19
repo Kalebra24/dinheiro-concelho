@@ -32,3 +32,5 @@ Abrir http://localhost:8000/?c=501073663 (Penafiel).
 
 - `colabs/pipeline/entidades.json`: lista das entidades (nome, tipo, NIF), gerada por `python colabs/pipeline/ani_lista.py` a partir das listas da ANI (https://ani.pt/pesquisa-cti/ e https://ani.pt/pesquisa-colab/). Executar de novo quando a ANI certificar novas entidades.
 - `python colabs/pipeline/colabs.py` gera `colabs/site/data/`; o workflow semanal faz isto e copia o site para `site/colabs/`.
+- `node colabs/pipeline/indice.js` (depois do `colabs.py` e do `financiamento.py`) acrescenta ao índice, por entidade, os contratos com sinais e o dinheiro de fundos (PRR, Portugal 2030 e 2020, Horizonte), com as mesmas regras do `sinais.js`.
+- `python colabs/pipeline/paginas.py` (depois de copiar o site para `site/colabs/`) gera uma página por entidade em `colabs/e/<slug>/`, com título, descrição e imagem de partilha próprios, e acrescenta-as ao `sitemap.xml`.

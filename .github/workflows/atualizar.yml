@@ -51,6 +51,9 @@ jobs:
         timeout-minutes: 20
         continue-on-error: true
         run: python -u colabs/pipeline/rede.py
+      - name: Sinais e fundos de CoLABs e CTIs no índice
+        continue-on-error: true
+        run: node colabs/pipeline/indice.js
       - name: Ir buscar a última versão publicada (para quando uma fonte não responde)
         continue-on-error: true
         run: |
@@ -75,6 +78,9 @@ jobs:
         run: python pipeline/paginas.py
       - name: Juntar o site de CoLABs e CTIs
         run: mkdir -p site/colabs && cp -r colabs/site/. site/colabs/
+      - name: Páginas por entidade de CoLABs e CTIs (Google e partilha)
+        continue-on-error: true
+        run: python colabs/pipeline/paginas.py
       - name: Guardar ficheiros descarregados para a próxima vez
         if: always()
         uses: actions/cache/save@v4
