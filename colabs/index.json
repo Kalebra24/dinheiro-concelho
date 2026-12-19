@@ -1,0 +1,1086 @@
+{
+ "atualizado": "2026-12-19",
+ "entidades": [
+  {
+   "slug": "atlantic",
+   "nome": "+ATLANTIC",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "514925922",
+   "n_compra": 17,
+   "v_compra": 653363,
+   "ad": 0.251,
+   "n_vende": 11,
+   "v_vende": 199142,
+   "anos": [
+    "2021",
+    "2026"
+   ]
+  },
+  {
+   "slug": "4lifelab",
+   "nome": "4LifeLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "516557637",
+   "n_compra": 15,
+   "v_compra": 1232138,
+   "ad": 0.341,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2026",
+    "2026"
+   ]
+  },
+  {
+   "slug": "advid",
+   "nome": "ADVID",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "501263055",
+   "n_compra": 48,
+   "v_compra": 1457102,
+   "ad": 0.211,
+   "n_vende": 3,
+   "v_vende": 72950,
+   "anos": [
+    "2020",
+    "2026"
+   ]
+  },
+  {
+   "slug": "aibili",
+   "nome": "AIBILI",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502288957",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 20,
+   "v_vende": 784608,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "aquavalor",
+   "nome": "AquaValor",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515134465",
+   "n_compra": 64,
+   "v_compra": 2354495,
+   "ad": 0.079,
+   "n_vende": 26,
+   "v_vende": 380473,
+   "anos": [
+    "2020",
+    "2026"
+   ]
+  },
+  {
+   "slug": "arcp",
+   "nome": "ARCP",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "507958713",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 2,
+   "v_vende": 51427,
+   "anos": [
+    "2017",
+    "2024"
+   ]
+  },
+  {
+   "slug": "asc",
+   "nome": "ASc",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515432156",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 1,
+   "v_vende": 5000,
+   "anos": [
+    "2026",
+    "2026"
+   ]
+  },
+  {
+   "slug": "b2e",
+   "nome": "B2E",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515194280",
+   "n_compra": 26,
+   "v_compra": 452694,
+   "ad": 0.409,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "bikinnov",
+   "nome": "BIKINNOV",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "516839268",
+   "n_compra": 201,
+   "v_compra": 28018471,
+   "ad": 0.024,
+   "n_vende": 1,
+   "v_vende": 14950,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "blc3",
+   "nome": "BLC3",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "509402267",
+   "n_compra": 117,
+   "v_compra": 6933967,
+   "ad": 0.38,
+   "n_vende": 12,
+   "v_vende": 209346,
+   "anos": [
+    "2014",
+    "2026"
+   ]
+  },
+  {
+   "slug": "built-colab",
+   "nome": "BUILT CoLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515674036",
+   "n_compra": 16,
+   "v_compra": 310270,
+   "ad": 0.122,
+   "n_vende": 13,
+   "v_vende": 380771,
+   "anos": [
+    "2021",
+    "2026"
+   ]
+  },
+  {
+   "slug": "catim",
+   "nome": "CATIM",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "501630473",
+   "n_compra": 4,
+   "v_compra": 6843859,
+   "ad": 0.0,
+   "n_vende": 68,
+   "v_vende": 572283,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ccg-zgdv-institute",
+   "nome": "CCG/ZGDV Institute",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "503092584",
+   "n_compra": 23,
+   "v_compra": 671175,
+   "ad": 0.883,
+   "n_vende": 39,
+   "v_vende": 2806330,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "cecolab",
+   "nome": "CECOLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515544884",
+   "n_compra": 6,
+   "v_compra": 220196,
+   "ad": 0.0,
+   "n_vende": 2,
+   "v_vende": 65120,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ceiia-by-colab-s2ul",
+   "nome": "CEiiA by Colab (S2uL)",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "504689878",
+   "n_compra": 603,
+   "v_compra": 71358122,
+   "ad": 0.482,
+   "n_vende": 33,
+   "v_vende": 1528912,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ceiia-oceano-e-espa-o",
+   "nome": "CEIIA OCEANO E ESPAÇO",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "516844156",
+   "n_compra": 62,
+   "v_compra": 7357016,
+   "ad": 0.554,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "slug": "centimfe",
+   "nome": "CENTIMFE",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502593822",
+   "n_compra": 171,
+   "v_compra": 4149257,
+   "ad": 0.44,
+   "n_vende": 8,
+   "v_vende": 185640,
+   "anos": [
+    "2014",
+    "2026"
+   ]
+  },
+  {
+   "slug": "centitvc",
+   "nome": "CENTITVC",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "507682734",
+   "n_compra": 514,
+   "v_compra": 28680591,
+   "ad": 0.261,
+   "n_vende": 4,
+   "v_vende": 127645,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "citeve",
+   "nome": "CITEVE",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502201886",
+   "n_compra": 427,
+   "v_compra": 21933238,
+   "ad": 0.349,
+   "n_vende": 58,
+   "v_vende": 1508513,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "citin",
+   "nome": "CITIN",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "516265350",
+   "n_compra": 20,
+   "v_compra": 373997,
+   "ad": 0.04,
+   "n_vende": 4,
+   "v_vende": 91306,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "colab-bioref",
+   "nome": "CoLAB BIOREF",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515316881",
+   "n_compra": 48,
+   "v_compra": 2387645,
+   "ad": 0.171,
+   "n_vende": 3,
+   "v_vende": 67000,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "colab4ageing",
+   "nome": "Colab4Ageing",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "516576518",
+   "n_compra": 7,
+   "v_compra": 46995,
+   "ad": 0.0,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "slug": "colab4food",
+   "nome": "Colab4Food",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515410462",
+   "n_compra": 20,
+   "v_compra": 580334,
+   "ad": 0.289,
+   "n_vende": 4,
+   "v_vende": 76860,
+   "anos": [
+    "2021",
+    "2026"
+   ]
+  },
+  {
+   "slug": "colabor",
+   "nome": "CoLABOR",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "514937033",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 7,
+   "v_vende": 804712,
+   "anos": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ctcor",
+   "nome": "CTCOR",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "501804609",
+   "n_compra": 26,
+   "v_compra": 2857547,
+   "ad": 0.035,
+   "n_vende": 1,
+   "v_vende": 70000,
+   "anos": [
+    "2014",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ctcp",
+   "nome": "CTCP",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "501846654",
+   "n_compra": 100,
+   "v_compra": 2053985,
+   "ad": 0.55,
+   "n_vende": 3,
+   "v_vende": 98575,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ctcv",
+   "nome": "CTCV",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "501632174",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 40,
+   "v_vende": 1410368,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ctic",
+   "nome": "CTIC",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502838892",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 52,
+   "v_vende": 280127,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "cvr",
+   "nome": "CVR",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "505812657",
+   "n_compra": 16,
+   "v_compra": 302004,
+   "ad": 0.767,
+   "n_vende": 27,
+   "v_vende": 564499,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "data-colab",
+   "nome": "Data CoLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "516540068",
+   "n_compra": 4,
+   "v_compra": 129864,
+   "ad": 0.11,
+   "n_vende": 13,
+   "v_vende": 301982,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "dtx",
+   "nome": "DTx",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "514914980",
+   "n_compra": 20,
+   "v_compra": 305826,
+   "ad": 0.02,
+   "n_vende": 1,
+   "v_vende": 7400,
+   "anos": [
+    "2020",
+    "2026"
+   ]
+  },
+  {
+   "slug": "feedinov-colab",
+   "nome": "FeedInov CoLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515747955",
+   "n_compra": 7,
+   "v_compra": 209165,
+   "ad": 0.562,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2024",
+    "2026"
+   ]
+  },
+  {
+   "slug": "fibrenamics",
+   "nome": "FIBRENAMICS",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "516549952",
+   "n_compra": 12,
+   "v_compra": 607793,
+   "ad": 0.533,
+   "n_vende": 1,
+   "v_vende": 18250,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "food4sustainability",
+   "nome": "Food4Sustainability",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515657441",
+   "n_compra": 28,
+   "v_compra": 1111022,
+   "ad": 0.415,
+   "n_vende": 2,
+   "v_vende": 62066,
+   "anos": [
+    "2022",
+    "2026"
+   ]
+  },
+  {
+   "slug": "forestwise",
+   "nome": "ForestWISE",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515095664",
+   "n_compra": 57,
+   "v_compra": 2061481,
+   "ad": 0.215,
+   "n_vende": 13,
+   "v_vende": 441021,
+   "anos": [
+    "2021",
+    "2026"
+   ]
+  },
+  {
+   "slug": "greencolab",
+   "nome": "GreenCoLab",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "514823020",
+   "n_compra": 7,
+   "v_compra": 416459,
+   "ad": 0.108,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2025",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ibet",
+   "nome": "IBET",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502112255",
+   "n_compra": 15,
+   "v_compra": 1325509,
+   "ad": 0.0,
+   "n_vende": 5,
+   "v_vende": 102950,
+   "anos": [
+    "2014",
+    "2026"
+   ]
+  },
+  {
+   "slug": "imm",
+   "nome": "IMM",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "506134466",
+   "n_compra": 1193,
+   "v_compra": 21415240,
+   "ad": 0.855,
+   "n_vende": 3,
+   "v_vende": 1542944,
+   "anos": [
+    "2012",
+    "2023"
+   ]
+  },
+  {
+   "slug": "inegi",
+   "nome": "INEGI",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "501814957",
+   "n_compra": 808,
+   "v_compra": 33126867,
+   "ad": 0.228,
+   "n_vende": 81,
+   "v_vende": 2378491,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "inesc-mn",
+   "nome": "INESC MN",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "505432978",
+   "n_compra": 71,
+   "v_compra": 6597560,
+   "ad": 0.141,
+   "n_vende": 2,
+   "v_vende": 67819,
+   "anos": [
+    "2014",
+    "2026"
+   ]
+  },
+  {
+   "slug": "inesc-tec",
+   "nome": "INESC TEC",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "504441361",
+   "n_compra": 1159,
+   "v_compra": 52915187,
+   "ad": 0.327,
+   "n_vende": 121,
+   "v_vende": 8255054,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "inov",
+   "nome": "INOV",
+   "tipo": "CTI e CoLAB",
+   "tipos": [
+    "CTI",
+    "CoLAB"
+   ],
+   "nif": "505002892",
+   "n_compra": 196,
+   "v_compra": 5836965,
+   "ad": 0.205,
+   "n_vende": 118,
+   "v_vende": 14568803,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "inpp",
+   "nome": "InPP",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515244244",
+   "n_compra": 26,
+   "v_compra": 884893,
+   "ad": 0.1,
+   "n_vende": 3,
+   "v_vende": 83346,
+   "anos": [
+    "2024",
+    "2026"
+   ]
+  },
+  {
+   "slug": "ipn",
+   "nome": "IPN",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502790610",
+   "n_compra": 587,
+   "v_compra": 20590469,
+   "ad": 0.319,
+   "n_vende": 99,
+   "v_vende": 4059112,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "isq",
+   "nome": "ISQ",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "500140022",
+   "n_compra": 13,
+   "v_compra": 208538,
+   "ad": 0.68,
+   "n_vende": 798,
+   "v_vende": 37803964,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "it",
+   "nome": "IT",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "502854200",
+   "n_compra": 509,
+   "v_compra": 18478230,
+   "ad": 0.13,
+   "n_vende": 15,
+   "v_vende": 1695561,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "itecons",
+   "nome": "ITECONS",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "507487648",
+   "n_compra": 95,
+   "v_compra": 4922165,
+   "ad": 0.234,
+   "n_vende": 248,
+   "v_vende": 8341779,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "kipt",
+   "nome": "KIPT",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "516434020",
+   "n_compra": 2,
+   "v_compra": 70000,
+   "ad": 0.0,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2026",
+    "2026"
+   ]
+  },
+  {
+   "slug": "more-colab",
+   "nome": "MORE Colab",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "514840960",
+   "n_compra": 59,
+   "v_compra": 936702,
+   "ad": 0.193,
+   "n_vende": 9,
+   "v_vende": 315796,
+   "anos": [
+    "2019",
+    "2026"
+   ]
+  },
+  {
+   "slug": "net4co2",
+   "nome": "Net4CO2",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515304239",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 3,
+   "v_vende": 114015,
+   "anos": [
+    "2021",
+    "2024"
+   ]
+  },
+  {
+   "slug": "piep",
+   "nome": "PIEP",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "504943782",
+   "n_compra": 245,
+   "v_compra": 6972855,
+   "ad": 0.294,
+   "n_vende": 15,
+   "v_vende": 347797,
+   "anos": [
+    "2012",
+    "2026"
+   ]
+  },
+  {
+   "slug": "prochild-colab",
+   "nome": "ProChild CoLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515173070",
+   "n_compra": 20,
+   "v_compra": 240081,
+   "ad": 0.579,
+   "n_vende": 9,
+   "v_vende": 149490,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "raiz",
+   "nome": "RAIZ",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "503536890",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 1,
+   "v_vende": 15000,
+   "anos": [
+    "2026",
+    "2026"
+   ]
+  },
+  {
+   "slug": "seapower",
+   "nome": "SEAPOWER",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "516857274",
+   "n_compra": 112,
+   "v_compra": 12785099,
+   "ad": 0.271,
+   "n_vende": 1,
+   "v_vende": 264987,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "sfcolab",
+   "nome": "SFCOLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515423556",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 8,
+   "v_vende": 295489,
+   "anos": [
+    "2021",
+    "2026"
+   ]
+  },
+  {
+   "slug": "star-institute",
+   "nome": "STAR INSTITUTE",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "516732846",
+   "n_compra": 48,
+   "v_compra": 5701701,
+   "ad": 0.098,
+   "n_vende": 0,
+   "v_vende": 0,
+   "anos": [
+    "2023",
+    "2026"
+   ]
+  },
+  {
+   "slug": "vectorb2b",
+   "nome": "VectorB2B",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515232319",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 6,
+   "v_vende": 162221,
+   "anos": [
+    "2024",
+    "2026"
+   ]
+  },
+  {
+   "slug": "vg-colab",
+   "nome": "VG CoLAB",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515754544",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 1,
+   "v_vende": 141800,
+   "anos": [
+    "2026",
+    "2026"
+   ]
+  },
+  {
+   "slug": "voh",
+   "nome": "VOH",
+   "tipo": "CoLAB",
+   "tipos": [
+    "CoLAB"
+   ],
+   "nif": "515223956",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 1,
+   "v_vende": 1344576,
+   "anos": [
+    "2026",
+    "2026"
+   ]
+  },
+  {
+   "slug": "wavec-offshore-renewables",
+   "nome": "WAVEC Offshore Renewables",
+   "tipo": "CTI",
+   "tipos": [
+    "CTI"
+   ],
+   "nif": "506358267",
+   "n_compra": 0,
+   "v_compra": 0,
+   "ad": 0,
+   "n_vende": 19,
+   "v_vende": 267730,
+   "anos": [
+    "2013",
+    "2025"
+   ]
+  }
+ ]
+}
