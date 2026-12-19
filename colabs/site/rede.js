@@ -5,7 +5,7 @@ const eur = (v) => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(".", "
 const TIPOS = { HES: "Ensino superior", REC: "Investigação", PRC: "Empresa", PUB: "Entidade pública", OTH: "Outra", "": "Sem classificação" };
 const COR = { CTI: "#2a5d9f", CoLAB: "#7aa000", HES: "#b8590b", REC: "#8a4fb0", PRC: "#0f8f7a", PUB: "#c2417a", OTH: "#8a8a8a", "": "#a9a9a9" };
 let D, F = { progs: new Set(["Horizonte Europa", "Horizonte 2020", "PRR"]), tipos: new Set(Object.keys(TIPOS)), de: 0, ate: 9999, soPT: true, nucleo: "", min: 1 };
-let aba = "rede", sel = null, R = null, anim = 0;
+let aba = "entidade", R = null;
 
 function nucleoOk(o) { return o[5].length && (!F.nucleo || o[5].includes(F.nucleo)); }
 
@@ -77,90 +77,69 @@ function tabelaNucleo(r) {
   <div class="tabela-wrap"><table><thead><tr><th>Entidade</th><th>Entidade</th><th>Projetos juntos</th><th>Parceiros comuns</th></tr></thead><tbody>${pares.slice(0, 40).map((p) => `<tr><td>${esc(D.organizacoes[p.a][0])}</td><td>${esc(D.organizacoes[p.b][0])}</td><td class="n">${p.w}</td><td class="n">${p.comuns}</td></tr>`).join("")}</tbody></table></div>${pares.length ? "" : '<p class="vazio">Nenhuma com os filtros atuais.</p>'}</section></div>`;
 }
 
-// ---------- grafo ----------
-function grafo(r) {
-  cancelAnimationFrame(anim);
-  const cv = document.getElementById("grafo"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1;
-  const W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
-  // Limita a 250 parceiros (os que ligam mais entidades) para o desenho se manter legível.
-  const nuc = r.nos.filter((n) => n.o[5].length);
-  const parc = r.nos.filter((n) => !n.o[5].length).sort((a, b) => b.vizinhos.size - a.vizinhos.size || b.projs.size - a.projs.size).slice(0, 250);
-  const nodes = [...nuc, ...parc], mapa = new Map(nodes.map((n, k) => [n.i, k]));
-  nodes.forEach((n, k) => {
-    const ang = (k / nodes.length) * 6.283, raio = n.o[5].length ? 0.18 : 0.38;
-    n.x = W / 2 + Math.cos(ang) * W * raio * (0.8 + Math.random() * 0.4); n.y = H / 2 + Math.sin(ang) * H * raio * (0.8 + Math.random() * 0.4);
-    n.vx = n.vy = 0; n.r = n.o[5].length ? 6 + Math.sqrt(n.vizinhos.size) * 1.1 : 3 + Math.sqrt(n.vizinhos.size) * 2.2;
-  });
-  const es = r.lig.filter((l) => mapa.has(l.a) && mapa.has(l.b)).map((l) => ({ a: nodes[mapa.get(l.a)], b: nodes[mapa.get(l.b)], w: l.w }));
-  let passo = 0;
-  const cor = (n) => n.o[5].length ? COR[n.o[5][0]] : COR[n.o[2]];
-  function fisica() {
-    const k = Math.sqrt((W * H) / Math.max(nodes.length, 1)) * 1.5, t = Math.max(0.02, 1 - passo / 260);
-    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-      const a = nodes[i], b = nodes[j]; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.01;
-      const nn = a.o[5].length && b.o[5].length; if (!nn && d2 > k * k * 9) continue;
-      const f = ((k * k) / d2) * (nn ? 14 : 1); const d = Math.sqrt(d2); dx /= d; dy /= d;
-      a.vx += dx * f * 0.1; a.vy += dy * f * 0.1; b.vx -= dx * f * 0.1; b.vy -= dy * f * 0.1;
-    }
-    for (const e of es) {
-      const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.sqrt(dx * dx + dy * dy) + 0.01, f = (d - k * 0.5) * 0.01 * Math.min(3, 1 + e.w * 0.2);
-      e.a.vx += dx / d * f; e.a.vy += dy / d * f; e.b.vx -= dx / d * f; e.b.vy -= dy / d * f;
-    }
-    for (const n of nodes) {
-      n.vx += (W / 2 - n.x) * 0.0012; n.vy += (H / 2 - n.y) * 0.0012;
-      n.x = Math.min(W - 10, Math.max(10, n.x + Math.max(-12, Math.min(12, n.vx)) * t)); n.y = Math.min(H - 10, Math.max(10, n.y + Math.max(-12, Math.min(12, n.vy)) * t));
-      n.vx *= 0.6; n.vy *= 0.6;
-    }
-    passo++;
+let ent = null;
+const ABREV = [[/UNIVERSIDADE/gi, "Univ."], [/INSTITUTO/gi, "Inst."], [/POLIT[ÉE]CNICO/gi, "Politéc."], [/ASSOCIA[ÇC][ÃA]O/gi, "Assoc."], [/CENTRO/gi, "Centro"], [/ - .*$/, ""]];
+const curto = (t, n) => { t = String(t || ""); if (t.length > n) for (const [re, x] of ABREV) t = t.replace(re, x); return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t; };
+
+// Visão geral: quantos parceiros tem cada CTI/CoLAB (barras), com toque para abrir a entidade.
+function visaoGeral(r) {
+  const nuc = r.nos.filter((n) => n.o[5].length), parcPor = new Map(nuc.map((n) => [n.i, new Set()]));
+  for (const l of r.lig) {
+    const A = D.organizacoes[l.a], B = D.organizacoes[l.b];
+    if (A[5].length && !B[5].length) parcPor.get(l.a)?.add(l.b);
+    if (B[5].length && !A[5].length) parcPor.get(l.b)?.add(l.a);
   }
-  function desenhar() {
-    ctx.clearRect(0, 0, W, H);
-    const ativo = sel != null ? nodes.find((n) => n.i === sel) : null, viz = ativo ? ativo.vizinhos : null;
-    for (const e of es) {
-      const dest = ativo && (e.a === ativo || e.b === ativo);
-      ctx.strokeStyle = dest ? "#d97a1a" : ativo ? "#8884" : "#8886"; ctx.lineWidth = dest ? 1.6 : Math.min(3, 0.5 + e.w * 0.25);
-      ctx.globalAlpha = ativo && !dest ? 0.25 : 0.7; ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    for (const n of nodes) {
-      const apagado = ativo && n !== ativo && !viz.has(n.i);
-      ctx.globalAlpha = apagado ? 0.2 : 1; ctx.fillStyle = cor(n); ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.283); ctx.fill();
-      if (n.o[5].length) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); }
-    }
-    ctx.globalAlpha = 1; ctx.font = "11px system-ui"; ctx.fillStyle = getComputedStyle(document.body).color; ctx.textAlign = "center";
-    for (const n of nodes) if (n.o[5].length || n === ativo || (ativo && viz.has(n.i))) ctx.fillText(n.o[0].slice(0, 22), n.x, n.y - n.r - 3);
-  }
-  function ciclo() { if (passo < 260) { fisica(); fisica(); } desenhar(); if (passo < 260 || sel != null) anim = requestAnimationFrame(ciclo); }
-  const achar = (ev) => { const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; return nodes.find((n) => (n.x - x) ** 2 + (n.y - y) ** 2 <= (n.r + 3) ** 2); };
-  cv.onmousemove = (ev) => { cv.style.cursor = achar(ev) ? "pointer" : "default"; };
-  cv.onclick = (ev) => { const n = achar(ev); sel = n ? n.i : null; detalhe(n, r); passo = Math.min(passo, 255); cancelAnimationFrame(anim); ciclo(); };
-  ciclo();
+  const lin = nuc.map((n) => ({ n, p: parcPor.get(n.i).size })).filter((x) => x.p).sort((a, b) => b.p - a.p), max = lin[0]?.p || 1;
+  return `<p class="resumo">Número de parceiros diferentes de cada entidade, com os filtros atuais. Toca numa barra para ver os parceiros dessa entidade.</p>
+    <ul class="barras">${lin.map((x) => `<li><button data-ent="${x.n.i}"><span class="nome">${esc(x.n.o[0])}<small>${x.n.o[5].join(" e ")}</small></span><span class="barra"><i style="width:${Math.max(3, x.p / max * 100)}%;background:${COR[x.n.o[5][0]]}"></i></span><b>${x.p}</b></button></li>`).join("")}</ul>
+    ${lin.length ? "" : '<p class="vazio">Nada com os filtros atuais.</p>'}`;
 }
 
-function detalhe(n, r) {
-  const el = document.getElementById("detalhe");
-  if (!n) { el.hidden = true; return; }
-  const vs = [...n.vizinhos].map((i) => D.organizacoes[i]);
-  const projs = [...n.projs].map((i) => D.projetos[i]).slice(0, 8);
-  el.hidden = false;
-  el.innerHTML = `<button aria-label="Fechar" onclick="document.getElementById('detalhe').hidden=true">×</button><h3>${esc(n.o[0])}</h3>
-    <div>${esc(n.o[1])}${n.o[2] ? " · " + esc(TIPOS[n.o[2]]) : ""}${n.o[5].length ? " · " + n.o[5].join(" e ") : ""}</div>
-    <p>${n.projs.size} projetos · ${eur(n.ec)}</p><b>Ligado a ${vs.length}</b><ul>${vs.slice(0, 12).map((o) => `<li>${esc(o[0])}</li>`).join("")}</ul>
-    ${n.o[4] ? `<p><a href="./?e=${encodeURIComponent(n.o[4])}">Página da entidade</a></p>` : ""}
-    <b>Projetos</b><ul>${projs.map((p) => `<li>${esc(p[0])} ${esc(p[3])}: ${esc(p[1] || p[2]).slice(0, 70)}</li>`).join("")}</ul>`;
+// Uma entidade e os seus parceiros: esquema radial dos 10 principais e lista completa.
+function vistaEntidade(r) {
+  const nuc = r.nos.filter((n) => n.o[5].length);
+  const nos = new Map(r.nos.map((n) => [n.i, n]));
+  const comN = nuc.map((n) => ({ n, p: [...n.vizinhos].filter((i) => !D.organizacoes[i][5].length).length })).sort((a, b) => b.p - a.p);
+  if (ent == null || !nos.has(ent)) ent = comN[0]?.n.i ?? null;
+  if (ent == null) return '<p class="vazio">Nada com os filtros atuais.</p>';
+  const E = nos.get(ent), ligs = r.lig.filter((l) => l.a === ent || l.b === ent).map((l) => ({ ...l, o: l.a === ent ? l.b : l.a }));
+  const parc = ligs.filter((l) => !D.organizacoes[l.o][5].length).sort((a, b) => b.w - a.w || nos.get(b.o).vizinhos.size - nos.get(a.o).vizinhos.size);
+  const irmaos = ligs.filter((l) => D.organizacoes[l.o][5].length).sort((a, b) => b.w - a.w);
+  const top = parc.slice(0, 10), max = parc[0]?.w || 1, W = 400, H = 380, cx = W / 2, cy = H / 2, R0 = 92, RY = 135;
+  const pos = top.map((l, k) => { const a = -Math.PI / 2 + (k / top.length) * 2 * Math.PI; return { l, x: cx + Math.cos(a) * R0, y: cy + Math.sin(a) * RY, a }; });
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="radial" role="img" aria-label="Principais parceiros de ${esc(E.o[0])}">
+    ${pos.map((q) => `<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}" stroke="#8888" stroke-width="${1 + q.l.w / max * 3}"/>`).join("")}
+    ${pos.map((q) => { const o = D.organizacoes[q.l.o], rr = 8 + q.l.w / max * 10, dir = Math.cos(q.a), meio = Math.abs(dir) < 0.3, ancora = meio ? "middle" : dir > 0 ? "start" : "end", dx = meio ? 0 : (dir > 0 ? 1 : -1) * (rr + 5), dy = meio ? (Math.sin(q.a) > 0 ? rr + 13 : -rr - 5) : 4;
+      return `<circle cx="${q.x}" cy="${q.y}" r="${rr}" fill="${COR[o[2]]}"/><text x="${q.x}" y="${q.y + 4}" text-anchor="middle" class="num">${q.l.w}</text><text x="${q.x + dx}" y="${q.y + dy}" text-anchor="${ancora}" class="rot">${esc(curto(o[0], meio ? 24 : 13))}</text>`; }).join("")}
+    <circle cx="${cx}" cy="${cy}" r="30" fill="${COR[E.o[5][0]]}"/><text x="${cx}" y="${cy - 2}" text-anchor="middle" class="centro">${esc(curto(E.o[0], 14))}</text><text x="${cx}" y="${cy + 11}" text-anchor="middle" class="centro peq">${E.o[5].join(" e ")}</text></svg>`;
+  const proj = (l) => [...l.projs].map((i) => D.projetos[i]).sort((a, b) => (+b[3] || 0) - (+a[3] || 0)).slice(0, 6);
+  const linha = (l) => { const n = nos.get(l.o), o = n.o, outros = [...n.vizinhos].filter((i) => i !== ent && D.organizacoes[i][5].length);
+    return `<details class="parc"><summary><span class="cab"><span class="nome">${esc(o[0])}</span><span class="meta">${esc(o[1])}${o[2] ? " · " + esc(TIPOS[o[2]]) : ""}</span></span><span class="barra"><i style="width:${Math.max(4, l.w / max * 100)}%;background:${COR[o[2]]}"></i></span><b>${l.w}</b></summary>
+      <div class="corpo"><p><b>${l.w}</b> ${l.w === 1 ? "projeto" : "projetos"} em comum com ${esc(curto(E.o[0], 40))}:</p><ul>${proj(l).map((p) => `<li>${esc(p[0])} ${esc(p[3])}: ${esc(curto(p[1] || p[2], 90))}</li>`).join("")}</ul>
+      ${outros.length ? `<p>Também liga a: ${outros.slice(0, 8).map((i) => `<button class="tag" data-ent="${i}">${esc(curto(D.organizacoes[i][0], 30))}</button>`).join("")}</p>` : '<p class="suave">Só liga a esta entidade.</p>'}</div></details>`; };
+  return `<label class="escolha">Entidade <select id="entsel">${comN.map((x) => `<option value="${x.n.i}" ${x.n.i === ent ? "selected" : ""}>${esc(curto(x.n.o[0], 60))} (${x.p} parceiros)</option>`).join("")}</select></label>
+    ${E.o[4] ? `<p class="resumo"><a href="./?e=${encodeURIComponent(E.o[4])}">Ver contratos e financiamento desta entidade</a></p>` : ""}
+    <p class="resumo"><b>${parc.length}</b> parceiros diferentes, em <b>${E.projs.size}</b> projetos. O desenho mostra os 10 com mais projetos em comum: o número é o de projetos e o círculo maior quer dizer mais projetos.</p>
+    ${svg}
+    <h3>Todos os parceiros</h3><p class="resumo">Toca num parceiro para ver os projetos em comum e as outras entidades a que também está ligado.</p>
+    <div class="lista-parc">${parc.slice(0, 80).map(linha).join("")}</div>${parc.length > 80 ? `<small>Mostram-se os 80 primeiros de ${parc.length}.</small>` : ""}
+    ${irmaos.length ? `<h3>Outros CTIs e CoLABs nos mesmos projetos</h3><div>${irmaos.map((l) => `<button class="tag" data-ent="${l.o}">${esc(curto(D.organizacoes[l.o][0], 34))} · ${l.w}</button>`).join("")}</div>` : ""}`;
 }
+
+function ligarEntidades() {
+  const sel = document.getElementById("entsel");
+  if (sel) sel.addEventListener("change", () => { ent = +sel.value; desenhar(); });
+  document.querySelectorAll("[data-ent]").forEach((b) => b.addEventListener("click", () => { ent = +b.dataset.ent; aba = "entidade"; marcarAba(); desenhar(); window.scrollTo({ top: document.querySelector(".abas").offsetTop - 10 }); }));
+}
+function marcarAba() { document.querySelectorAll(".abas button").forEach((x) => x.setAttribute("aria-selected", x.dataset.a === aba)); }
 
 function desenhar() {
   R = calcular();
   const nuc = R.nos.filter((n) => n.o[5].length).length, parc = R.nos.length - nuc;
   document.getElementById("resumo").textContent = `${nuc} CTIs/CoLABs, ${parc} parceiros, ${R.lig.length} ligações.`;
   const c = document.getElementById("vista");
-  if (aba === "rede") {
-    c.innerHTML = `<div class="grafo-wrap"><canvas id="grafo"></canvas><div id="detalhe" class="detalhe" hidden></div></div>
-      <div class="legenda"><span><i style="background:${COR.CTI}"></i>CTI</span><span><i style="background:${COR.CoLAB}"></i>CoLAB</span>
-      ${["HES", "REC", "PRC", "PUB", "OTH", ""].map((k) => `<span><i style="background:${COR[k]}"></i>${TIPOS[k]}</span>`).join("")}<span>Os maiores círculos são os parceiros ou entidades com mais ligações. Clica num círculo para ver os detalhes. Mostram-se até 250 parceiros.</span></div>`;
-    grafo(R);
-  } else { cancelAnimationFrame(anim); c.innerHTML = aba === "parceiros" ? tabelaParceiros(R) : aba === "pontes" ? tabelaPontes(R) : tabelaNucleo(R); }
+  c.innerHTML = aba === "entidade" ? vistaEntidade(R) : aba === "geral" ? visaoGeral(R) : aba === "parceiros" ? tabelaParceiros(R) : aba === "pontes" ? tabelaPontes(R) : tabelaNucleo(R);
+  ligarEntidades();
 }
 
 async function inicio() {
@@ -171,7 +150,7 @@ async function inicio() {
   const progs = [...new Set(D.projetos.map((p) => p[0]))];
   $app.innerHTML = `<h1>Com quem trabalham os CTIs e os CoLABs?</h1>
     <p class="lead">Rede de organizações que estiveram nos mesmos projetos europeus (Horizonte) e do PRR. Filtra por programa, tipo de parceiro e período.</p>
-    <div class="painel-filtros">
+    <details class="filtros"><summary>Filtros (programa, tipo de parceiro, período)</summary><div class="painel-filtros">
       <fieldset><legend>Programa</legend>${progs.map((p) => `<label><input type="checkbox" data-f="prog" value="${esc(p)}" checked>${esc(p)}</label>`).join("")}</fieldset>
       <fieldset><legend>Tipo de parceiro</legend>${Object.entries(TIPOS).map(([k, v]) => `<label><input type="checkbox" data-f="tipo" value="${k}" checked>${v}</label>`).join("")}</fieldset>
       <fieldset><legend>Período (início do projeto)</legend><label>De <select id="de">${Array.from({ length: max - min + 1 }, (_, i) => `<option>${min + i}</option>`).join("")}</select></label>
@@ -179,10 +158,10 @@ async function inicio() {
       <fieldset><legend>Âmbito</legend><label><input type="checkbox" id="pt" checked>Só parceiros portugueses</label>
         <label>Núcleo <select id="nuc"><option value="">CTIs e CoLABs</option><option>CTI</option><option>CoLAB</option></select></label>
         <label>Projetos em comum ≥ <select id="min"><option>1</option><option>2</option><option>3</option><option>5</option></select></label></fieldset>
-    </div>
-    <div class="abas" role="tablist">${[["rede", "Rede"], ["parceiros", "Parceiros"], ["pontes", "Pontes"], ["nucleo", "Entre CTIs e CoLABs"]].map(([k, t]) => `<button role="tab" data-a="${k}" aria-selected="${k === aba}">${t}</button>`).join("")}</div>
+    </div></details>
+    <div class="abas" role="tablist">${[["entidade", "Por entidade"], ["geral", "Visão geral"], ["pontes", "Pontes"], ["parceiros", "Parceiros"], ["nucleo", "Entre CTIs e CoLABs"]].map(([k, t]) => `<button role="tab" data-a="${k}" aria-selected="${k === aba}">${t}</button>`).join("")}</div>
     <p class="resumo" id="resumo"></p><div id="vista"></div>`;
-  const reagir = () => { sel = null; desenhar(); };
+  const reagir = () => desenhar();
   document.querySelectorAll('[data-f="prog"]').forEach((c) => c.addEventListener("change", () => { c.checked ? F.progs.add(c.value) : F.progs.delete(c.value); reagir(); }));
   document.querySelectorAll('[data-f="tipo"]').forEach((c) => c.addEventListener("change", () => { c.checked ? F.tipos.add(c.value) : F.tipos.delete(c.value); reagir(); }));
   document.getElementById("de").addEventListener("change", (e) => { F.de = +e.target.value; reagir(); });
@@ -191,7 +170,7 @@ async function inicio() {
   document.getElementById("nuc").addEventListener("change", (e) => { F.nucleo = e.target.value; reagir(); });
   document.getElementById("min").addEventListener("change", (e) => { F.min = +e.target.value; reagir(); });
   document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => {
-    aba = b.dataset.a; document.querySelectorAll(".abas button").forEach((x) => x.setAttribute("aria-selected", x === b)); desenhar();
+    aba = b.dataset.a; marcarAba(); desenhar();
   }));
   desenhar();
 }
