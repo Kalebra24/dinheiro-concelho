@@ -398,6 +398,26 @@ def processar(caminhos: list[Path], nifs_alvo: set[str] | None, nomes_cfg: dict[
     return camaras
 
 
+# Alguns contratos vêm com a região "PORTUGAL" (nível NUTS I): ignora-se; sem outra, usa-se esta tabela.
+REGIAO_MANUAL = {"505311313": "Alentejo Litoral", "506657957": "Região de Coimbra", "501834117": "Alentejo Central", "512074771": "Região Autónoma dos Açores"}
+MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "a", "o"}
+
+
+def arranjar_nome(nome: str) -> str:
+    """Nomes todos em maiúsculas (AROUCA, VENDAS NOVAS) passam a "Arouca", "Vendas Novas"."""
+    if not nome.isupper():
+        return nome
+    palavras = nome.lower().split(" ")
+    return " ".join(p if (i and p in MINUSCULAS) else p[:1].upper() + p[1:] for i, p in enumerate(palavras))
+
+
+def escolher_regiao(nuts, nif: str) -> str:
+    for r, _ in nuts.most_common():
+        if r.strip().upper() != "PORTUGAL":
+            return r
+    return REGIAO_MANUAL.get(nif, "")
+
+
 def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
     SAIDA.mkdir(parents=True, exist_ok=True)
     hoje = dt.date.today().isoformat()
@@ -405,8 +425,8 @@ def escrever(camaras: dict[str, dict], nomes_cfg: dict[str, str]) -> None:
     nascimento = estimar_nascimento()
     for nif, cam in camaras.items():
         bruto = cam["nomes"].most_common(1)[0][0] if cam["nomes"] else nif
-        cam["nome"] = nomes_cfg.get(nif) or re.sub(r"\s*[-–]\s*c[aâ]mara municipal\s*$", "", RE_PREFIXO.sub("", bruto).strip(), flags=re.I) or bruto
-        cam["regiao"] = cam["nuts"].most_common(1)[0][0] if cam["nuts"] else ""
+        cam["nome"] = nomes_cfg.get(nif) or arranjar_nome(re.sub(r"\s*[-–]\s*c[aâ]mara municipal\s*$", "", RE_PREFIXO.sub("", bruto).strip(), flags=re.I) or bruto)
+        cam["regiao"] = escolher_regiao(cam["nuts"], nif)
     # Nomes repetidos (ex.: Calheta na Madeira e nos Açores) levam a região.
     contagem = collections.Counter(c["nome"] for c in camaras.values())
     for cam in camaras.values():

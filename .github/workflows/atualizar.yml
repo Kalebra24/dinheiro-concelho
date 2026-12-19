@@ -68,6 +68,9 @@ jobs:
         env:
           FONTES: anuncios,pt2030
         run: python -u pipeline/extra.py
+      - name: Habitantes e dimensão no índice (para comparar concelhos)
+        continue-on-error: true
+        run: python pipeline/indice_extra.py
       - name: Páginas por concelho (Google e partilha), imagens, feeds e sitemap
         run: python pipeline/paginas.py
       - name: Juntar o site de CoLABs e CTIs
