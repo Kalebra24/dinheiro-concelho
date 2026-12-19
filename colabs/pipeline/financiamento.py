@@ -61,6 +61,12 @@ def pt2030(nifs: set[str]) -> dict[str, dict]:
     return pt.pt2030([{"nif": n} for n in nifs], ex.obter, ex.CACHE)
 
 
+def pt2020(nifs: set[str]) -> dict[str, list]:
+    """Operações Portugal 2020 já extraídas da lista oficial (pt2020_lista.py)."""
+    doc = json.loads((Path(__file__).parent / "pt2020.json").read_text())
+    return {n: v for n, v in doc["operacoes"].items() if n in nifs}
+
+
 def _csv_zip(url: str, nome: str, colunas: list[str]) -> pd.DataFrame:
     """Lê um CSV do zip do CORDIS. Alguns campos de texto trazem ';' sem aspas, o que desalinha a linha
     (o pandas falha com "Expected 23 fields"). As primeiras 4 colunas leem-se do início da linha, as
@@ -132,7 +138,7 @@ def main() -> int:
     nifs = set(por_nif)
     fin: dict[str, dict] = {s: {} for s in por_nif.values()}
     hoje = time.strftime("%Y-%m-%d")
-    for nome, f in (("prr", prr), ("pt2030", pt2030), ("horizonte", horizonte)):
+    for nome, f in (("prr", prr), ("pt2030", pt2030), ("pt2020", pt2020), ("horizonte", horizonte)):
         print(nome, flush=True)
         try:
             for nif, v in f(nifs).items():
@@ -146,7 +152,7 @@ def main() -> int:
         fp.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     for e in sorted(idx, key=lambda e: e["nome"]):
         d = fin[e["slug"]]
-        print(f'  {e["nome"][:40]:40} PRR={len(d.get("prr", []))} PT2030={len(d.get("pt2030", {}).get("operacoes", []))} Horizonte={len(d.get("horizonte", []))}')
+        print(f'  {e["nome"][:40]:40} PRR={len(d.get("prr", []))} PT2030={len(d.get("pt2030", {}).get("operacoes", []))} PT2020={len(d.get("pt2020", []))} Horizonte={len(d.get("horizonte", []))}')
     return 0
 
 
