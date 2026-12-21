@@ -387,3 +387,46 @@ button.barra-item:hover { background: var(--realce-fundo); }
 }
 .pedido-acoes { display: flex; gap: 8px; margin-top: 8px; }
 .pedido-acoes .botao { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- página inicial (nacional) ---------- */
+.inicio { padding: 40px 0 8px; }
+.inicio h1 { margin: 0; font-stretch: var(--condensada); font-weight: 800; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1; letter-spacing: -0.01em; color: var(--cobalto); max-width: 18ch; }
+.inicio-frase { margin: 20px 0 0; font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.3; max-width: 38ch; }
+.inicio-frase strong { font-weight: 800; font-stretch: 85%; }
+.inicio-passo { margin: 24px 0 36px; }
+.botao-grande { display: inline-block; background: var(--cobalto); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: var(--raio); text-decoration: none; }
+:root[data-tema="escuro"] .botao-grande { color: #12151b; }
+.botao-grande:hover { background: var(--cobalto-escuro); }
+.rankings { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 32px; margin-bottom: 16px; }
+
+/* ---------- contexto no herói ---------- */
+.heroi-contexto { margin: 4px 0 20px; font-size: 0.92rem; color: var(--texto-2); max-width: 62ch; }
+.heroi-contexto:empty { display: none; }
+.heroi-contexto b { color: var(--texto); }
+
+/* ---------- navegação pela página ---------- */
+.secoes { position: sticky; top: 0; z-index: 20; display: flex; gap: 4px; overflow-x: auto; margin: 0 -24px; padding: 8px 24px; background: var(--fundo); border-bottom: 1px solid var(--grelha); scrollbar-width: none; }
+.secoes::-webkit-scrollbar { display: none; }
+.secoes a { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--texto); text-decoration: none; background: var(--superficie); border: 1px solid var(--grelha); white-space: nowrap; }
+.secoes a:hover { border-color: var(--cobalto); color: var(--cobalto); }
+.seccao, .heroi { scroll-margin-top: 56px; }
+
+/* ---------- secções recolhidas ---------- */
+.colapsavel > details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+.colapsavel > details > summary::-webkit-details-marker { display: none; }
+.colapsavel > details > summary h2 { margin: 0; }
+.colapsavel > details > summary::after { content: "Mostrar"; flex: none; font-size: 0.85rem; font-weight: 600; color: var(--cobalto); border: 1px solid var(--cobalto); border-radius: 999px; padding: 4px 12px; }
+.colapsavel > details[open] > summary::after { content: "Esconder"; }
+.colapsavel > details > summary:hover::after { background: var(--cobalto-claro); }
+
+/* ---------- contratos mais relevantes ---------- */
+.etiqueta.forte { background: var(--lacre); color: #fff; }
+:root[data-tema="escuro"] .etiqueta.forte { color: #12151b; }
+#tab-top .etiqueta { display: inline-block; margin: 0 4px 4px 0; white-space: nowrap; }
+@media (max-width: 700px) {
+  .secoes { margin: 0 -16px; padding: 8px 16px; }
+}
+@media (max-width: 700px) {
+  #tab-top th:nth-child(1), #tab-top td:nth-child(1) { display: none; }
+  #tab-top td:nth-child(3) { min-width: 190px; }
+}

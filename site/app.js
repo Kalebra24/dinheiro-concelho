@@ -4,7 +4,8 @@
 const DATA = 0, VALOR = 1, PROC = 2, NIF_F = 3, FORN = 4, OBJ = 5, ID = 6,
   AREA = 7, CPV = 8, CPV_D = 9, P_BASE = 10, P_EFET = 11, N_CONC = 12, TIPO = 13,
   FUND = 14, CAUSA_P = 15, PRAZO = 16, LOCAL = 17, BASE_LEGAL = 18, PROC_ORIG = 19;
-const POR_PAGINA = 50;
+// No telemóvel, menos linhas por página: a tabela é a parte mais longa da página.
+const POR_PAGINA = matchMedia("(max-width: 700px)").matches ? 15 : 50;
 const PROCS = ["Ajuste direto", "Consulta prévia", "Concurso", "Outros"];
 const COR_PROC = { "Ajuste direto": "var(--s1)", "Consulta prévia": "var(--s2)", "Concurso": "var(--s3)", "Outros": "var(--outros)" };
 const LINK_DOAR = "https://ko-fi.com/kalebra";
@@ -29,6 +30,7 @@ let atual = null; // documento do concelho escolhido
 let extra = null; // PRR e contas (INE) do concelho escolhido
 let indice = null; // lista de concelhos (data/index.json)
 let irPara = () => {}; // abrir outro concelho (definido em iniciar)
+let contratoPendente = null; // ?contrato=<id BASE> numa ligação partilhada
 const COMPONENTES_PRR = {
   C01: "Serviço Nacional de Saúde", C02: "Habitação", C03: "Respostas sociais", C04: "Cultura",
   C05: "Investimento e inovação", C06: "Qualificações e competências", C07: "Infraestruturas",
@@ -214,9 +216,10 @@ async function iniciar() {
   const pedido = window.CONCELHO || new URLSearchParams(location.search).get("c");
   document.querySelector(".marca a").href = BASE.href;
   prepararPartilha();
-  const inicial = indice.municipios.find(m => m.nif === pedido) || indice.municipios.find(m => m.nif === "501073663") || indice.municipios[0];
-  campo.value = inicial.nome;
-  let escolhido = inicial.nif;
+  const inicial = indice.municipios.find(m => m.nif === pedido);
+  contratoPendente = new URLSearchParams(location.search).get("contrato");
+  campo.value = inicial ? inicial.nome : "";
+  let escolhido = inicial ? inicial.nif : null;
   const escolher = () => {
     const m = porNome.get(normalizar(campo.value));
     $("ajuda-concelho").textContent = m || !campo.value ? "" : "Escolha um concelho da lista.";
@@ -233,14 +236,17 @@ async function iniciar() {
   campo.addEventListener("input", () => { if (porNome.has(normalizar(campo.value))) escolher(); });
   // A lista de sugestões filtra pelo texto escrito: ao entrar no campo, esvaziá-lo para mostrar todos os concelhos.
   campo.addEventListener("focus", () => { campo.placeholder = campo.value || "Escreva o nome do concelho"; campo.value = ""; });
-  campo.addEventListener("blur", () => { campo.placeholder = "Escreva o nome do concelho"; if (!porNome.has(normalizar(campo.value))) { campo.value = indice.municipios.find(m => m.nif === escolhido).nome; $("ajuda-concelho").textContent = ""; } });
+  campo.addEventListener("blur", () => { campo.placeholder = "Escreva o nome do concelho"; if (!porNome.has(normalizar(campo.value))) { campo.value = escolhido ? indice.municipios.find(m => m.nif === escolhido).nome : ""; $("ajuda-concelho").textContent = ""; } });
   $("sel-ano").addEventListener("change", desenhar);
   let t;
   $("exp-q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { exp.q = e.target.value; exp.alerta = ""; exp.pag = 0; desenharExplorador(); }, 200); });
   $("exp-proc").addEventListener("change", e => { exp.proc = e.target.value; exp.pag = 0; desenharExplorador(); });
   $("exp-area").addEventListener("change", e => { exp.area = e.target.value; exp.pag = 0; desenharExplorador(); });
   $("exp-limpar").addEventListener("click", () => filtrarExplorador({}));
-  await carregarConcelho(escolhido);
+  $("exp-csv").addEventListener("click", descarregarCSV);
+  $("inicio-procurar").addEventListener("click", ev => { ev.preventDefault(); campo.focus(); });
+  prepararNavegacao();
+  if (escolhido) await carregarConcelho(escolhido); else mostrarInicio();
   let tr;
   addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(() => atual && (desenharAnos(), desenharProcAtual(), desenharMosaico()), 150); });
 }
@@ -260,6 +266,8 @@ async function carregarConcelho(nif) {
   const e = $("estado");
   e.className = "estado"; e.hidden = false;
   e.textContent = "A carregar dados…";
+  $("inicio").hidden = true;
+  $("sel-ano").closest("label").hidden = false;
   $("conteudo").classList.add("a-carregar");
   $("conteudo").setAttribute("aria-busy", "true");
   try {
@@ -293,6 +301,7 @@ async function carregarConcelho(nif) {
     anos.map(a => `<option value="${a}">${a}</option>`).join("");
   selAno.value = ultimos5.length > 1 ? "u5" : "todos";
   desenhar();
+  if (contratoPendente) { const id = contratoPendente; contratoPendente = null; abrirContrato(id); }
 }
 
 function filtrados() {
@@ -331,6 +340,7 @@ function desenhar() {
   desenharMapa();
   desenharAjustes(cs);
   prepararExplorador(cs);
+  desenharNavegacao();
 }
 
 // Lista de barras horizontais em HTML: legível a qualquer largura e navegável por teclado.
@@ -418,6 +428,7 @@ async function desenharMapa() {
     try { mapaGeo = await (await fetch(url("mapa.json"))).json(); } catch { bloco.hidden = true; return; }
     $("mapa").innerHTML = `<svg viewBox="0 0 ${mapaGeo.w} ${mapaGeo.h}" role="presentation">${mapaGeo.c.map(c => `<path d="${c.d}" data-nif="${c.n}"></path>`).join("")}</svg>`;
     const porNif = new Map(indice.municipios.map(m => [m.nif, m]));
+    $("pilula-vh").hidden = !indice.municipios.some(m => m.hab);
     for (const p of $("mapa").querySelectorAll("path")) {
       const m = porNif.get(p.dataset.nif);
       if (!m) { p.classList.add("sem"); continue; }
@@ -435,8 +446,8 @@ async function desenharMapa() {
     for (const b of $("ilhas").querySelectorAll("button")) b.addEventListener("click", () => irPara(b.dataset.nif));
   }
   bloco.hidden = false;
-  const ms = indice.municipios.filter(m => m.v5 > 0);
-  const val = m => metricaMapa === "ad5" ? m.ad5 : m.v5;
+  const ms = indice.municipios.filter(m => m.v5 > 0 && (metricaMapa !== "vh" || m.hab));
+  const val = m => valMetrica(m, metricaMapa);
   // Escala por quantis (6 classes), para o contraste não ficar todo em Lisboa e Porto.
   const ord = ms.map(val).sort((a, b) => a - b);
   const cortes = [1, 2, 3, 4, 5].map(k => ord[Math.floor((k / 6) * (ord.length - 1))]);
@@ -444,33 +455,84 @@ async function desenharMapa() {
   const porNif = new Map(ms.map(m => [m.nif, m]));
   for (const p of $("mapa").querySelectorAll("path")) {
     const m = porNif.get(p.dataset.nif);
-    p.classList.toggle("atual", p.dataset.nif === atual.nif);
+    p.classList.toggle("atual", p.dataset.nif === atual?.nif);
     if (m) p.style.fill = `var(--r${classe(val(m)) + 1})`;
   }
   const atualP = $("mapa").querySelector("path.atual");
   if (atualP) atualP.parentNode.append(atualP); // por cima dos vizinhos, para o contorno se ver
-  const fmt = v => metricaMapa === "ad5" ? pct(v) : eurCompacto(v);
+  const fmt = v => metricaMapa === "ad5" ? pct(v) : metricaMapa === "vh" ? eurInt(v) : eurCompacto(v);
+  const nifAtual = atual?.nif;
   $("mapa-legenda").innerHTML = `<span>${fmt(ord[0])}</span><span class="rampa">${[1, 2, 3, 4, 5, 6].map(i => `<i style="background:var(--r${i})"></i>`).join("")}</span><span>${fmt(ord.at(-1))}</span>`;
-  const anos = indice.municipios.find(m => m.nif === atual.nif)?.anos5 || [];
+  const anos = (indice.municipios.find(m => m.nif === nifAtual) || indice.municipios[0]).anos5 || [];
   $("mapa-nota").textContent = (metricaMapa === "ad5"
     ? "Parte do valor contratado que foi por ajuste direto"
-    : "Valor contratado") + ` nos últimos cinco anos com dados${anos.length ? ` (${anos[0]} a ${anos[1]})` : ""}, em cada câmara. Cores mais escuras, valores mais altos. Toque num concelho para o abrir.`;
+    : metricaMapa === "vh" ? "Valor contratado por habitante (habitantes segundo o Anuário Financeiro dos Municípios)" : "Valor contratado") + ` nos últimos cinco anos com dados${anos.length ? ` (${anos[0]} a ${anos[1]})` : ""}, em cada câmara. Cores mais escuras, valores mais altos. Toque num concelho para o abrir.`;
   const rank = ms.slice().sort((a, b) => val(b) - val(a));
-  const pos = rank.findIndex(m => m.nif === atual.nif);
+  const pos = rank.findIndex(m => m.nif === nifAtual);
   $("mapa-rank-titulo").textContent = pos >= 0 ? `${atual.nome} fica em ${num(pos + 1)}.º lugar entre ${num(rank.length)}, do valor mais alto para o mais baixo` : "";
-  const li = (m, i) => `<li${m.nif === atual.nif ? ' class="atual"' : ""}><span class="pos">${num(i + 1)}.º</span><button type="button" data-nif="${m.nif}">${esc(m.nome)}</button><span>${fmt(val(m))}</span></li>`;
+  const li = (m, i) => `<li${m.nif === nifAtual ? ' class="atual"' : ""}><span class="pos">${num(i + 1)}.º</span><button type="button" data-nif="${m.nif}">${esc(m.nome)}</button><span>${fmt(val(m))}</span></li>`;
   let html = rank.slice(0, 5).map(li).join("");
   if (pos >= 5) html += `<li class="sep" aria-hidden="true"></li>` + rank.slice(Math.max(5, pos - 1), pos + 2).map((m, k) => li(m, Math.max(5, pos - 1) + k)).join("");
   $("mapa-rank").innerHTML = html;
   for (const b of $("mapa-rank").querySelectorAll("button")) b.addEventListener("click", () => irPara(b.dataset.nif));
 }
+function valMetrica(m, k) { return k === "ad5" ? m.ad5 : k === "vh" ? m.v5 / m.hab : m.v5; }
 function valorMetrica(m) {
-  return metricaMapa === "ad5" ? `${pct(m.ad5)} em ajuste direto` : `${eurCompacto(m.v5)} contratados`;
+  return metricaMapa === "ad5" ? `${pct(m.ad5)} em ajuste direto` : metricaMapa === "vh" ? (m.hab ? `${eurInt(m.v5 / m.hab)} por habitante` : "sem dados de habitantes") : `${eurCompacto(m.v5)} contratados`;
+}
+
+// ---------- página inicial (nacional) ----------
+const mediana = a => { const o = a.slice().sort((x, y) => x - y), n = o.length; return n ? (n % 2 ? o[(n - 1) / 2] : (o[n / 2 - 1] + o[n / 2]) / 2) : 0; };
+function mostrarInicio() {
+  atual = null; extra = null;
+  $("estado").hidden = true;
+  $("conteudo").classList.remove("a-carregar");
+  for (const sec of document.querySelectorAll("#conteudo section")) sec.hidden = true;
+  $("inicio").hidden = false;
+  $("secoes").hidden = true;
+  $("kpis").hidden = true;
+  $("sel-ano").closest("label").hidden = true;
+  document.title = "O Dinheiro Público no Meu Concelho";
+  desenharInicio();
+  desenharMapa();
+}
+function desenharInicio() {
+  const ms = indice.municipios.filter(m => m.v5 >= 5e6);
+  const total = indice.municipios.reduce((s, m) => s + (m.v5 || 0), 0);
+  const n = indice.municipios.reduce((s, m) => s + (m.n || 0), 0);
+  const anos = indice.municipios[0]?.anos5 || [];
+  $("inicio-frase").innerHTML = `As ${num(indice.municipios.length)} câmaras municipais assinaram <strong>${(total / 1e9).toLocaleString("pt-PT", { maximumFractionDigits: 1 })} mil milhões de euros</strong> em contratos públicos nos últimos cinco anos com dados${anos.length ? ` (${anos[0]} a ${anos[1]})` : ""}. Escolha o seu concelho para ver a quem paga, como contrata e o que merece uma pergunta.`;
+  const li = (m, i, f) => `<li><span class="pos">${num(i + 1)}.º</span><button type="button" data-nif="${m.nif}">${esc(m.nome.replace(/\s*\(.*\)$/, ""))}</button><span>${f(m)}</span></li>`;
+  const quadro = (titulo, lista, f) => `<div class="ranking"><h3 class="subtitulo">${titulo}</h3><ol class="mapa-rank">${lista.slice(0, 10).map((m, i) => li(m, i, f)).join("")}</ol></div>`;
+  const comHab = ms.filter(m => m.hab);
+  $("rankings").innerHTML =
+    quadro("Mais ajuste direto", ms.slice().sort((a, b) => b.ad5 - a.ad5), m => pct(m.ad5)) +
+    quadro("Menos ajuste direto", ms.slice().sort((a, b) => a.ad5 - b.ad5), m => pct(m.ad5)) +
+    (comHab.length ? quadro("Mais contratado por habitante", comHab.slice().sort((a, b) => b.v5 / b.hab - a.v5 / a.hab), m => eurInt(m.v5 / m.hab)) : "");
+  for (const b of $("rankings").querySelectorAll("button")) b.addEventListener("click", () => irPara(b.dataset.nif));
+}
+
+// Posição e medianas de um concelho (últimos 5 anos com dados), para pôr os números em contexto.
+function contextoConcelho(m) {
+  const ms = indice.municipios.filter(x => x.v5 >= 5e6 && x.ad5 != null);
+  if (!m || m.ad5 == null || !(m.v5 >= 5e6)) return "";
+  const pos = ms.filter(x => x.ad5 > m.ad5).length + 1;
+  const grupo = m.dim ? ms.filter(x => x.dim === m.dim) : [];
+  const anos = m.anos5 || [];
+  let t = `Nos últimos cinco anos com dados${anos.length ? ` (${anos[0]} a ${anos[1]})` : ""}, ${atual.nome.replace(/\s*\(.*\)$/, "")} contratou ${pct(m.ad5)} do valor por ajuste direto: <b>${num(pos)}.º entre ${num(ms.length)}</b> câmaras (1.º é a que mais usa), com mediana nacional de ${pct(mediana(ms.map(x => x.ad5)))}`;
+  if (grupo.length > 10) t += ` e de ${pct(mediana(grupo.map(x => x.ad5)))} nas câmaras ${DIMENSAO[m.dim][0]}`;
+  t += ".";
+  if (m.hab) {
+    const comHab = ms.filter(x => x.hab);
+    t += ` Contratou ${eurInt(m.v5 / m.hab)} por habitante, contra uma mediana de ${eurInt(mediana(comHab.map(x => x.v5 / x.hab)))}.`;
+  }
+  return t;
 }
 
 // ---------- PRR e contas ----------
 function desenharExtra() {
   desenharPRR(extra?.prr);
+  setTimeout(desenharNavegacao, 0);
   desenharContas(extra?.ine, extra?.cfp);
   desenharAnuario(extra?.anuario);
   desenharApoios(extra?.subvencoes);
@@ -751,6 +813,7 @@ function desenharAlertas(cs) {
     unico: new Set(unico),
     repetidos: new Set(repetidos.flatMap(r => r.contratos)),
   };
+  desenharTopSinais(cs);
   const soma = l => l.reduce((s, c) => s + c[VALOR], 0);
   const item = c => `<li>${esc(c[FORN])}: ${esc(cortar(c[OBJ] || "", 60))} (${new Date(c[DATA]).getFullYear()})</li>`;
   const FORTES = new Set(["limite113", "derrapagem"]); // ligados a limites legais ou dinheiro a mais
@@ -781,6 +844,89 @@ function desenharAlertas(cs) {
       recem.slice(0, 4).map(c => `<li>${esc(c[FORN])}: ${eurCompacto(c[VALOR])} em ${c[DATA].slice(0, 7).split("-").reverse().join("/")}, cerca de ${Math.max(0, Math.round(mesesDesde(c)))} ${Math.round(mesesDesde(c)) === 1 ? "mês" : "meses"} depois de nascer</li>`).join(""), "empresas_novas" in atual);
   for (const b of $("alertas").querySelectorAll("[data-alerta]"))
     b.addEventListener("click", () => filtrarExplorador({ alerta: b.dataset.alerta }));
+}
+
+// ---------- os contratos mais relevantes ----------
+const ROTULOS_SINAL = { derrapagem: "Custou mais", unico: "Um só concorrente", repetidos: "Ajustes repetidos", limite113: "Acima do limite (art. 113.º)", fracionamento: "Possível fracionamento", recem: "Empresa recém-criada" };
+const SINAIS_FORTES = new Set(["limite113", "derrapagem"]);
+const sinaisDe = c => Object.keys(ROTULOS_SINAL).filter(k => alertasAtuais[k].has(c));
+function desenharTopSinais(cs) {
+  // Pontuação: sinal forte (limite legal, dinheiro a mais) vale 2, os outros 1. Desempata o valor do contrato.
+  const pontos = c => sinaisDe(c).reduce((s, k) => s + (SINAIS_FORTES.has(k) ? 2 : 1), 0);
+  const lista = cs.map(c => [c, pontos(c)]).filter(([, p]) => p > 0)
+    .sort((a, b) => b[1] - a[1] || b[0][VALOR] - a[0][VALOR]).slice(0, 10).map(([c]) => c);
+  $("top-titulo").textContent = lista.length ? "Os 10 contratos mais relevantes a perguntar" : "";
+  $("top-nota").textContent = lista.length ? "Ordenados pelo número e pela gravidade dos sinais (limites legais e dinheiro a mais pesam mais) e, a seguir, pelo valor. Toque numa linha para ver o contrato." : "";
+  $("tab-top").hidden = !lista.length;
+  if (!lista.length) { $("tab-top").innerHTML = ""; return; }
+  $("tab-top").innerHTML = `<thead><tr><th>Data</th><th>Fornecedor</th><th>Objeto</th><th>Sinais</th><th class="num">Valor</th></tr></thead><tbody>` +
+    lista.map((c, i) => `<tr class="linha" data-i="${i}" tabindex="0" aria-expanded="false" aria-label="${esc(c[FORN])}, ${eur.format(c[VALOR])}. Enter para ver detalhes."><td class="num">${new Date(c[DATA]).toLocaleDateString("pt-PT")}</td><td>${esc(c[FORN])}</td><td>${esc(cortar(c[OBJ] || "—", 90))}</td><td>${sinaisDe(c).map(k => `<span class="etiqueta${SINAIS_FORTES.has(k) ? " forte" : ""}">${ROTULOS_SINAL[k]}</span>`).join(" ")}</td><td class="num">${eur.format(c[VALOR])}</td></tr>`).join("") + `</tbody>`;
+  for (const tr of $("tab-top").querySelectorAll("tr.linha")) {
+    tr.addEventListener("click", () => alternarDetalhe(tr, lista[+tr.dataset.i]));
+    tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alternarDetalhe(tr, lista[+tr.dataset.i]); } });
+  }
+}
+
+// ---------- navegação pela página ----------
+const SECCOES_NAV = [
+  ["bloco-alertas", "Sinais"], ["bloco-area", "Em que gasta"], ["bloco-forn", "Fornecedores"], ["bloco-mapa", "Comparar"],
+  ["bloco-contas", "Contas"], ["bloco-apoios", "Apoios"], ["bloco-pt2030|bloco-prr", "Fundos europeus"], ["bloco-exp", "Contratos"],
+];
+function desenharNavegacao() {
+  if (!atual) return;
+  const visivel = id => !$(id).hidden;
+  const itens = SECCOES_NAV.map(([ids, nome]) => [ids.split("|").find(visivel), nome]).filter(([id]) => id);
+  const nav = $("secoes");
+  nav.hidden = !itens.length;
+  nav.innerHTML = itens.map(([id, nome]) => `<a href="#${id}">${nome}</a>`).join("");
+}
+// Abrir a secção recolhida quando se vai lá por uma ligação.
+function abrirSeccao(id) {
+  const sec = id && document.getElementById(id);
+  const d = sec?.querySelector(":scope > details");
+  if (d) d.open = true;
+}
+function prepararNavegacao() {
+  $("secoes").addEventListener("click", ev => {
+    const a = ev.target.closest("a");
+    if (a) abrirSeccao(a.getAttribute("href").slice(1));
+  });
+  addEventListener("hashchange", () => abrirSeccao(location.hash.slice(1)));
+}
+
+// ---------- contrato partilhado e CSV ----------
+function abrirContrato(id) {
+  if (!atual || !atual.contratos.some(c => c[ID] === id)) return;
+  $("sel-ano").value = "todos";
+  desenhar();
+  filtrarExplorador({ q: String(id) });
+  $("tab-exp").querySelector("tr.linha")?.click();
+}
+function linkContrato(c) {
+  const u = new URL(location.href);
+  u.search = ""; u.hash = "bloco-exp";
+  u.searchParams.set("contrato", c[ID]);
+  if (!indice.paginas) u.searchParams.set("c", atual.nif);
+  return u.href;
+}
+let listaExplorador = [];
+function descarregarCSV() {
+  if (!atual) return;
+  const cel = v => {
+    if (v == null) return "";
+    if (typeof v === "number") return String(v).replace(".", ",");
+    const t = String(v).replace(/\r?\n/g, " ");
+    return /[;"]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const linhas = [[...atual.colunas, "sinais"].join(";")];
+  for (const c of listaExplorador) linhas.push([...c.map(cel), cel(sinaisDe(c).map(k => ROTULOS_SINAL[k]).join(" | "))].join(";"));
+  const blob = new Blob(["\ufeff" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const m = indice.municipios.find(x => x.nif === atual.nif);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `contratos-${m?.slug || atual.nif}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function cortar(t, n) {
@@ -818,8 +964,9 @@ function desenharExplorador() {
     (!exp.proc || c[PROC] === exp.proc) &&
     (!exp.area || c[AREA] === exp.area) &&
     (!exp.alerta || alertasAtuais[exp.alerta].has(c)) &&
-    (!q || `${c[FORN]} ${c[OBJ]} ${c[NIF_F]} ${c[CPV_D] || ""}`.toLowerCase().includes(q)));
+    (!q || `${c[FORN]} ${c[OBJ]} ${c[NIF_F]} ${c[CPV_D] || ""} ${c[ID] || ""}`.toLowerCase().includes(q)));
   l = l.slice().sort(exp.ordem === "valor" ? (a, b) => b[VALOR] - a[VALOR] : (a, b) => b[DATA].localeCompare(a[DATA]));
+  listaExplorador = l;
   const paginas = Math.max(1, Math.ceil(l.length / POR_PAGINA));
   exp.pag = Math.min(exp.pag, paginas - 1);
   const nomesAlerta = { derrapagem: "custaram mais do que o contratado", unico: "com um só concorrente", repetidos: "ajustes diretos repetidos", limite113: "acima do limite de 3 anos (art. 113.º)", fracionamento: "possível fracionamento", recem: "empresas acabadas de criar" };
@@ -867,8 +1014,10 @@ function alternarDetalhe(tr, c) {
   det.innerHTML = `<td colspan="5"><dl>${campos.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
     `<p class="detalhe-acoes">` +
     (c[ID] ? `<a href="https://www.base.gov.pt/Base4/pt/detalhe/?type=contratos&id=${encodeURIComponent(c[ID])}" target="_blank" rel="noopener">Ver contrato no Portal BASE</a>` : "") +
-    `<button type="button" class="ligacao" data-pedir>Pedir documentos à câmara</button></p></td>`;
+    `<button type="button" class="ligacao" data-pedir>Pedir documentos à câmara</button>` +
+    (c[ID] ? `<button type="button" class="ligacao" data-ligacao>Copiar ligação para este contrato</button>` : "") + `</p></td>`;
   det.querySelector("[data-pedir]").addEventListener("click", ev => mostrarPedido(ev.currentTarget, c));
+  det.querySelector("[data-ligacao]")?.addEventListener("click", ev => copiar(linkContrato(c), ev.currentTarget));
   tr.after(det);
 }
 
@@ -895,6 +1044,7 @@ function desenharHeroi(cs, total, porProc, forn) {
   $("heroi-nome").textContent = atual.nome;
   $("heroi-frase").innerHTML = `${/ a /.test(per) ? `De ${per.replace(" a ", " a ")}` : `Em ${per}`}, a câmara assinou <strong>${num(cs.length)} contratos</strong> no valor de <strong>${eurCompacto(total)}</strong>.`;
   const nSinais = new Set([...alertasAtuais.limite113, ...alertasAtuais.fracionamento, ...alertasAtuais.derrapagem, ...alertasAtuais.unico]).size;
+  $("heroi-contexto").innerHTML = contextoConcelho(indice.municipios.find(m => m.nif === atual.nif));
   $("heroi-factos").innerHTML = `
     <li><b>${pct(total ? ad.v / total : 0)}</b>do valor foi por ajuste direto, sem concorrência aberta (${num(ad.n)} contratos)</li>
     <li><b>${eurCompacto(top.v)}</b>para ${esc(cortar(top.nome, 40))}, o maior fornecedor (${pct(top.v / total)})</li>

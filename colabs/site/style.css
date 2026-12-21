@@ -61,3 +61,17 @@ tr.marcado td:first-child{border-left:3px solid var(--ambar)}
 .nsinais{display:block;color:var(--ambar);font-weight:600}
 .periodo{align-items:center;margin:.75rem 0}.periodo label{color:var(--suave);font-size:.9rem}.periodo select{font:inherit;padding:.3rem .5rem;border-radius:8px;border:1px solid var(--linha);background:var(--cartao);color:var(--tinta)}
 .fin{margin-top:2rem}.fin h3{margin:1.2rem 0 .4rem;font-size:1rem}.fin .aviso{color:var(--suave);font-size:.9rem;margin-top:0}
+.ordem{display:inline-flex;align-items:center;gap:.4rem;color:var(--suave);font-size:.9rem}
+.ordem select{font:inherit;padding:.4rem .6rem;border-radius:8px;border:1px solid var(--linha);background:var(--cartao);color:var(--tinta)}
+.ent-fundos{display:block;font-size:1.35rem;letter-spacing:-.02em;margin-top:.2rem}
+.ent-rot{display:block;margin-bottom:.4rem}
+.kpi.destaque{border-color:var(--verde);box-shadow:inset 4px 0 0 var(--verde)}
+.contexto{color:var(--suave);max-width:70ch;margin:.25rem 0 .75rem}.contexto b{color:var(--tinta)}
+.ancoras{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1.25rem}
+.ancoras a{padding:.35rem .9rem;border-radius:999px;border:1px solid var(--linha);background:var(--cartao);text-decoration:none;font-size:.9rem;font-weight:600}
+.ancoras a:hover{border-color:var(--verde)}
+.lead.peq{font-size:.95rem;margin:.25rem 0 0}
+.lig{font:inherit;font-size:.78rem;padding:.1rem .5rem;border-radius:999px;border:1px solid var(--linha);background:transparent;color:var(--verde);cursor:pointer;white-space:nowrap}
+.periodo .vazio{font-size:.85rem}
+#financiamento{scroll-margin-top:1rem}
+h2[id],section[id]{scroll-margin-top:1rem}
